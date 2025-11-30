@@ -17,6 +17,10 @@ public class LoginInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        // 👉 [调试大法] 打印当前请求的路径，看看 WebConfig 到底有没有生效
+        String requestURI = request.getRequestURI();
+        System.out.println(">>> 拦截器正在检查路径: " + requestURI);
+
         // 👉 加上这一段：如果是 OPTIONS 请求，直接放行，不校验 Token
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
             return true;

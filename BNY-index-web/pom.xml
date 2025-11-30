@@ -40,6 +40,12 @@
             <version>3.0.5</version>
         </dependency>
 
+        <!-- 分页插件 PageHelper -->
+        <dependency>
+            <groupId>com.github.pagehelper</groupId>
+            <artifactId>pagehelper-spring-boot-starter</artifactId>
+            <version>2.1.0</version>
+        </dependency>
         <!-- 解决 Java 11+ 缺少 javax.xml.bind 的问题 -->
         <dependency>
             <groupId>javax.xml.bind</groupId>

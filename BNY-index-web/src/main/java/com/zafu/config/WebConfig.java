@@ -28,6 +28,8 @@ public class WebConfig implements WebMvcConfigurer {
         // 注册登录拦截器
         registry.addInterceptor(loginInterceptor)
                 .addPathPatterns("/**")  // 默认拦截所有路径
-                .excludePathPatterns("/user/login", "/user/register"); // 排除登录和注册接口，否则谁也进不去
+                .excludePathPatterns("/user/login", "/user/register") // 排除登录和注册接口，否则谁也进不去
+                // 👇👇👇 加上这一行！放行诗文相关的所有接口 👇👇👇
+                .excludePathPatterns("/api/poems/**","/error");
     }
 }

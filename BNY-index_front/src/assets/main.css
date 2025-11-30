@@ -1,0 +1,96 @@
+/* ==========================================================================
+   Vue 项目全局样式表 (main.css)
+   作用：定义变量、重置浏览器默认样式、提供通用工具类
+   ========================================================================== 
+*/
+
+/* 1. 根变量定义 (设计系统) */
+/* 这里定义了你在 HTML 里用到所有的颜色和字体，方便全局管理 */
+:root {
+    /* --- 调色板 (对应你之前的 Tailwind Config) --- */
+    --stanford-red: #8C1515;
+    --stanford-red-dark: #820000;
+    --stanford-black: #2E2D29;
+    --stanford-grey: #4D4F53;
+    --stanford-cool-grey: #53565A;
+    --palo-alto: #175E54;
+    --palo-verde: #279989;
+    --sand: #D2C295;
+    --white: #ffffff;
+    --light-grey: #f9fafb;
+
+    /* --- 字体系统 --- */
+    --font-sans: "Source Sans 3", sans-serif;
+    --font-serif: "Source Serif 4", "Noto Serif SC", serif;
+
+    /* --- 布局变量 --- */
+    --container-width: 80rem;      /* 内容最大宽度 (1280px) */
+    --header-height-mobile: 3rem;  /* 手机端 Header 高度 */
+    --header-height-desktop: 4rem; /* 电脑端 Header 高度 */
+}
+
+/* 2. 基础重置 (Reset) */
+/* 这一步是为了让不同浏览器的显示效果保持一致 */
+*, *::before, *::after {
+    box-sizing: border-box; /* 宽度包含边框和内边距，防止布局撑破 */
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-sans);
+    color: var(--stanford-black);
+    background-color: var(--white);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased; /* 让字体更清晰 */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 链接通用样式 */
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.2s ease;
+}
+
+ul { list-style: none; }
+button { font-family: inherit; border: none; background: none; cursor: pointer; }
+img { display: block; max-width: 100%; }
+
+/* 3. 通用工具类 (Utilities) */
+
+/* [核心优化]：提取通用的容器类
+   原本你在 Header, Nav, Footer 里都写了一遍 max-width 和 margin
+   现在只要在 HTML 标签里加上 class="container" 即可实现居中
+*/
+.container {
+    width: 100%;
+    max-width: var(--container-width);
+    margin: 0 auto;  /* 左右自动居中 */
+    padding: 0 1rem; /* 手机端默认左右边距 */
+}
+
+/* 响应式边距调整 */
+@media (min-width: 768px) {
+    .container { padding: 0 2rem; }
+}
+
+@media (min-width: 1024px) {
+    .container { padding: 0 3rem; }
+}
+
+/* 常用工具：Flex 居中 */
+.flex-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 常用工具：文字单行截断（省略号） */
+.text-truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
