@@ -21,6 +21,9 @@ spring:
 # MyBatis 配置
 # ==========================================================
 mybatis:
+  # 1. 告诉 MyBatis 去哪里找 XML 文件
+  mapper-locations: classpath:mapper/*.xml
+
   configuration:
     # 开启驼峰命名转换
     map-underscore-to-camel-case: true

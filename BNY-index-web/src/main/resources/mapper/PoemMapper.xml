@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.zafu.mapper.PoemMapper">
+
+    <!--
+      1. 列表查询映射结果
+      注意：这里先把 tags 映射为 String，后面我们在 Java 代码里转成 List
+    -->
+    <resultMap id="PoemListMap" type="com.zafu.pojo.vo.PoemListVO">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="authorName" column="author_name"/>
+        <result property="dynasty" column="dynasty"/>
+        <result property="preview" column="content"/> <!-- 暂用 content，Service层截取 -->
+        <result property="viewCount" column="view_count"/>
+        <result property="imageUrl" column="image_url"/>
+        <!-- 这里的 tags 是 "标签A,标签B" 这种字符串 -->
+        <result property="tags" column="tags_str" typeHandler="com.zafu.handler.ListTypeHandler"/>
+        <!-- 如果没有 TypeHandler，可以先不映射这个字段，或者在 Service 层手动 split -->
+    </resultMap>
+
+    <!--
+       核心查询逻辑
+       使用了 JOIN 连接 poet 表获取作者名
+       使用了 LEFT JOIN 连接 category 表获取标签
+    -->
+    <select id="selectPoemList" resultMap="PoemListMap">
+        SELECT
+        p.id,
+        p.title,
+        p.dynasty,
+        p.content,
+        p.view_count,
+        p.image_url,
+        pt.name AS author_name,
+        -- 将该诗的所有标签名拼成一个字符串，用逗号分隔
+        GROUP_CONCAT(c.name) as tags_str
+        FROM poem p
+        LEFT JOIN poet pt ON p.poet_id = pt.id
+        -- 关联分类表 (为了筛选和展示)
+        LEFT JOIN poem_category_relation pcr ON p.id = pcr.poem_id
+        LEFT JOIN category c ON pcr.category_id = c.id
+
+        <where>
+            <!-- 动态 SQL：如果传了参数才拼接 AND 语句 -->
+            <if test="dynasty != null and dynasty != ''">
+                AND p.dynasty = #{dynasty}
+            </if>
+            <if test="authorId != null">
+                AND p.poet_id = #{authorId}
+            </if>
+            <!-- 关键词模糊搜索：搜标题 或 搜内容 -->
+            <if test="keyword != null and keyword != ''">
+                AND (p.title LIKE CONCAT('%', #{keyword}, '%')
+                OR p.content LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <!-- 如果筛选特定分类，需要校验 pcr 表 -->
+            <if test="categoryId != null">
+                AND p.id IN (
+                SELECT poem_id FROM poem_category_relation WHERE category_id = #{categoryId}
+                )
+            </if>
+        </where>
+
+        GROUP BY p.id
+        ORDER BY p.view_count DESC, p.created_at DESC
+    </select>
+
+    <!-- 详情查询 -->
+    <select id="selectPoemDetailById" resultType="com.zafu.pojo.vo.PoemDetailVO">
+        SELECT
+            p.id, p.title, p.dynasty, p.content,
+            p.notes, p.background, p.specific_location, p.view_count,
+            pt.id as "author.id",
+            pt.name as "author.name",
+            pt.bio as "author.bio"
+        FROM poem p
+                 LEFT JOIN poet pt ON p.poet_id = pt.id
+        WHERE p.id = #{id}
+    </select>
+
+</mapper>
