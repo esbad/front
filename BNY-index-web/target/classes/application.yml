@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: BNY-index-web
+
+  # ==========================================================
+  # 数据库配置 (必须修改)
+  # ==========================================================
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # ⚠️ 请将 'your_database_name' 替换为你实际的数据库名
+    # ⚠️ 注意 YAML 格式中，冒号后面必须有一个空格！
+    url: jdbc:mysql://localhost:3306/bny_index_db?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    # ⚠️ 修改为你自己的密码 (如果密码是数字，建议加引号)
+    password: "u1andi231"
+
+# ==========================================================
+# MyBatis 配置
+# ==========================================================
+mybatis:
+  configuration:
+    # 开启驼峰命名转换
+    map-underscore-to-camel-case: true
+    # 打印 SQL 日志
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+jwt:
+  # 密钥：在生产环境中，请确保这是一个非常长且复杂的字符串
+  secret: zafu_secret_key_demo_please_change_this_to_something_secure
+  # 过期时间：毫秒 (这里设置为 24 小时)
+  expiration: 86400000
+  # Token 请求头名称 (前端传 Token 时的 Header key)
+  token-header: Authorization
