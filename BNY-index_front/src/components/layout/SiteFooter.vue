@@ -1,89 +1,101 @@
+<script setup>
+import { computed } from 'vue'
+import { useLocaleStore } from '@/stores/locale'
+
+const { locale } = useLocaleStore()
+
+const t = computed(() => {
+  const zh = locale.value === 'zh'
+  return zh
+    ? {
+        columns: [
+          {
+            title: '研究领域',
+            links: ['浙东唐诗之路', '古迹归档', '浙东文化', '古籍修复']
+          },
+          {
+            title: '资源',
+            links: ['数字图书馆', '影像数据库', '学术期刊']
+          },
+          {
+            title: '关于我们',
+            links: ['工作室简介', '团队成员', '联系方式']
+          },
+          {
+            title: '关注我们',
+            links: ['微信公众号：北宫南苑', 'Weibo', 'Bilibili']
+          }
+        ],
+        location: '中国·浙江',
+        legal: ['隐私政策', '版权声明', '无障碍访问']
+      }
+    : {
+        columns: [
+          {
+            title: 'Research',
+            links: ['Tang Poetry Route', 'Heritage Archive', 'Eastern Zhejiang Culture', 'Classics Restoration']
+          },
+          {
+            title: 'Resources',
+            links: ['Digital Library', 'Media Database', 'Academic Journals']
+          },
+          {
+            title: 'About',
+            links: ['Studio Profile', 'Team', 'Contact']
+          },
+          {
+            title: 'Follow Us',
+            links: ['WeChat: BGY Studio', 'Weibo', 'Bilibili']
+          }
+        ],
+        location: 'Zhejiang, China',
+        legal: ['Privacy', 'Copyright', 'Accessibility']
+      }
+})
+</script>
+
 <template>
   <footer class="site-footer">
     <div class="container">
-      
-      <!-- 上半部分：链接网格 -->
       <div class="footer-grid">
-        <!-- Col 1 -->
-        <div class="footer-col">
-          <h3>研究领域</h3>
+        <div class="footer-col" v-for="(col, idx) in t.columns" :key="idx">
+          <h3>{{ col.title }}</h3>
           <ul>
-            <li><a href="#">浙东唐诗之路</a></li>
-            <li><a href="#">古迹归档</a></li>
-            <li><a href="#">浙东文化</a></li>
-            <li><a href="#">古籍修复</a></li>
-          </ul>
-        </div>
-
-        <!-- Col 2 -->
-        <div class="footer-col">
-          <h3>资源</h3>
-          <ul>
-            <li><a href="#">数字图书馆</a></li>
-            <li><a href="#">影像数据库</a></li>
-            <li><a href="#">学术期刊</a></li>
-          </ul>
-        </div>
-
-        <!-- Col 3 -->
-        <div class="footer-col">
-          <h3>关于我们</h3>
-          <ul>
-            <li><a href="#">工作室简介</a></li>
-            <li><a href="#">团队成员</a></li>
-            <li><a href="#">联系方式</a></li>
-          </ul>
-        </div>
-
-        <!-- Col 4 -->
-        <div class="footer-col">
-          <h3>关注我们</h3>
-          <ul>
-            <li><a href="#">微信公众号：北宫南苑</a></li>
-            <li><a href="#">Weibo</a></li>
-            <li><a href="#">Bilibili</a></li>
+            <li v-for="link in col.links" :key="link"><a href="#">{{ link }}</a></li>
           </ul>
         </div>
       </div>
 
-      <!-- 下半部分：版权条 -->
       <div class="footer-bottom">
         <div class="copyright">
           <a href="#" class="brand">北宫南苑 <span>Studio</span></a>
-          <p>中国·浙江</p>
+          <p>{{ t.location }}</p>
         </div>
         <div class="legal-links">
-          <a href="#">隐私政策</a>
-          <a href="#">版权声明</a>
-          <a href="#">无障碍访问</a>
+          <a v-for="item in t.legal" :key="item" href="#">{{ item }}</a>
         </div>
       </div>
-
     </div>
   </footer>
 </template>
 
 <style scoped>
-/* 1. 整体容器 */
 .site-footer {
   background-color: var(--stanford-black);
   color: var(--white);
   padding-top: 4rem;
   padding-bottom: 2rem;
   border-top: 6px solid var(--stanford-red);
-  font-size: 0.875rem; /* 相当于 text-sm */
+  font-size: 0.875rem;
 }
 
-/* 2. 网格布局 (Grid) */
 .footer-grid {
   display: grid;
-  /* 手机端默认两列 */
-  grid-template-columns: repeat(2, 1fr); 
+  grid-template-columns: repeat(2, 1fr);
   gap: 2rem;
   margin-bottom: 3rem;
 }
 
-/* 电脑端改为四列 */
 @media (min-width: 768px) {
   .footer-grid {
     grid-template-columns: repeat(4, 1fr);
@@ -91,13 +103,12 @@
   }
 }
 
-/* 3. 每一列的样式 */
 .footer-col h3 {
   font-family: var(--font-sans);
   font-weight: 700;
   font-size: 1rem;
   margin-bottom: 0.75rem;
-  color: #f3f4f6; /* text-gray-100 */
+  color: #f3f4f6;
 }
 
 .footer-col ul li {
@@ -105,7 +116,7 @@
 }
 
 .footer-col a {
-  color: #9ca3af; /* text-gray-400 */
+  color: #9ca3af;
   transition: color 0.2s;
 }
 
@@ -113,21 +124,20 @@
   color: var(--white);
 }
 
-/* 4. 底部版权条 */
 .footer-bottom {
   display: flex;
-  flex-direction: column; /* 手机端垂直排列 */
+  flex-direction: column;
   align-items: center;
   justify-content: space-between;
   padding-top: 1.5rem;
-  border-top: 1px solid #374151; /* border-gray-700 */
-  font-size: 0.75rem; /* text-xs */
-  color: #6b7280; /* text-gray-500 */
+  border-top: 1px solid #374151;
+  font-size: 0.75rem;
+  color: #6b7280;
 }
 
 @media (min-width: 768px) {
   .footer-bottom {
-    flex-direction: row; /* 电脑端左右排列 */
+    flex-direction: row;
   }
 }
 
