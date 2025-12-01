@@ -171,15 +171,26 @@ onUnmounted(() => {
     left: 0;
     width: 100%;
     z-index: 10;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-    padding-bottom: 4rem; /* 对应 .hero-section 的 padding-bottom */
+    padding-left: clamp(1.5rem, 4vw, 3rem);
+    padding-right: clamp(1.5rem, 4vw, 3rem);
+    padding-bottom: 6rem; /* ?? .hero-section ? padding-bottom */
 }
+
+
 
 /* 手机端 padding */
 @media (min-width: 768px) {
     .hero-section { padding-bottom: 6rem; }
-    .slide-content { padding-bottom: 6rem; padding-left: 3rem; padding-right: 3rem; }
+    .slide-content {
+        padding-bottom: 6rem;
+        padding-left: clamp(1.5rem, 4vw, 3rem);
+        padding-right: clamp(1.5rem, 4vw, 3rem);
+    }
+}
+
+.content-wrapper {
+    max-width: var(--container-width);
+    margin: 0 auto;
 }
 
 .text-wrapper {
@@ -189,7 +200,7 @@ onUnmounted(() => {
 /* 5. 字体样式 */
 .slide-category {
     color: var(--sand);
-    font-size: 0.95rem;
+    font-size: 1.15rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -204,6 +215,7 @@ onUnmounted(() => {
     line-height: 1.2;
     margin-bottom: 1rem;
     text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    transition: transform 0.3s ease, color 0.3s ease;
 }
 
 .slide-desc {
@@ -211,12 +223,26 @@ onUnmounted(() => {
     color: #f3f4f6;
     font-weight: 300;
     text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    transition: transform 0.2s ease, color 0.3s ease;
+}
+
+.slide-content {
+    cursor: pointer; /* ??????? */
+}
+
+.slide-content:hover .slide-title {
+    color: var(wihite);
+    transform: scale(1.01); /* 中心向外轻微放大 */
+}
+
+.slide-content:hover .slide-desc {
+    transform: scale(1.005); /* ???? */
 }
 
 @media (min-width: 768px) {
     .slide-title { font-size: 3.75rem; } /* 电脑端字体变大 */
     .slide-desc { font-size: 1.25rem; }
-    .slide-category { font-size: 1.05rem; }
+    .slide-category { font-size: 1.3rem; }
 }
 
 /* 6. 按钮样式 */
@@ -230,7 +256,7 @@ onUnmounted(() => {
     width: 2.5rem; height: 2.5rem;
     z-index: 20;
     display: flex; align-items: center; justify-content: center;
-    transition: background 0.3s, opacity 0.3s;
+    transition: background 0.1s, opacity 0.3s;
 }
 .slider-btn:hover { background: var(--stanford-red); }
 .prev-btn { left: 1rem; }
