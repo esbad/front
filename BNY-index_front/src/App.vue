@@ -10,7 +10,7 @@ import { useLocaleStore } from '@/stores/locale'
 const { locale } = useLocaleStore()
 const showLogin = ref(false)
 const route = useRoute()
-const showNav = computed(() => route.name !== 'poems')
+const showNav = computed(() => !['poems', 'poem-detail', 'poets', 'landscapes', 'classics', 'quotes'].includes(route.name))
 </script>
 
 <template>

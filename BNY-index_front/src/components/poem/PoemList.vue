@@ -55,22 +55,29 @@ const fetchData = async () => {
   try {
     const res = await getPoemList(props.params)
     const data = res?.data?.data || res?.data || res
-    const rawList = data?.list || []
+    const rawList = data?.rows || data?.list || []
     total.value = Number(data?.total) || rawList.length || Math.max(fallbackList.length, params.size + 1)
 
-    list.value = (rawList.length ? rawList : fallbackList).map((item, idx) => ({
-      id: item.id || item.poemId || `P-${idx + 1}`,
-      title: item.title || item.name || '未命名诗作',
-      author: item.authorName || item.author || '佚名',
-      dynasty: item.dynasty || '唐代',
-      excerpt: item.preview || item.excerpt || '',
-      category: item.tags?.[0] || item.category || '诗词',
-      location: item.location || '浙东',
-      image:
-        item.image ||
-        item.coverUrl ||
-        'https://images.unsplash.com/photo-1549643276-fbc2bd5f1873?q=80&w=2070&auto=format&fit=crop'
-    }))
+    list.value = (rawList.length ? rawList : fallbackList).map((item, idx) => {
+      const locObj = item.location || {}
+      const locParts = [locObj.adminDistrict, locObj.name || locObj.detail].filter(Boolean)
+      const location = item.locationStr || locObj.full || (locParts.length ? locParts.join(' · ') : '')
+
+      return {
+        id: item.id || item.poemId || `P-${idx + 1}`,
+        title: item.title || item.name || '未命名诗作',
+        author: item.authorName || item.author || '佚名',
+        dynasty: item.dynasty || '唐代',
+        excerpt: item.preview || item.excerpt || '',
+        category: Array.isArray(item.tags) && item.tags.length ? item.tags[0] : item.category || '诗词',
+        location,
+        image:
+          item.imageUrl ||
+          item.image ||
+          item.coverUrl ||
+          'https://images.unsplash.com/photo-1549643276-fbc2bd5f1873?q=80&w=2070&auto=format&fit=crop'
+      }
+    })
   } catch (error) {
     console.error('加载列表失败', error)
     total.value = fallbackList.length

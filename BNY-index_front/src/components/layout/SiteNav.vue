@@ -13,11 +13,11 @@ const navItems = computed(() => {
       section: '新闻 & 纪实',
       links: [
         { label: '诗文', to: '/poems' },
-        { label: '诗人' },
-        { label: '名句' },
+        { label: '诗人', to: '/poets' },
+        { label: '名句', to: '/quotes' },
         { label: '字词解析' },
-        { label: '风景名胜' },
-        { label: '古今典册' },
+        { label: '风景名胜', to: '/landscapes' },
+        { label: '古今典籍', to: '/classics' },
         { label: '关于' }
       ],
       search: '搜索'
@@ -27,11 +27,11 @@ const navItems = computed(() => {
     section: 'News & Features',
     links: [
       { label: 'Poems', to: '/poems' },
-      { label: 'Poets' },
-      { label: 'Quotes' },
+      { label: 'Poets', to: '/poets' },
+      { label: 'Quotes', to: '/quotes' },
       { label: 'Glossary' },
-      { label: 'Scenic Spots' },
-      { label: 'Classics' },
+      { label: 'Scenic Spots', to: '/landscapes' },
+      { label: 'Classics', to: '/classics' },
       { label: 'About' }
     ],
     search: 'Search'

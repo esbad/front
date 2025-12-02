@@ -2,6 +2,13 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import HomeView from '@/views/HomeView.vue'
 import PoemView from '@/views/PoemView.vue'
+import PoemDetailView from '@/views/PoemDetailView.vue'
+import PoetView from '@/views/PoetView.vue'
+import PoetDetailView from '@/views/PoetDetailView.vue'
+import LandscapeView from '@/views/LandscapeView.vue'
+import LandscapeDetailView from '@/views/LandscapeDetailView.vue'
+import ClassicsView from '@/views/ClassicsView.vue'
+import QuotesView from '@/views/QuotesView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -15,6 +22,41 @@ const router = createRouter({
       path: '/poems',
       name: 'poems',
       component: PoemView
+    },
+    {
+      path: '/poems/:id',
+      name: 'poem-detail',
+      component: PoemDetailView
+    },
+    {
+      path: '/poets',
+      name: 'poets',
+      component: PoetView
+    },
+    {
+      path: '/poets/:id',
+      name: 'poet-detail',
+      component: PoetDetailView
+    },
+    {
+      path: '/landscapes',
+      name: 'landscapes',
+      component: LandscapeView
+    },
+    {
+      path: '/landscapes/:id',
+      name: 'landscape-detail',
+      component: LandscapeDetailView
+    },
+    {
+      path: '/classics',
+      name: 'classics',
+      component: ClassicsView
+    },
+    {
+      path: '/quotes',
+      name: 'quotes',
+      component: QuotesView
     }
   ],
   scrollBehavior() {

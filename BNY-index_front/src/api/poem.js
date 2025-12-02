@@ -22,3 +22,14 @@ export function getCategories() {
     method: 'get'
   })
 }
+
+/**
+ * 获取诗文详情
+ * @param {number|string} id
+ */
+export function getPoemDetail(id) {
+  return service({
+    url: `/poems/${id}`,
+    method: 'get'
+  })
+}

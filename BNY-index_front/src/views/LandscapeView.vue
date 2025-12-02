@@ -1,0 +1,114 @@
+<script setup>
+import { reactive } from 'vue'
+import { RouterLink } from 'vue-router'
+import LandscapeBanner from '@/components/landscape/LandscapeBanner.vue'
+import LandscapeSidebar from '@/components/landscape/LandscapeSidebar.vue'
+import LandscapeList from '@/components/landscape/LandscapeList.vue'
+
+const queryParams = reactive({
+  keyword: '',
+  region: '',
+  type: '',
+  page: 1,
+  size: 8
+})
+
+const handleFilterChange = (filters) => {
+  queryParams.region = filters.region
+  queryParams.type = filters.type
+  queryParams.page = 1
+}
+</script>
+
+<template>
+  <div class="landscape-page">
+    <LandscapeBanner />
+
+    <main class="landscape-main">
+      <div class="landscape-grid">
+        <aside class="landscape-sidebar-wrap">
+          <RouterLink to="/" class="landscape-back">
+            <span class="double-arrow">«</span>
+            返回首页
+          </RouterLink>
+          <LandscapeSidebar @change="handleFilterChange" />
+        </aside>
+
+        <section class="landscape-content">
+          <LandscapeList :params="queryParams" />
+        </section>
+      </div>
+    </main>
+  </div>
+</template>
+
+<style scoped>
+.landscape-page {
+  background: #f8fafc;
+}
+
+.landscape-main {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 3rem 1rem 4rem;
+}
+
+.landscape-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+}
+
+.landscape-sidebar-wrap {
+  position: relative;
+}
+
+.landscape-content {
+  min-width: 0;
+}
+
+.landscape-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  box-sizing: border-box;
+  justify-content: flex-start;
+  margin-bottom: 0.9rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  color: #9ca3af;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  font-weight: 700;
+  transition: all 0.18s ease;
+}
+
+.landscape-back:hover {
+  color: var(--stanford-black);
+  border-color: #d1d5db;
+  background: #e5e7eb;
+}
+
+.double-arrow {
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+@media (min-width: 1024px) {
+  .landscape-main {
+    padding: 3.5rem 1rem 5rem;
+  }
+
+  .landscape-grid {
+    grid-template-columns: 320px 1fr;
+    gap: 2rem;
+  }
+
+  .landscape-sidebar-wrap {
+    position: sticky;
+    top: 5.5rem;
+    align-self: start;
+  }
+}
+</style>

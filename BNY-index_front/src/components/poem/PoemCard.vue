@@ -1,4 +1,6 @@
 <script setup>
+import { RouterLink } from 'vue-router'
+
 defineProps({
   poem: {
     type: Object,
@@ -8,45 +10,51 @@ defineProps({
 </script>
 
 <template>
-  <article class="poem-card">
-    <div class="poem-card__cover">
-      <img :src="poem.image" :alt="poem.title" />
-    </div>
-
-    <div class="poem-card__body">
-      <div class="poem-card__meta">
-        <span class="meta-primary">
-          {{ poem.author }} · {{ poem.dynasty }}
-        </span>
-        <span class="meta-id">ID: {{ poem.id }}</span>
+  <RouterLink :to="`/poems/${poem.id}`" class="poem-card-link">
+    <article class="poem-card">
+      <div class="poem-card__cover">
+        <img :src="poem.image" :alt="poem.title" />
       </div>
 
-      <h3 class="poem-card__title">{{ poem.title }}</h3>
+      <div class="poem-card__body">
+        <div class="poem-card__meta">
+          <span class="meta-primary">
+            {{ poem.author }} · {{ poem.dynasty }}
+          </span>
+          <span class="meta-id">ID: {{ poem.id }}</span>
+        </div>
 
-      <p class="poem-card__excerpt">
-        “{{ poem.excerpt }}”
-      </p>
+        <h3 class="poem-card__title">{{ poem.title }}</h3>
 
-      <div class="poem-card__footer">
-        <span class="meta-chip">
-          <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-          </svg>
-          {{ poem.location }}
-        </span>
-        <span class="meta-chip">
-          <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
-          </svg>
-          {{ poem.category }}
-        </span>
+        <p class="poem-card__excerpt">
+          “{{ poem.excerpt }}”
+        </p>
+
+        <div class="poem-card__footer">
+          <span v-if="poem.location" class="meta-chip">
+            <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+            {{ poem.location }}
+          </span>
+          <span v-if="poem.category" class="meta-chip">
+            <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+            </svg>
+            {{ poem.category }}
+          </span>
+        </div>
       </div>
-    </div>
-  </article>
+    </article>
+  </RouterLink>
 </template>
 
 <style scoped>
+.poem-card-link {
+  text-decoration: none;
+  color: inherit;
+}
 .poem-card {
   display: grid;
   grid-template-columns: 1fr;

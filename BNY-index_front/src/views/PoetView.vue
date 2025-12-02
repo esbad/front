@@ -1,0 +1,114 @@
+<script setup>
+import { reactive } from 'vue'
+import { RouterLink } from 'vue-router'
+import PoetBanner from '@/components/poet/PoetBanner.vue'
+import PoetSidebar from '@/components/poet/PoetSidebar.vue'
+import PoetList from '@/components/poet/PoetList.vue'
+
+const queryParams = reactive({
+  keyword: '',
+  dynasty: '',
+  letter: '',
+  page: 1,
+  size: 12
+})
+
+const handleFilterChange = (newFilters) => {
+  queryParams.dynasty = newFilters.dynasty
+  queryParams.letter = newFilters.letter
+  queryParams.page = 1
+}
+</script>
+
+<template>
+  <div class="poet-page">
+    <PoetBanner />
+
+    <main class="poet-main">
+      <div class="poet-grid">
+        <aside class="poet-sidebar-wrap">
+          <RouterLink to="/" class="poet-back">
+            <span class="double-arrow">«</span>
+            返回首页
+          </RouterLink>
+          <PoetSidebar @change="handleFilterChange" />
+        </aside>
+
+        <section class="poet-content">
+          <PoetList :params="queryParams" />
+        </section>
+      </div>
+    </main>
+  </div>
+</template>
+
+<style scoped>
+.poet-page {
+  background: #f8fafc;
+}
+
+.poet-main {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 3rem 1rem 4rem;
+}
+
+.poet-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+}
+
+.poet-sidebar-wrap {
+  position: relative;
+}
+
+.poet-content {
+  min-width: 0;
+}
+
+.poet-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  box-sizing: border-box;
+  justify-content: flex-start;
+  margin-bottom: 0.9rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  color: #9ca3af;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  font-weight: 700;
+  transition: all 0.18s ease;
+}
+
+.poet-back:hover {
+  color: var(--stanford-black);
+  border-color: #d1d5db;
+  background: #e5e7eb;
+}
+
+.double-arrow {
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+@media (min-width: 1024px) {
+  .poet-main {
+    padding: 3.5rem 1rem 5rem;
+  }
+
+  .poet-grid {
+    grid-template-columns: 320px 1fr;
+    gap: 2rem;
+  }
+
+  .poet-sidebar-wrap {
+    position: sticky;
+    top: 5.5rem;
+    align-self: start;
+  }
+}
+</style>
