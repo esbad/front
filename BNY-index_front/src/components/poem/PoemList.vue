@@ -24,7 +24,7 @@ const fallbackList = [
     author: '李白',
     dynasty: '盛唐',
     excerpt: '海客谈瀛洲，烟涛微茫信难求；越人语天姥，云霞明灭或可睹',
-    category: '游仙诗',
+    category: '游仙',
     location: '绍兴 · 天姥山',
     image: 'https://images.unsplash.com/photo-1549643276-fbc2bd5f1873?q=80&w=2070&auto=format&fit=crop'
   },

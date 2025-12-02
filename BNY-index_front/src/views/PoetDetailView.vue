@@ -2,6 +2,7 @@
 import { ref, onMounted, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { getPoetDetail } from '@/api/poet'
+import { getPoemList } from '@/api/poem'
 
 const fallback = {
   id: 1,
@@ -38,6 +39,7 @@ const fallback = {
 const route = useRoute()
 const isHydrating = ref(false)
 const detail = ref(normalizePoetDetail(fallback, true))
+const worksLoading = ref(false)
 
 function splitLines(value) {
   if (Array.isArray(value)) return value.filter(Boolean)
@@ -102,13 +104,45 @@ const fetchDetail = async (id) => {
     const payload = res?.data?.data || res?.data || {}
     const hasPayload = payload && typeof payload === 'object' && Object.keys(payload).length
     detail.value = normalizePoetDetail(payload, !hasPayload)
+    maybeFetchWorks(detail.value)
   } catch (error) {
     console.error('获取诗人详情失败', error)
     detail.value = normalizePoetDetail(fallback, true)
+    maybeFetchWorks(detail.value)
   } finally {
     setTimeout(() => {
       isHydrating.value = false
     }, 150)
+  }
+}
+
+const mapPoemToWork = (item) => ({
+  id: item.id || item.poemId || null,
+  title: item.title || item.name,
+  category: item.category || item.genre || '',
+  snippet: item.preview || item.excerpt || item.firstLine || ''
+})
+
+const maybeFetchWorks = async (payload) => {
+  const poetId = payload?.id
+  const existing = payload?.works || []
+  if (!poetId || (existing && existing.length)) return
+
+  worksLoading.value = true
+  try {
+    const res = await getPoemList({ authorId: poetId, page: 1, size: 3 })
+    const data = res?.data?.data || res?.data || {}
+    const rows = Array.isArray(data?.rows) ? data.rows : data?.list || []
+    const mapped = rows.slice(0, 3).map(mapPoemToWork).filter((w) => w.title)
+    detail.value = {
+      ...payload,
+      works: mapped,
+      workCount: payload.workCount || data.total || mapped.length
+    }
+  } catch (error) {
+    console.error('获取代表作失败', error)
+  } finally {
+    worksLoading.value = false
   }
 }
 
@@ -138,7 +172,13 @@ watch(
           <div class="hero">
             <h1>{{ detail?.name }}</h1>
             <div class="meta-line">
-              <span class="pill" v-if="detail?.dynasty">{{ detail.dynasty }}</span>
+              <RouterLink
+                v-if="detail?.dynasty"
+                class="pill"
+                :to="`/poems?dynasty=${encodeURIComponent(detail.dynasty)}&authorId=${detail.id}`"
+              >
+                {{ detail.dynasty }}
+              </RouterLink>
               <span class="dot" v-if="detail?.lifespan"></span>
               <span v-if="detail?.lifespan">{{ detail.lifespan }}</span>
               <span class="dot" v-if="detail?.styleTitle"></span>
@@ -168,9 +208,9 @@ watch(
             </div>
           </div>
 
-          <div class="section" v-if="detail?.works?.length">
+          <div class="section" v-if="detail?.works?.length || worksLoading">
             <h3><span class="marker">III.</span> 代表作品</h3>
-            <div class="works-grid">
+            <div class="works-grid" v-if="detail?.works?.length">
               <RouterLink
                 v-for="work in detail.works"
                 :key="work.id || work.title"
@@ -184,8 +224,10 @@ watch(
                 <p class="snippet">{{ work.snippet }}</p>
               </RouterLink>
             </div>
-            <div class="text-center more-link" v-if="detail?.workCount">
-              <RouterLink :to="`/poems?author=${detail.id}`">查看收录的全部 {{ detail.workCount }} 首作品 →</RouterLink>
+            <div v-else-if="worksLoading" class="muted small">正在加载代表作...</div>
+            <div v-else class="muted small">暂未收录代表作</div>
+            <div class="text-center more-link" v-if="detail?.workCount || detail?.works?.length">
+              <RouterLink :to="`/poems?authorId=${detail.id}`">查看收录的全部 {{ detail.workCount }} 首作品 →</RouterLink>
             </div>
           </div>
 

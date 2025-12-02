@@ -9,6 +9,7 @@ import LandscapeView from '@/views/LandscapeView.vue'
 import LandscapeDetailView from '@/views/LandscapeDetailView.vue'
 import ClassicsView from '@/views/ClassicsView.vue'
 import QuotesView from '@/views/QuotesView.vue'
+import ClassicsDetailView from '@/views/ClassicsDetailView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -52,6 +53,11 @@ const router = createRouter({
       path: '/classics',
       name: 'classics',
       component: ClassicsView
+    },
+    {
+      path: '/classics/:id',
+      name: 'classics-detail',
+      component: ClassicsDetailView
     },
     {
       path: '/quotes',

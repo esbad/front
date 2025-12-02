@@ -1,17 +1,40 @@
 <script setup>
-import { reactive } from 'vue'
+import { reactive, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import PoemBanner from '@/components/poem/PoemBanner.vue'
 import PoemSidebar from '@/components/poem/PoemSidebar.vue'
 import PoemList from '@/components/poem/PoemList.vue'
+
+const route = useRoute()
 
 const queryParams = reactive({
   keyword: '',
   dynasty: '',
   categoryId: null,
   sort: '',
+  authorId: '',
   page: 1,
   size: 20
 })
+
+const syncFromRoute = () => {
+  const q = route.query || {}
+  queryParams.keyword = q.keyword || ''
+  queryParams.dynasty = q.dynasty || ''
+  queryParams.categoryId = q.categoryId ? Number(q.categoryId) : null
+  queryParams.sort = q.sort || ''
+  queryParams.authorId = q.authorId || q.author || ''
+  queryParams.page = q.page ? Number(q.page) : 1
+  queryParams.size = q.size ? Number(q.size) : 20
+}
+
+syncFromRoute()
+
+watch(
+  () => route.query,
+  () => syncFromRoute(),
+  { deep: true }
+)
 
 const handleFilterChange = (newFilters) => {
   queryParams.dynasty = newFilters.dynasty

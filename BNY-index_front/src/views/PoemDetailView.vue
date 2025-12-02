@@ -183,7 +183,14 @@ watch(
             <h1>{{ detail?.title }}</h1>
 
             <div class="meta">
-              <RouterLink to="#" class="pill">[{{ detail?.dynasty || 'Dynasty' }}]</RouterLink>
+              <RouterLink
+                class="pill"
+                :to="detail?.dynasty
+                  ? `/poems?dynasty=${encodeURIComponent(detail.dynasty)}${detail?.author?.id ? `&authorId=${detail.author.id}` : ''}`
+                  : '/poems'"
+              >
+                [{{ detail?.dynasty || 'Dynasty' }}]
+              </RouterLink>
               <span class="dot"></span>
               <RouterLink :to="detail?.author?.id ? `/poets/${detail.author.id}` : '/poets'" class="author">
                 {{ detail?.author?.name || '\u4f77\u540d' }}

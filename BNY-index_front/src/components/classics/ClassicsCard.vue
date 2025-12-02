@@ -1,4 +1,6 @@
 <script setup>
+import { RouterLink } from 'vue-router'
+
 defineProps({
   book: {
     type: Object,
@@ -8,29 +10,31 @@ defineProps({
 </script>
 
 <template>
-  <article class="book-card group">
-    <div class="book-card__cover">
-      <div class="book-card__flag" v-if="book.badge">{{ book.badge }}</div>
-      <div class="book-card__frame" :style="{ backgroundColor: book.spineColor || '#3d4c53' }">
-        <div class="book-card__inner">
-          <h3 class="book-card__title">{{ book.title }}</h3>
-          <span class="book-card__meta">{{ book.meta }}</span>
+  <RouterLink :to="`/classics/${book.id}`" class="book-card group">
+    <article>
+      <div class="book-card__cover">
+        <div class="book-card__flag" v-if="book.badge">{{ book.badge }}</div>
+        <div class="book-card__frame" :style="{ backgroundColor: book.spineColor || '#3d4c53' }">
+          <div class="book-card__inner">
+            <h3 class="book-card__title">{{ book.title }}</h3>
+            <span class="book-card__meta">{{ book.meta }}</span>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="book-card__body">
-      <h3 class="book-card__heading">{{ book.displayTitle }}</h3>
-      <p class="book-card__subtitle">{{ book.author }}</p>
-      <p class="book-card__desc">
-        {{ book.desc }}
-      </p>
-      <div class="book-card__footer">
-        <span class="book-card__cta">{{ book.actionLabel }}</span>
-        <span class="book-card__format">{{ book.format }}</span>
+      <div class="book-card__body">
+        <h3 class="book-card__heading">{{ book.displayTitle }}</h3>
+        <p class="book-card__subtitle">{{ book.author }}</p>
+        <p class="book-card__desc">
+          {{ book.desc }}
+        </p>
+        <div class="book-card__footer">
+          <span class="book-card__cta">{{ book.actionLabel }}</span>
+          <span class="book-card__format">{{ book.format }}</span>
+        </div>
       </div>
-    </div>
-  </article>
+    </article>
+  </RouterLink>
 </template>
 
 <style scoped>
@@ -39,6 +43,7 @@ defineProps({
   flex-direction: column;
   height: 100%;
   gap: 0.75rem;
+  text-decoration: none;
 }
 
 .book-card__cover {

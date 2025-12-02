@@ -10,7 +10,8 @@ import { useLocaleStore } from '@/stores/locale'
 const { locale } = useLocaleStore()
 const showLogin = ref(false)
 const route = useRoute()
-const showNav = computed(() => !['poems', 'poem-detail', 'poets', 'landscapes', 'classics', 'quotes'].includes(route.name))
+// 首页显示白色导航，其余页面不显示
+const showNav = computed(() => route.name === 'home')
 </script>
 
 <template>
