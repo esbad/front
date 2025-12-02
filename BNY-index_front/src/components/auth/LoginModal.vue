@@ -39,7 +39,7 @@ const views = {
   <Teleport to="body">
     <div v-if="show" class="modal-overlay" @click.self="handleClose">
       <div class="login-card">
-        <button class="close-btn" @click="handleClose">×</button>
+        <button class="close-btn btn-icon" @click="handleClose">×</button>
 
         <div class="card-header">
           <h2 class="brand-title">北宫南苑</h2>
@@ -97,15 +97,14 @@ const views = {
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
-  border: none;
-  background: none;
   font-size: 1.25rem;
-  cursor: pointer;
   color: var(--stanford-grey);
+  background-color: transparent;
 }
 
 .close-btn:hover {
   color: var(--stanford-black);
+  background-color: transparent;
 }
 
 .card-header {

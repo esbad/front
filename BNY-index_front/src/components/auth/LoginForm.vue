@@ -114,7 +114,7 @@ const handleLogin = async () => {
       <a href="#" class="forgot-link">{{ t.forgot }}</a>
     </div>
 
-    <button type="submit" class="submit-btn" :disabled="isLoading">
+    <button type="submit" class="btn btn-primary btn-block" :disabled="isLoading">
       {{ isLoading ? t.loggingIn : t.login }}
     </button>
 
@@ -131,15 +131,30 @@ const handleLogin = async () => {
 <style scoped>
 .form-group { margin-bottom: 1.5rem; }
 .form-group label { display: block; font-size: 0.875rem; font-weight: 600; color: var(--stanford-black); margin-bottom: 0.5rem; }
-.form-input { width: 100%; padding: 0.75rem; border: 1px solid #e5e7eb; border-radius: 4px; font-size: 1rem; color: var(--stanford-black); transition: all 0.2s; outline: none; }
-.form-input:focus { border-color: var(--stanford-red); box-shadow: 0 0 0 3px rgba(140, 21, 21, 0.1); }
+.form-input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 1rem;
+  color: var(--stanford-black);
+  background-color: #f7fbff;
+  caret-color: var(--stanford-black);
+  line-height: 1.4;
+  background-clip: padding-box;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+  outline: none;
+}
+.form-input::placeholder { color: #9ca3af; }
+.form-input:focus {
+  border-color: var(--stanford-red);
+  box-shadow: 0 0 0 3px rgba(140, 21, 21, 0.1);
+  background-color: #fff;
+}
 .form-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; font-size: 0.875rem; }
 .checkbox-label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: var(--stanford-grey); }
 .forgot-link, .action-link { color: var(--stanford-red); font-weight: 600; cursor: pointer; }
 .forgot-link:hover, .action-link:hover { text-decoration: underline; }
-.submit-btn { width: 100%; padding: 0.875rem; background-color: var(--stanford-red); color: white; font-weight: 700; font-size: 1rem; border-radius: 4px; transition: background-color 0.2s; border: none; cursor: pointer;}
-.submit-btn:hover { background-color: var(--stanford-red-dark); }
-.submit-btn:disabled { opacity: 0.7; cursor: not-allowed; }
 .success-text { margin-top: 1rem; color: var(--palo-alto); font-size: 0.875rem; }
 .error-text { margin-top: 1rem; color: var(--stanford-red); font-size: 0.875rem; }
 .card-footer { margin-top: 1.5rem; text-align: center; font-size: 0.875rem; color: var(--stanford-grey); }

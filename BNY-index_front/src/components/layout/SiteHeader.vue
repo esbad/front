@@ -22,7 +22,7 @@ const handleLogout = () => {
 <template>
   <header class="site-header">
     <div class="container header-inner">
-      <a href="#" class="logo-link group">
+      <RouterLink to="/" class="logo-link group">
         <div class="logo-text-group">
           <span class="logo-main-text">北宫</span>
           <span class="logo-main-text -mt-1">南苑</span>
@@ -38,7 +38,7 @@ const handleLogout = () => {
           </template>
           <span class="logo-en-text">North Palace South Garden</span>
         </div>
-      </a>
+      </RouterLink>
 
       <div class="utility-links">
         <div class="links-group" :class="{ 'links-zh': locale === 'zh' }">

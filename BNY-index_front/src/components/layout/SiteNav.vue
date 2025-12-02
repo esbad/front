@@ -7,17 +7,33 @@ const { locale } = useLocaleStore()
 const isMobileMenuOpen = ref(false)
 const toggleMenu = () => { isMobileMenuOpen.value = !isMobileMenuOpen.value }
 
-const labels = computed(() => {
+const navItems = computed(() => {
   if (locale.value === 'zh') {
     return {
       section: '新闻 & 纪实',
-      links: ['诗文', '诗人', '名句', '字词解析', '风景名胜', '古今典册', '关于'],
+      links: [
+        { label: '诗文', to: '/poems' },
+        { label: '诗人' },
+        { label: '名句' },
+        { label: '字词解析' },
+        { label: '风景名胜' },
+        { label: '古今典册' },
+        { label: '关于' }
+      ],
       search: '搜索'
     }
   }
   return {
     section: 'News & Features',
-    links: ['Poems', 'Poets', 'Quotes', 'Glossary', 'Scenic Spots', 'Classics', 'About'],
+    links: [
+      { label: 'Poems', to: '/poems' },
+      { label: 'Poets' },
+      { label: 'Quotes' },
+      { label: 'Glossary' },
+      { label: 'Scenic Spots' },
+      { label: 'Classics' },
+      { label: 'About' }
+    ],
     search: 'Search'
   }
 })
@@ -29,12 +45,21 @@ const labels = computed(() => {
       <div class="nav-inner">
 
         <div class="nav-brand">
-          <span class="section-label">{{ labels.section }}</span>
+          <span class="section-label">{{ navItems.section }}</span>
         </div>
 
         <div class="desktop-menu">
-          <a v-for="item in labels.links" :key="item" href="#" class="nav-link">{{ item }}</a>
-          <button class="icon-btn search-btn" :aria-label="labels.search">
+          <component
+            v-for="item in navItems.links"
+            :key="item.label"
+            :is="item.to ? 'RouterLink' : 'a'"
+            class="nav-link"
+            :to="item.to"
+            href="#"
+          >
+            {{ item.label }}
+          </component>
+          <button class="btn-icon icon-btn search-btn" :aria-label="navItems.search">
             <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
@@ -42,7 +67,7 @@ const labels = computed(() => {
         </div>
 
         <div class="mobile-toggle">
-          <button @click="toggleMenu" class="icon-btn" aria-label="menu">
+          <button @click="toggleMenu" class="btn-icon icon-btn" aria-label="menu">
             <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
@@ -52,7 +77,17 @@ const labels = computed(() => {
     </div>
 
     <div v-show="isMobileMenuOpen" class="mobile-dropdown">
-      <a v-for="item in labels.links" :key="item" href="#" class="mobile-link">{{ item }}</a>
+      <component
+        v-for="item in navItems.links"
+        :key="item.label"
+        :is="item.to ? 'RouterLink' : 'a'"
+        class="mobile-link"
+        :to="item.to"
+        href="#"
+        @click="isMobileMenuOpen = false"
+      >
+        {{ item.label }}
+      </component>
     </div>
   </nav>
 </template>
@@ -128,16 +163,7 @@ const labels = computed(() => {
   left: 0;
 }
 
-.icon-btn {
-  color: var(--stanford-red);
-  padding: 0.5rem;
-  border-radius: 9999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.2s;
-}
-.icon-btn:hover { background-color: #fef2f2; }
+.icon-btn { color: var(--stanford-red); }
 
 .mobile-toggle { display: block; }
 
