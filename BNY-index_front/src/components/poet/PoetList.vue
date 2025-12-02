@@ -47,22 +47,29 @@ const fallback = [
 const fetchData = async () => {
   loading.value = true
   try {
-    const res = await getPoetList(params)
-    const data = res?.data?.data || res?.data || res
-    const rawList = data?.rows || data?.list || []
-    total.value = Number(data?.total) || rawList.length || Math.max(fallback.length, params.size + 1)
+    const res = await getPoetList({
+      ...params,
+      page: params.page || 1,
+      size: params.size || 9,
+      letter: (params.letter || '').toString().toUpperCase()
+    })
+    const data = res?.data?.data || res?.data || {}
+    const rawList = Array.isArray(data?.rows) ? data.rows : data?.list || []
+
+    total.value = Number(data?.total ?? rawList.length ?? fallback.length) || 0
 
     list.value = (rawList.length ? rawList : fallback).map((item, idx) => ({
-      id: item.id || item.poetId || `P-${idx + 1}`,
+      id: item.id ?? item.poetId ?? `P-${idx + 1}`,
       name: item.name || item.poetName || '佚名',
       period: item.dynasty || item.period || '盛唐',
-      count: item.poemCount || item.count || 0,
+      count: item.poemCount ?? item.count ?? 0,
       bio: item.bio || item.description || '暂无简介',
       image:
         item.avatarUrl ||
         item.image ||
         item.avatar ||
-        'https://images.unsplash.com/photo-1552083375-1447ce886485?q=80&w=2070&auto=format&fit=crop'
+        'https://images.unsplash.com/photo-1552083375-1447ce886485?q=80&w=2070&auto=format&fit=crop',
+      initial: item.initial || item.letter || ''
     }))
   } catch (error) {
     console.error('加载诗人列表失败', error)

@@ -6,30 +6,31 @@ import { getPoetDetail } from '@/api/poet'
 const fallback = {
   id: 1,
   name: '李白',
-  lifespan: '701年 - 762年',
+  dynasty: '盛唐',
+  lifespan: '701-762',
   styleTitle: '字太白',
   alias: '号青莲居士',
   epithet: '诗仙',
   bioParagraphs: [
-    '李白（701年－762年），字太白，号青莲居士，又号“谪仙人”。是唐代伟大的浪漫主义诗人，被后人誉为“诗仙”，与杜甫并称为“李杜”。',
-    '李白为人爽朗大方，乐于交友，爱好饮酒作诗，名列“酒中八仙”。他一生好入名山游，足迹遍布大江南北。'
+    '李白（701年－762年），字太白，号青莲居士，又号“谪仙人”。唐代伟大的浪漫主义诗人，与杜甫并称为“李杜”，被后人誉为“诗仙”。',
+    '李白为人爽朗豪迈，乐于交友，嗜酒成癖，名列“酒中八仙”。一生足迹遍布大江南北，喜游名山大川，留下了大量名篇。'
   ],
   style: {
-    desc: '李白的诗歌带有强烈的主观色彩，侧重抒写豪迈气概和激昂情怀，洒脱不羁，想象奇特。',
+    desc: '诗风豪放飘逸，想象瑰丽大胆，语言清新自然，代表着盛唐气象中的浪漫主义高峰。',
     tags: ['浪漫主义', '豪放飘逸', '想象奇特']
   },
   works: [
-    { id: 10086, title: '静夜思', category: '五言绝句', snippet: '床前明月光，疑是地上霜…' },
-    { id: 10087, title: '将进酒', category: '乐府', snippet: '君不见黄河之水天上来，奔流到海不复回…' },
-    { id: 10088, title: '蜀道难', category: '乐府', snippet: '噫吁嚱，危乎高哉！蜀道之难，难于上青天…' }
+    { id: 10086, title: '静夜思', category: '五言绝句', snippet: '床前明月光，疑是地上霜。' },
+    { id: 10087, title: '将进酒', category: '乐府', snippet: '君不见黄河之水天上来，奔流到海不复回。' },
+    { id: 10088, title: '蜀道难', category: '乐府', snippet: '噫吁嚱，危乎高哉！蜀道之难，难于上青天。' }
   ],
   workCount: 124,
   tags: ['盛唐', '浪漫主义', '道家'],
   viewCount: 102403,
   stats: {
-    poems: '1000+ 首',
+    poems: '124 首',
     tours: '4 次',
-    places: '82 个'
+    places: '82 处'
   },
   portrait: 'https://images.unsplash.com/photo-1552083375-1447ce886485?q=80&w=1200&auto=format&fit=crop'
 }
@@ -51,38 +52,45 @@ function splitLines(value) {
 
 function normalizePoetDetail(data = {}, useFallbackDefaults = false) {
   const base = data || {}
+  const fallbackDetail = useFallbackDefaults ? fallback : {}
   const bioParagraphs = splitLines(base.bioParagraphs || base.bio)
-  const works = base.works || base.poems || base.representativeWorks || []
+  const worksSource = base.representativeWorks || base.works || base.poems || []
   const style = base.style || {}
   const stats = base.stats || {}
 
+  const lifespanFromYears = [base.birthYear, base.deathYear].filter(Boolean).join(' - ')
+  const resolvedWorkCount = base.poemCount ?? base.workCount ?? worksSource.length
+
+  const mappedWorks = worksSource.map((w) => ({
+    id: w.id ?? w.poemId ?? null,
+    title: w.title || w.name,
+    category: w.category || w.genre || '',
+    snippet: w.snippet || w.contentPreview || w.firstLine || ''
+  }))
+
   return {
-    id: base.id ?? (useFallbackDefaults ? fallback.id : null),
-    name: base.name || (useFallbackDefaults ? fallback.name : ''),
-    lifespan: base.lifespan || [base.birthYear, base.deathYear].filter(Boolean).join(' - ') || (useFallbackDefaults ? fallback.lifespan : ''),
-    styleTitle: base.styleTitle || base.courtesyName || (useFallbackDefaults ? fallback.styleTitle : ''),
-    alias: base.alias || base.hao || (useFallbackDefaults ? fallback.alias : ''),
-    epithet: base.epithet || base.nickname || (useFallbackDefaults ? fallback.epithet : ''),
-    bioParagraphs: bioParagraphs.length ? bioParagraphs : useFallbackDefaults ? fallback.bioParagraphs : [],
+    id: base.id ?? fallbackDetail.id ?? null,
+    name: base.name || fallbackDetail.name || '',
+    dynasty: base.dynasty || fallbackDetail.dynasty || '',
+    lifespan: base.lifespan || base.birthDeath || lifespanFromYears || fallbackDetail.lifespan || '',
+    styleTitle: base.styleTitle || base.courtesyName || fallbackDetail.styleTitle || '',
+    alias: base.alias || base.hao || fallbackDetail.alias || '',
+    epithet: base.epithet || base.nickname || fallbackDetail.epithet || '',
+    bioParagraphs: bioParagraphs.length ? bioParagraphs : fallbackDetail.bioParagraphs || [],
     style: {
-      desc: style.desc || style.description || (useFallbackDefaults ? fallback.style.desc : ''),
-      tags: style.tags || (useFallbackDefaults ? fallback.style.tags : [])
+      desc: style.desc || style.description || (fallbackDetail.style || {}).desc || '',
+      tags: style.tags || (fallbackDetail.style || {}).tags || []
     },
-    works: works.length ? works.map((w) => ({
-      id: w.id ?? w.poemId ?? null,
-      title: w.title || w.name,
-      category: w.category || w.genre || '',
-      snippet: w.snippet || w.contentPreview || w.firstLine || ''
-    })) : useFallbackDefaults ? fallback.works : [],
-    workCount: base.workCount || works.length || (useFallbackDefaults ? fallback.workCount : 0),
-    tags: base.tags || (useFallbackDefaults ? fallback.tags : []),
-    viewCount: base.viewCount ?? (useFallbackDefaults ? fallback.viewCount : 0),
+    works: mappedWorks.length ? mappedWorks : fallbackDetail.works || [],
+    workCount: resolvedWorkCount || fallbackDetail.workCount || 0,
+    tags: base.tags || fallbackDetail.tags || [],
+    viewCount: base.viewCount ?? fallbackDetail.viewCount ?? 0,
     stats: {
-      poems: stats.poems ?? (useFallbackDefaults ? fallback.stats.poems : ''),
-      tours: stats.tours ?? (useFallbackDefaults ? fallback.stats.tours : ''),
-      places: stats.places ?? (useFallbackDefaults ? fallback.stats.places : '')
+      poems: stats.poems ?? resolvedWorkCount ?? (fallbackDetail.stats || {}).poems ?? '',
+      tours: stats.tours ?? (fallbackDetail.stats || {}).tours ?? '',
+      places: stats.places ?? (fallbackDetail.stats || {}).places ?? ''
     },
-    portrait: base.portrait || base.avatar || base.image || (useFallbackDefaults ? fallback.portrait : '')
+    portrait: base.portrait || base.avatarUrl || base.avatar || base.image || fallbackDetail.portrait || ''
   }
 }
 
@@ -130,7 +138,9 @@ watch(
           <div class="hero">
             <h1>{{ detail?.name }}</h1>
             <div class="meta-line">
-              <span class="pill" v-if="detail?.lifespan">{{ detail.lifespan }}</span>
+              <span class="pill" v-if="detail?.dynasty">{{ detail.dynasty }}</span>
+              <span class="dot" v-if="detail?.lifespan"></span>
+              <span v-if="detail?.lifespan">{{ detail.lifespan }}</span>
               <span class="dot" v-if="detail?.styleTitle"></span>
               <span v-if="detail?.styleTitle">{{ detail.styleTitle }}</span>
               <span class="dot" v-if="detail?.alias"></span>
@@ -186,7 +196,7 @@ watch(
 
           <div class="footer-bar">
             <div class="muted small">
-              Poet ID: #{{ detail?.id }} · 访问量: {{ detail?.viewCount?.toLocaleString?.() || detail?.viewCount || 0 }}
+              Poet ID: #{{ detail?.id }} · 访问量 {{ detail?.viewCount?.toLocaleString?.() || detail?.viewCount || 0 }}
             </div>
             <div class="action-row">
               <button class="pill-btn">关注诗人</button>
@@ -207,7 +217,7 @@ watch(
             <h4 class="side-title">数据档案</h4>
             <div class="stat-row">
               <span>收录诗作</span>
-              <span class="strong">{{ detail.stats.poems }}</span>
+              <span class="strong">{{ detail.stats.poems || detail.workCount }}</span>
             </div>
             <div class="stat-row">
               <span>浙东游历</span>

@@ -1,15 +1,19 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { getPoetDynasties } from '@/api/poet'
 
 const emit = defineEmits(['change'])
 
-const dynasties = ref([
+const defaultDynasties = [
   { label: '全部诗人', value: '' },
-  { label: '初唐 (618-712)', value: '初唐' },
-  { label: '盛唐 (713-766)', value: '盛唐' },
-  { label: '中唐 (766-835)', value: '中唐' },
-  { label: '晚唐 (836-907)', value: '晚唐' }
-])
+  { label: '初唐', value: '初唐' },
+  { label: '盛唐', value: '盛唐' },
+  { label: '中唐', value: '中唐' },
+  { label: '晚唐', value: '晚唐' }
+]
+
+const dynasties = ref([...defaultDynasties])
+const loadingDynasty = ref(false)
 
 const letters = ref([
   'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M',
@@ -19,8 +23,40 @@ const letters = ref([
 const selectedDynasty = ref('')
 const selectedLetter = ref('')
 
+const notify = () => {
+  emit('change', {
+    dynasty: selectedDynasty.value,
+    letter: selectedLetter.value
+  })
+}
+
+const loadDynasties = async () => {
+  loadingDynasty.value = true
+  try {
+    const res = await getPoetDynasties()
+    const payload = res?.data?.data || res?.data
+    if (Array.isArray(payload) && payload.length) {
+      dynasties.value = [
+        { label: '全部诗人', value: '' },
+        ...payload.map((item) => ({
+          label: item.label || item,
+          value: item.value || item
+        }))
+      ]
+    } else {
+      dynasties.value = [...defaultDynasties]
+    }
+  } catch (error) {
+    console.error('加载朝代筛选失败', error)
+    dynasties.value = [...defaultDynasties]
+  } finally {
+    loadingDynasty.value = false
+    notify()
+  }
+}
+
 onMounted(() => {
-  notify()
+  loadDynasties()
 })
 
 const selectDynasty = (value) => {
@@ -32,13 +68,6 @@ const selectDynasty = (value) => {
 const selectLetter = (value) => {
   selectedLetter.value = value === selectedLetter.value ? '' : value
   notify()
-}
-
-const notify = () => {
-  emit('change', {
-    dynasty: selectedDynasty.value,
-    letter: selectedLetter.value
-  })
 }
 </script>
 
@@ -59,6 +88,7 @@ const notify = () => {
         >
           {{ item.label }}
         </button>
+        <div v-if="loadingDynasty" class="sidebar-hint">加载中...</div>
       </nav>
     </div>
 
@@ -139,6 +169,11 @@ const notify = () => {
   background: #fef2f2;
   color: var(--stanford-red);
   font-weight: 700;
+}
+
+.sidebar-hint {
+  color: #9ca3af;
+  font-size: 0.8rem;
 }
 
 .letter-grid {
