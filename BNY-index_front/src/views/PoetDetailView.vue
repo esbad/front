@@ -3,6 +3,8 @@ import { ref, onMounted, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { getPoetDetail } from '@/api/poet'
 import { getPoemList } from '@/api/poem'
+import DetailPage from '@/components/detail/DetailPage.vue'
+import { useI18n } from '@/utils/i18n'
 
 const fallback = {
   id: 1,
@@ -40,6 +42,7 @@ const route = useRoute()
 const isHydrating = ref(false)
 const detail = ref(normalizePoetDetail(fallback, true))
 const worksLoading = ref(false)
+const { t } = useI18n()
 
 function splitLines(value) {
   if (Array.isArray(value)) return value.filter(Boolean)
@@ -157,162 +160,137 @@ watch(
 </script>
 
 <template>
-  <div class="poet-page">
-    <main class="poet-main">
-      <nav class="breadcrumb">
-        <RouterLink to="/">首页</RouterLink>
-        <span>/</span>
-        <RouterLink to="/poets">诗人索引</RouterLink>
-        <span>/</span>
-        <span class="current">{{ detail?.name || '诗人详情' }}</span>
-      </nav>
+  <DetailPage
+    :breadcrumb="[
+      { label: t('common.home', '首页'), to: '/' },
+      { label: t('common.poetsArchive', '诗人索引'), to: '/poets' },
+      { label: detail?.name || t('common.poetsArchive', '诗人详情') }
+    ]"
+  >
+    <template #main>
+      <section class="card main-card" :class="{ 'is-hydrating': isHydrating }">
+        <div class="hero">
+          <h1>{{ detail?.name }}</h1>
+          <div class="meta-line">
+            <RouterLink
+              v-if="detail?.dynasty"
+              class="pill"
+              :to="`/poems?dynasty=${encodeURIComponent(detail.dynasty)}&authorId=${detail.id}`"
+            >
+              {{ detail.dynasty }}
+            </RouterLink>
+            <span class="dot" v-if="detail?.lifespan"></span>
+            <span v-if="detail?.lifespan">{{ detail.lifespan }}</span>
+            <span class="dot" v-if="detail?.styleTitle"></span>
+            <span v-if="detail?.styleTitle">{{ detail.styleTitle }}</span>
+            <span class="dot" v-if="detail?.alias"></span>
+            <span v-if="detail?.alias">{{ detail.alias }}</span>
+            <span class="dot" v-if="detail?.epithet"></span>
+            <span v-if="detail?.epithet" class="highlight">“{{ detail.epithet }}”</span>
+          </div>
+        </div>
 
-      <div class="grid-layout">
-        <section class="card main-card" :class="{ 'is-hydrating': isHydrating }">
-          <div class="hero">
-            <h1>{{ detail?.name }}</h1>
-            <div class="meta-line">
-              <RouterLink
-                v-if="detail?.dynasty"
-                class="pill"
-                :to="`/poems?dynasty=${encodeURIComponent(detail.dynasty)}&authorId=${detail.id}`"
-              >
-                {{ detail.dynasty }}
-              </RouterLink>
-              <span class="dot" v-if="detail?.lifespan"></span>
-              <span v-if="detail?.lifespan">{{ detail.lifespan }}</span>
-              <span class="dot" v-if="detail?.styleTitle"></span>
-              <span v-if="detail?.styleTitle">{{ detail.styleTitle }}</span>
-              <span class="dot" v-if="detail?.alias"></span>
-              <span v-if="detail?.alias">{{ detail.alias }}</span>
-              <span class="dot" v-if="detail?.epithet"></span>
-              <span v-if="detail?.epithet" class="highlight">“{{ detail.epithet }}”</span>
+        <div class="section" v-if="detail?.bioParagraphs?.length">
+          <h3><span class="marker">I.</span> {{ t('poet.bio', '生平事迹') }}</h3>
+          <p v-for="(p, idx) in detail.bioParagraphs" :key="idx" class="paragraph">
+            {{ p }}
+          </p>
+        </div>
+
+        <div class="section" v-if="detail?.style?.desc">
+          <h3><span class="marker">II.</span> {{ t('poet.style', '文学风格') }}</h3>
+          <div class="style-card">
+            <div class="accent"></div>
+            <p class="paragraph tight">{{ detail.style.desc }}</p>
+            <div class="tag-row" v-if="detail.style.tags?.length">
+              <span v-for="tag in detail.style.tags" :key="tag" class="chip muted">{{ tag }}</span>
             </div>
           </div>
+        </div>
 
-          <div class="section" v-if="detail?.bioParagraphs?.length">
-            <h3><span class="marker">I.</span> 生平事迹</h3>
-            <p v-for="(p, idx) in detail.bioParagraphs" :key="idx" class="paragraph">
-              {{ p }}
-            </p>
-          </div>
-
-          <div class="section" v-if="detail?.style?.desc">
-            <h3><span class="marker">II.</span> 文学风格</h3>
-            <div class="style-card">
-              <div class="accent"></div>
-              <p class="paragraph tight">{{ detail.style.desc }}</p>
-              <div class="tag-row" v-if="detail.style.tags?.length">
-                <span v-for="tag in detail.style.tags" :key="tag" class="chip muted">{{ tag }}</span>
+        <div class="section" v-if="detail?.works?.length || worksLoading">
+          <h3><span class="marker">III.</span> {{ t('poet.works', '代表作品') }}</h3>
+          <div class="works-grid" v-if="detail?.works?.length">
+            <RouterLink
+              v-for="work in detail.works"
+              :key="work.id || work.title"
+              :to="work.id ? `/poems/${work.id}` : '#'"
+              class="work-card"
+            >
+              <div class="work-head">
+                <h4>{{ work.title }}</h4>
+                <span class="muted">{{ work.category }}</span>
               </div>
-            </div>
+              <p class="snippet">{{ work.snippet }}</p>
+            </RouterLink>
           </div>
+          <div v-else-if="worksLoading" class="muted small">{{ t('common.loading', '正在加载代表作...') }}</div>
+          <div v-else class="muted small">{{ t('common.noData', '暂未收录代表作') }}</div>
+          <div class="text-center more-link" v-if="detail?.workCount || detail?.works?.length">
+            <RouterLink :to="`/poems?authorId=${detail.id}`">
+              {{ t('poet.viewAllWorks', '查看收录的全部 {count} 首作品').replace('{count}', detail.workCount) }} →
+            </RouterLink>
+          </div>
+        </div>
 
-          <div class="section" v-if="detail?.works?.length || worksLoading">
-            <h3><span class="marker">III.</span> 代表作品</h3>
-            <div class="works-grid" v-if="detail?.works?.length">
-              <RouterLink
-                v-for="work in detail.works"
-                :key="work.id || work.title"
-                :to="work.id ? `/poems/${work.id}` : '#'"
-                class="work-card"
-              >
-                <div class="work-head">
-                  <h4>{{ work.title }}</h4>
-                  <span class="muted">{{ work.category }}</span>
-                </div>
-                <p class="snippet">{{ work.snippet }}</p>
-              </RouterLink>
-            </div>
-            <div v-else-if="worksLoading" class="muted small">正在加载代表作...</div>
-            <div v-else class="muted small">暂未收录代表作</div>
-            <div class="text-center more-link" v-if="detail?.workCount || detail?.works?.length">
-              <RouterLink :to="`/poems?authorId=${detail.id}`">查看收录的全部 {{ detail.workCount }} 首作品 →</RouterLink>
-            </div>
-          </div>
+        <div class="tags-row" v-if="detail?.tags?.length">
+          <span class="muted small">{{ t('poet.tags', '标签') }}：</span>
+          <RouterLink v-for="tag in detail.tags" :key="tag" to="#" class="chip link">#{{ tag }}</RouterLink>
+        </div>
 
-          <div class="tags-row" v-if="detail?.tags?.length">
-            <span class="muted small">标签：</span>
-            <RouterLink v-for="tag in detail.tags" :key="tag" to="#" class="chip link">#{{ tag }}</RouterLink>
+        <div class="footer-bar">
+          <div class="muted small">
+            Poet ID: #{{ detail?.id }} · {{ t('common.viewCountUnit', '访问量') }} {{ detail?.viewCount?.toLocaleString?.() || detail?.viewCount || 0 }}
           </div>
+          <div class="action-row">
+            <button class="pill-btn">{{ t('common.like', '关注诗人') }}</button>
+            <button class="pill-btn ghost">{{ t('common.collect', '分享生平') }}</button>
+          </div>
+        </div>
+      </section>
+    </template>
 
-          <div class="footer-bar">
-            <div class="muted small">
-              Poet ID: #{{ detail?.id }} · 访问量 {{ detail?.viewCount?.toLocaleString?.() || detail?.viewCount || 0 }}
-            </div>
-            <div class="action-row">
-              <button class="pill-btn">关注诗人</button>
-              <button class="pill-btn ghost">分享生平</button>
-            </div>
+    <template #side>
+      <div class="side">
+        <div class="card side-card" v-if="detail?.portrait">
+          <div class="portrait">
+            <img :src="detail.portrait" :alt="detail.name" />
           </div>
-        </section>
+          <div class="caption">{{ detail?.name }}（{{ detail?.lifespan }}）画像</div>
+        </div>
 
-        <aside class="side">
-          <div class="card side-card" v-if="detail?.portrait">
-            <div class="portrait">
-              <img :src="detail.portrait" :alt="detail.name" />
-            </div>
-            <div class="caption">{{ detail?.name }}（{{ detail?.lifespan }}）画像</div>
+        <div class="card side-card bordered" v-if="detail?.stats">
+          <h4 class="side-title">数据档案</h4>
+          <div class="stat-row">
+            <span>收录诗作</span>
+            <span class="strong">{{ detail.stats.poems || detail.workCount }}</span>
           </div>
+          <div class="stat-row">
+            <span>浙东游历</span>
+            <span class="strong">{{ detail.stats.tours }}</span>
+          </div>
+          <div class="stat-row">
+            <span>提及地名</span>
+            <span class="strong">{{ detail.stats.places }}</span>
+          </div>
+        </div>
 
-          <div class="card side-card bordered" v-if="detail?.stats">
-            <h4 class="side-title">数据档案</h4>
-            <div class="stat-row">
-              <span>收录诗作</span>
-              <span class="strong">{{ detail.stats.poems || detail.workCount }}</span>
-            </div>
-            <div class="stat-row">
-              <span>浙东游历</span>
-              <span class="strong">{{ detail.stats.tours }}</span>
-            </div>
-            <div class="stat-row">
-              <span>提及地名</span>
-              <span class="strong">{{ detail.stats.places }}</span>
-            </div>
+        <div class="card side-card callout">
+          <div class="callout-icon">
+            <svg viewBox="0 0 24 24" stroke="currentColor" fill="none">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20 3.553 17.276A1 1 0 0 1 3 16.382V5.618a1 1 0 0 1 1.447-.894L9 7m0 13 6-3m-6 3V7m6 10 4.553 2.276A1 1 0 0 0 21 18.382V7.618a1 1 0 0 0-.553-.894L15 4m0 13V4m0 0L9 7" />
+            </svg>
           </div>
-
-          <div class="card side-card callout">
-            <div class="callout-icon">
-              <svg viewBox="0 0 24 24" stroke="currentColor" fill="none">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20 3.553 17.276A1 1 0 0 1 3 16.382V5.618a1 1 0 0 1 1.447-.894L9 7m0 13 6-3m-6 3V7m6 10 4.553 2.276A1 1 0 0 0 21 18.382V7.618a1 1 0 0 0-.553-.894L15 4m0 13V4m0 0L9 7" />
-              </svg>
-            </div>
-            <h4 class="callout-title">重走诗人之路</h4>
-            <p class="muted small">查看他在浙东唐诗之路上的完整游历轨迹地图。</p>
-            <span class="callout-link">View Map →</span>
-          </div>
-        </aside>
+          <h4 class="callout-title">重走诗人之路</h4>
+          <p class="muted small">查看他在浙东唐诗之路上的完整游历轨迹地图。</p>
+          <span class="callout-link">View Map →</span>
+        </div>
       </div>
-    </main>
-  </div>
+    </template>
+  </DetailPage>
 </template>
 
 <style scoped>
-.poet-page {
-  background: #f9f9f7;
-  min-height: 100vh;
-}
-.poet-main {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 3rem 1rem 4rem;
-}
-.breadcrumb {
-  display: flex;
-  gap: 0.5rem;
-  font-size: 0.8rem;
-  color: #6b7280;
-  margin-bottom: 1.5rem;
-}
-.breadcrumb a { color: #6b7280; }
-.breadcrumb a:hover { color: var(--stanford-red); }
-.breadcrumb .current { color: var(--stanford-black); font-weight: 700; }
-
-.grid-layout {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-}
 .card {
   background: #fff;
   border: 1px solid #e5e7eb;

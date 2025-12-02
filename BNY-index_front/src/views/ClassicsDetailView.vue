@@ -2,7 +2,10 @@
 import { ref, onMounted, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { getClassicsDetail } from '@/api/classics'
+import DetailPage from '@/components/detail/DetailPage.vue'
+import { useI18n } from '@/utils/i18n'
 
+const { t } = useI18n()
 const route = useRoute()
 const isHydrating = ref(false)
 
@@ -120,182 +123,155 @@ watch(
 </script>
 
 <template>
-  <div class="classics-detail-page">
-    <main class="classics-main">
-      <nav class="breadcrumb">
-        <RouterLink to="/">首页</RouterLink>
-        <span>/</span>
-        <RouterLink to="/classics">古今典籍</RouterLink>
-        <span>/</span>
-        <span class="current">{{ detail?.title || '典籍详情' }}</span>
-      </nav>
-
-      <div class="detail-grid">
-        <section class="card main-card" :class="{ 'is-hydrating': isHydrating }">
-          <div class="hero">
-            <div class="cover-wrap">
-              <div class="book-cover-container" :style="{ backgroundColor: detail.coverColor }">
-                <div class="book-cover-inner">
-                  <span class="cover-label-top">{{ detail.coverLabelTop }}</span>
-                  <h3 class="cover-title">{{ detail.title }}</h3>
-                  <span class="cover-label-bottom">{{ detail.coverLabelBottom }}</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="hero-text">
-              <span class="badge" v-if="detail?.badge">{{ detail.badge }}</span>
-              <h1>{{ detail?.title }}</h1>
-              <p class="meta">{{ detail?.editors }}</p>
-
-              <div class="meta-grid">
-                <div class="meta-row">
-                  <span class="label">成书年代</span>
-                  <span>{{ detail.year }}</span>
-                </div>
-                <div class="meta-row">
-                  <span class="label">卷数</span>
-                  <span>{{ detail.volumes }}</span>
-                </div>
-                <div class="meta-row">
-                  <span class="label">收录诗人</span>
-                  <span>{{ detail.poetCount }}</span>
-                </div>
-                <div class="meta-row">
-                  <span class="label">收录诗作</span>
-                  <span>{{ detail.poemCount }}</span>
-                </div>
-              </div>
-
-              <div class="hero-actions">
-                <button class="btn primary">
-                  <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                  </svg>
-                  全文检索
-                </button>
-                <button class="btn ghost">
-                  <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4-4 4m0 0-4-4m4 4V4" />
-                  </svg>
-                  目录下载
-                </button>
+  <DetailPage
+    :breadcrumb="[
+      { label: t('common.home', '首页'), to: '/' },
+      { label: t('common.classicsArchive', '古今典籍'), to: '/classics' },
+      { label: detail?.title || '典籍详情' }
+    ]"
+  >
+    <template #main>
+      <section class="card main-card" :class="{ 'is-hydrating': isHydrating }">
+        <div class="hero">
+          <div class="cover-wrap">
+            <div class="book-cover-container" :style="{ backgroundColor: detail.coverColor }">
+              <div class="book-cover-inner">
+                <span class="cover-label-top">{{ detail.coverLabelTop }}</span>
+                <h3 class="cover-title">{{ detail.title }}</h3>
+                <span class="cover-label-bottom">{{ detail.coverLabelBottom }}</span>
               </div>
             </div>
           </div>
 
-          <div class="section">
-            <h3><span class="marker">I.</span> 典籍提要</h3>
-            <p class="paragraph">{{ detail.summary }}</p>
-          </div>
+          <div class="hero-text">
+            <span class="badge" v-if="detail?.badge">{{ detail.badge }}</span>
+            <h1>{{ detail?.title }}</h1>
+            <p class="meta">{{ detail?.editors }}</p>
 
-          <div class="section">
-            <div class="section-head">
-              <h3><span class="marker">II.</span> 收录名篇</h3>
-              <span class="muted small">精选展示</span>
+            <div class="meta-grid">
+              <div class="meta-row">
+                <span class="label">{{ t('classics.meta.year', '成书年代') }}</span>
+                <span>{{ detail.year }}</span>
+              </div>
+              <div class="meta-row">
+                <span class="label">{{ t('classics.meta.volumes', '卷数') }}</span>
+                <span>{{ detail.volumes }}</span>
+              </div>
+              <div class="meta-row">
+                <span class="label">{{ t('classics.meta.poetCount', '收录诗人') }}</span>
+                <span>{{ detail.poetCount }}</span>
+              </div>
+              <div class="meta-row">
+                <span class="label">{{ t('classics.meta.poemCount', '收录诗作') }}</span>
+                <span>{{ detail.poemCount }}</span>
+              </div>
             </div>
-            <div class="featured-list">
-              <RouterLink
-                v-for="poem in detail.featured"
-                :key="poem.id || poem.title"
-                :to="poem.id ? `/poems/${poem.id}` : '/poems'"
-                class="featured-card"
-              >
-                <div class="accent"></div>
-                <div class="card-head">
-                  <h4>{{ poem.title }}</h4>
-                  <span class="pill subtle">{{ poem.volume }}</span>
-                </div>
-                <div class="card-meta">
-                  <span>{{ poem.author }}</span>
-                  <span class="dot"></span>
-                  <span>{{ poem.dynasty }}</span>
-                  <span class="dot"></span>
-                  <span>{{ poem.category }}</span>
-                </div>
-                <p class="snippet">{{ poem.snippet }}</p>
-                <span class="read-more">阅读全文 →</span>
+
+            <div class="hero-actions">
+              <button class="btn primary">
+                <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                {{ t('classics.searchFull', '全文检索') }}
+              </button>
+              <button class="btn ghost">
+                <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4-4 4m0 0-4-4m4 4V4" />
+                </svg>
+                {{ t('classics.downloadCatalog', '目录下载') }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3><span class="marker">I.</span> {{ t('classics.summary', '典籍提要') }}</h3>
+          <p class="paragraph">{{ detail.summary }}</p>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
+            <h3><span class="marker">II.</span> {{ t('classics.featured', '收录名篇') }}</h3>
+            <span class="muted small">{{ t('classics.featuredNote', '精选展示') }}</span>
+          </div>
+          <div class="featured-list">
+            <RouterLink
+              v-for="poem in detail.featured"
+              :key="poem.id || poem.title"
+              :to="poem.id ? `/poems/${poem.id}` : '/poems'"
+              class="featured-card"
+            >
+              <div class="accent"></div>
+              <div class="card-head">
+                <h4>{{ poem.title }}</h4>
+                <span class="pill subtle">{{ poem.volume }}</span>
+              </div>
+              <div class="card-meta">
+                <span>{{ poem.author }}</span>
+                <span class="dot"></span>
+                <span>{{ poem.dynasty }}</span>
+                <span class="dot"></span>
+                <span>{{ poem.category }}</span>
+              </div>
+              <p class="snippet">{{ poem.snippet }}</p>
+              <span class="read-more">{{ t('common.viewMore', '阅读全文 →') }}</span>
+            </RouterLink>
+          </div>
+          <div class="text-center more-link">
+            <RouterLink :to="`/poems?keyword=${encodeURIComponent(detail.title)}`">{{ t('classics.morePoems', '加载更多诗文...') }}</RouterLink>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <div class="muted small">ID: #{{ detail.id }}</div>
+          <div class="action-row">
+            <button class="pill-btn">{{ t('common.collect', '收藏典籍') }}</button>
+            <button class="pill-btn ghost">{{ t('common.copy', '引用格式') }}</button>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <template #side>
+      <div class="side">
+        <div class="card side-card bordered">
+          <h4 class="side-title">{{ t('classics.edition', '版本档案') }}</h4>
+          <div class="stat-row">
+            <span>{{ t('classics.meta.versionType', '版本类型') }}</span>
+            <span class="strong">{{ detail.stats.edition }}</span>
+          </div>
+          <div class="stat-row">
+            <span>{{ t('classics.meta.institute', '收藏机构') }}</span>
+            <span class="strong">{{ detail.stats.institute }}</span>
+          </div>
+          <div class="stat-row">
+            <span>{{ t('classics.meta.font', '字体') }}</span>
+            <span class="strong">{{ detail.stats.font }}</span>
+          </div>
+          <div class="stat-row">
+            <span>{{ t('classics.meta.status', '状态') }}</span>
+            <span class="strong success">{{ detail.stats.status }}</span>
+          </div>
+        </div>
+
+        <div class="card side-card">
+          <h4 class="side-title">{{ t('classics.contributors', '本集收录名家') }}</h4>
+          <ul class="contributors">
+            <li v-for="poet in detail.contributors" :key="poet.id">
+              <RouterLink :to="`/poets/${poet.id}`" class="contributor">
+                <img :src="poet.avatar" :alt="poet.name" />
+                <span class="name">{{ poet.name }}</span>
+                <span class="range">{{ poet.range }}</span>
               </RouterLink>
-            </div>
-            <div class="text-center more-link">
-              <RouterLink :to="`/poems?keyword=${encodeURIComponent(detail.title)}`">加载更多诗文...</RouterLink>
-            </div>
-          </div>
-
-          <div class="footer-bar">
-            <div class="muted small">ID: #{{ detail.id }}</div>
-            <div class="action-row">
-              <button class="pill-btn">收藏典籍</button>
-              <button class="pill-btn ghost">引用格式</button>
-            </div>
-          </div>
-        </section>
-
-        <aside class="side">
-          <div class="card side-card bordered">
-            <h4 class="side-title">版本档案</h4>
-            <div class="stat-row">
-              <span>版本类型</span>
-              <span class="strong">{{ detail.stats.edition }}</span>
-            </div>
-            <div class="stat-row">
-              <span>收藏机构</span>
-              <span class="strong">{{ detail.stats.institute }}</span>
-            </div>
-            <div class="stat-row">
-              <span>字体</span>
-              <span class="strong">{{ detail.stats.font }}</span>
-            </div>
-            <div class="stat-row">
-              <span>状态</span>
-              <span class="strong success">{{ detail.stats.status }}</span>
-            </div>
-          </div>
-
-          <div class="card side-card">
-            <h4 class="side-title">本集收录名家</h4>
-            <ul class="contributors">
-              <li v-for="poet in detail.contributors" :key="poet.id">
-                <RouterLink :to="`/poets/${poet.id}`" class="contributor">
-                  <img :src="poet.avatar" :alt="poet.name" />
-                  <span class="name">{{ poet.name }}</span>
-                  <span class="range">{{ poet.range }}</span>
-                </RouterLink>
-              </li>
-            </ul>
-          </div>
-        </aside>
+            </li>
+          </ul>
+        </div>
       </div>
-    </main>
-  </div>
+    </template>
+  </DetailPage>
 </template>
 
 <style scoped>
-.classics-detail-page {
-  background: #f9f9f7;
-  min-height: 100vh;
-}
-.classics-main {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 3rem 1rem 4rem;
-}
-.breadcrumb {
-  display: flex;
-  gap: 0.5rem;
-  font-size: 0.8rem;
-  color: #6b7280;
-  margin-bottom: 1.5rem;
-}
-.breadcrumb a { color: #6b7280; }
-.breadcrumb a:hover { color: var(--stanford-red); }
-.breadcrumb .current { color: var(--stanford-black); font-weight: 700; }
-
-.detail-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-}
 .card {
   background: #fff;
   border: 1px solid #e5e7eb;
@@ -619,7 +595,6 @@ watch(
 .contributor:hover .name { color: var(--stanford-red); }
 
 @media (min-width: 992px) {
-  .detail-grid { grid-template-columns: 3fr 1.1fr; }
   .hero { grid-template-columns: auto 1fr; align-items: center; }
   .cover-wrap { justify-content: flex-start; }
 }

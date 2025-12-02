@@ -2,6 +2,8 @@
 import { ref, onMounted, watch } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { getPoemDetail } from '@/api/poem'
+import DetailPage from '@/components/detail/DetailPage.vue'
+import { useI18n } from '@/utils/i18n'
 
 const fallback = {
   id: 20001,
@@ -42,6 +44,7 @@ const route = useRoute()
 const isHydrating = ref(false)
 const detail = ref(normalizePoemDetail(fallback, true))
 const highlightText = ref(route.query?.highlight || '')
+const { t } = useI18n()
 
 const highlightLine = (line) => {
   if (!highlightText.value) return line
@@ -123,9 +126,9 @@ const handleCopy = async () => {
   const text = (detail.value?.contentLines || []).join('\\n')
   try {
     await navigator.clipboard.writeText(text)
-    alert('\u5df2\u590d\u5236\u8bd7\u6587')
+    alert(t('common.copySuccess', '\u5df2\u590d\u5236\u8bd7\u6587'))
   } catch (e) {
-    alert('\u590d\u5236\u5931\u8d25\uff0c\u8bf7\u624b\u52a8\u590d\u5236')
+    alert(t('common.copyFail', '\u590d\u5236\u5931\u8d25\uff0c\u8bf7\u624b\u52a8\u590d\u5236'))
   }
 }
 
@@ -148,199 +151,169 @@ watch(
 </script>
 
 <template>
-  <div class="detail-page">
-    <main class="detail-main">
-      <nav class="breadcrumb">
-        <RouterLink to="/">{{ '首页' }}</RouterLink>
-        <span>/</span>
-        <RouterLink :to="route.query?.highlight ? '/quotes' : '/poems'">
-          {{ route.query?.highlight ? '名句典藏' : '诗文典藏' }}
-        </RouterLink>
-        <span>/</span>
-        <span class="current">{{ detail?.title || '诗文详情' }}</span>
-      </nav>
-
-      <div class="detail-grid">
-        <section class="detail-card" :class="{ 'is-hydrating': isHydrating }">
-          <div class="detail-header fade-in">
-            <div class="top-line">
-              <RouterLink v-if="detail?.locationLabel" to="#" class="location">
-                <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657 13.414 20.9a1.998 1.998 0 0 1-2.827 0l-4.244-4.243a8 8 0 1 1 11.314 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
-                </svg>
-                {{ '\u521b\u4f5c\u4e8e\uff1a' }}{{ detail.locationLabel }}
-              </RouterLink>
-              <span class="view-count" v-if="detail?.viewCount !== null && detail?.viewCount !== undefined">
-                <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                {{ detail.viewCount }} {{ '\u6b21\u6d4f\u89c8' }}
-              </span>
-            </div>
-
-            <h1>{{ detail?.title }}</h1>
-
-            <div class="meta">
-              <RouterLink
-                class="pill"
-                :to="detail?.dynasty
-                  ? `/poems?dynasty=${encodeURIComponent(detail.dynasty)}${detail?.author?.id ? `&authorId=${detail.author.id}` : ''}`
-                  : '/poems'"
-              >
-                [{{ detail?.dynasty || 'Dynasty' }}]
-              </RouterLink>
-              <span class="dot"></span>
-              <RouterLink :to="detail?.author?.id ? `/poets/${detail.author.id}` : '/poets'" class="author">
-                {{ detail?.author?.name || '\u4f77\u540d' }}
-              </RouterLink>
-            </div>
+  <DetailPage
+    :breadcrumb="[
+      { label: '首页', to: '/' },
+      { label: route.query?.highlight ? t('common.quotesArchive', '名句典藏') : t('common.poemArchive', '诗文典藏'), to: route.query?.highlight ? '/quotes' : '/poems' },
+      { label: detail?.title || t('common.poems', '诗文详情') }
+    ]"
+  >
+    <template #main>
+      <section class="detail-card" :class="{ 'is-hydrating': isHydrating }">
+        <div class="detail-header fade-in">
+          <div class="top-line">
+            <RouterLink v-if="detail?.locationLabel" to="#" class="location">
+              <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657 13.414 20.9a1.998 1.998 0 0 1-2.827 0l-4.244-4.243a8 8 0 1 1 11.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+              </svg>
+              {{ t('poem.createdAtLabel', '\u521b\u4f5c\u4e8e\uff1a') }}{{ detail.locationLabel }}
+            </RouterLink>
+            <span class="view-count" v-if="detail?.viewCount !== null && detail?.viewCount !== undefined">
+              <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              {{ detail.viewCount }} {{ t('common.viewCountUnit', '\u6b21\u6d4f\u89c8') }}
+            </span>
           </div>
 
-          <div class="poem-text fade-in">
-            <p
-              v-for="(line, idx) in detail?.contentLines || []"
-              :key="idx"
-              v-html="highlightLine(line)"
-            ></p>
-          </div>
+          <h1>{{ detail?.title }}</h1>
 
-          <div class="section fade-in" v-if="(detail?.notesList || []).length">
-            <h3><span class="marker">I.</span> {{ '\u6ce8\u91ca\u7b3b\u6ce8' }}</h3>
-            <ul>
-              <li v-for="(item, idx) in detail?.notesList" :key="idx">
-                {{ item }}
-              </li>
-            </ul>
+          <div class="meta">
+            <RouterLink
+              class="pill"
+              :to="detail?.dynasty
+                ? `/poems?dynasty=${encodeURIComponent(detail.dynasty)}${detail?.author?.id ? `&authorId=${detail.author.id}` : ''}`
+                : '/poems'"
+            >
+              [{{ detail?.dynasty || 'Dynasty' }}]
+            </RouterLink>
+            <span class="dot"></span>
+            <RouterLink :to="detail?.author?.id ? `/poets/${detail.author.id}` : '/poets'" class="author">
+              {{ detail?.author?.name || '\u4f77\u540d' }}
+            </RouterLink>
           </div>
+        </div>
 
-          <div class="section fade-in" v-if="detail?.background">
-            <h3><span class="marker">II.</span> {{ '\u5199\u4f5c\u80cc\u666f' }}</h3>
-            <p class="paragraph">
-              {{ detail?.background }}
-            </p>
-          </div>
+        <div class="poem-text fade-in">
+          <p
+            v-for="(line, idx) in detail?.contentLines || []"
+            :key="idx"
+            v-html="highlightLine(line)"
+          ></p>
+        </div>
 
-          <div class="section fade-in" v-if="detail?.spots?.length">
-            <h3><span class="marker">III.</span> {{ '\u76f8\u5173\u666f\u70b9' }}</h3>
-            <div class="spots">
-              <div v-for="spot in detail.spots" :key="spot.title" class="spot-card">
-                <div class="spot-text">
-                  <h4>{{ spot.title }}</h4>
-                  <p>{{ spot.desc }}</p>
-                  <RouterLink :to="spot.link || '#'" class="spot-link">{{ '\u63a2\u7d22\u6b64\u5730\u5730\u56fe & \u66f4\u591a\u8bd7\u6587 \u2192' }}</RouterLink>
-                </div>
-                <img v-if="spot.image" :src="spot.image" :alt="spot.title" />
+        <div class="section fade-in" v-if="(detail?.notesList || []).length">
+            <h3><span class="marker">I.</span> {{ t('poem.notes', '\u6ce8\u91ca\u7b3b\u6ce8') }}</h3>
+          <ul>
+            <li v-for="(item, idx) in detail?.notesList" :key="idx">
+              {{ item }}
+            </li>
+          </ul>
+        </div>
+
+        <div class="section fade-in" v-if="detail?.background">
+            <h3><span class="marker">II.</span> {{ t('poem.background', '\u5199\u4f5c\u80cc\u666f') }}</h3>
+          <p class="paragraph">
+            {{ detail?.background }}
+          </p>
+        </div>
+
+        <div class="section fade-in" v-if="detail?.spots?.length">
+            <h3><span class="marker">III.</span> {{ t('poem.relatedSpots', '\u76f8\u5173\u666f\u70b9') }}</h3>
+          <div class="spots">
+            <div v-for="spot in detail.spots" :key="spot.title" class="spot-card">
+              <div class="spot-text">
+                <h4>{{ spot.title }}</h4>
+                <p>{{ spot.desc }}</p>
+                <RouterLink :to="spot.link || '#'" class="spot-link">{{ '\u63a2\u7d22\u6b64\u5730\u5730\u56fe & \u66f4\u591a\u8bd7\u6587 \u2192' }}</RouterLink>
               </div>
+              <img v-if="spot.image" :src="spot.image" :alt="spot.title" />
             </div>
           </div>
+        </div>
 
-          <div class="actions">
-            <button class="action-btn" :class="{ active: detail?.isLiked }">
-              <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 0 0 0 6.364L12 20.364l7.682-7.682a4.5 4.5 0 0 0-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 0 0-6.364 0z" />
-              </svg>
-              {{ detail?.isLiked ? '\u5df2\u70b9\u8d5e' : '\u70b9\u8d5e' }}
-            </button>
-            <button class="action-btn" :class="{ active: detail?.isCollected }">
-              <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-3.5L5 21V5z" />
-              </svg>
-              {{ detail?.isCollected ? '\u5df2\u6536\u85cf' : '\u6536\u85cf' }}
-            </button>
-            <button class="action-btn" @click="handleCopy">
-              <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1M8 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M8 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m0 0h2a2 2 0 0 1 2 2v3m2 4H10m0 0 3-3m-3 3 3 3" />
-              </svg>
-              {{ '\u590d\u5236' }}
-            </button>
-            <button class="icon-btn" :title="'\u7ea0\u9519\u53cd\u9988'">
-              <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </button>
-          </div>
-        </section>
+        <div class="actions">
+          <button class="action-btn" :class="{ active: detail?.isLiked }">
+            <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 0 0 0 6.364L12 20.364l7.682-7.682a4.5 4.5 0 0 0-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 0 0-6.364 0z" />
+            </svg>
+              {{ detail?.isLiked ? t('common.liked', '\u5df2\u70b9\u8d5e') : t('common.like', '\u70b9\u8d5e') }}
+          </button>
+          <button class="action-btn" :class="{ active: detail?.isCollected }">
+            <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-3.5L5 21V5z" />
+            </svg>
+              {{ detail?.isCollected ? t('common.collected', '\u5df2\u6536\u85cf') : t('common.collect', '\u6536\u85cf') }}
+          </button>
+          <button class="action-btn" @click="handleCopy">
+            <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1M8 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M8 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m0 0h2a2 2 0 0 1 2 2v3m2 4H10m0 0 3-3m-3 3 3 3" />
+            </svg>
+              {{ t('common.copy', '\u590d\u5236') }}
+          </button>
+          <button class="icon-btn" :title="'\u7ea0\u9519\u53cd\u9988'">
+            <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </button>
+        </div>
+      </section>
+    </template>
 
-        <aside class="side">
-          <div class="side-card image-card">
-            <img src="https://images.unsplash.com/photo-1532598187460-98fe8826d1e2?q=80&w=1964&auto=format&fit=crop" alt="illustration" />
-            <div class="caption">{{ '\u6708\u4e0b\u72ec\u914c\u56fe\u610f' }}</div>
-          </div>
+    <template #side>
+      <div class="side">
+        <div class="side-card image-card">
+          <img src="https://images.unsplash.com/photo-1532598187460-98fe8826d1e2?q=80&w=1964&auto=format&fit=crop" alt="illustration" />
+          <div class="caption">{{ t('common.viewMore', '\u6708\u4e0b\u72ec\u914c\u56fe\u610f') }}</div>
+        </div>
 
-          <div class="side-card author-card">
-            <div class="author-info">
-              <img src="https://images.unsplash.com/photo-1552083375-1447ce886485?q=80&w=2070&auto=format&fit=crop" alt="author" />
-              <div>
-                <h3><RouterLink to="/poets">{{ detail?.author?.name || '\u4f77\u540d' }}</RouterLink></h3>
-                <p class="author-meta">{{ detail?.author?.dynasty || '\u8bd7\u4eba' }}</p>
-              </div>
-            </div>
-            <p class="author-desc">{{ detail?.author?.bio }}</p>
-            <RouterLink to="/poets" class="author-link">{{ '\u67e5\u770b\u5b8c\u6574\u751f\u5e73' }}</RouterLink>
-          </div>
-
-          <div class="side-card tags-card">
-            <h4>{{ '\u672c\u8bd7\u5173\u952e\u8bcd\u7d22\u5f15' }}</h4>
-            <div class="tag-wrap">
-              <RouterLink
-                v-for="tag in detail?.keywords || fallback.keywords"
-                :key="tag.word"
-                to="#"
-                class="tag-chip"
-              >
-                {{ tag.word }} <span>{{ tag.count }}</span>
-              </RouterLink>
+        <div class="side-card author-card">
+          <div class="author-info">
+            <img src="https://images.unsplash.com/photo-1552083375-1447ce886485?q=80&w=2070&auto=format&fit=crop" alt="author" />
+            <div>
+              <h3><RouterLink to="/poets">{{ detail?.author?.name || '\u4f77\u540d' }}</RouterLink></h3>
+              <p class="author-meta">{{ detail?.author?.dynasty || '\u8bd7\u4eba' }}</p>
             </div>
           </div>
+          <p class="author-desc">{{ detail?.author?.bio }}</p>
+          <RouterLink to="/poets" class="author-link">{{ '\u67e5\u770b\u5b8c\u6574\u751f\u5e73' }}</RouterLink>
+        </div>
 
-          <div class="side-card tags-card">
-            <h4>{{ '\u5206\u7c7b\u6807\u7b7e' }}</h4>
-            <div class="tag-wrap">
-              <RouterLink
-                v-for="tag in detail?.tags || fallback.tags"
-                :key="tag"
-                to="#"
-                class="tag-chip"
-              >
-                {{ tag }}
-              </RouterLink>
-            </div>
+        <div class="side-card tags-card">
+          <h4>{{ t('common.keywords', '\u672c\u8bd7\u5173\u952e\u8bcd\u7d22\u5f15') }}</h4>
+          <div class="tag-wrap">
+            <RouterLink
+              v-for="tag in detail?.keywords || fallback.keywords"
+              :key="tag.word"
+              to="#"
+              class="tag-chip"
+            >
+              {{ tag.word }} <span>{{ tag.count }}</span>
+            </RouterLink>
           </div>
-        </aside>
+        </div>
+
+        <div class="side-card tags-card">
+          <h4>{{ t('common.tags', '\u5206\u7c7b\u6807\u7b7e') }}</h4>
+          <div class="tag-wrap">
+            <RouterLink
+              v-for="tag in detail?.tags || fallback.tags"
+              :key="tag"
+              to="#"
+              class="tag-chip"
+            >
+              {{ tag }}
+            </RouterLink>
+          </div>
+        </div>
       </div>
-    </main>
-  </div>
+    </template>
+  </DetailPage>
 </template>
 
 <style scoped>
-.detail-page {
-  background: #f9f9f7;
-  min-height: 100vh;
-}
-.detail-main {
-  max-width: 1380px;
-  margin: 0 auto;
-  padding: 3rem 1rem 4rem;
-}
-.breadcrumb {
-  display: flex;
-  gap: 0.5rem;
-  font-size: 0.8rem;
-  color: #6b7280;
-  margin-bottom: 1.5rem;
-}
-.breadcrumb a { color: #6b7280; }
-.breadcrumb a:hover { color: var(--stanford-red); }
-.breadcrumb .current { color: var(--stanford-black); font-weight: 700; }
-
-.detail-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
-}
-
 .detail-card {
   background: white;
   border: 1px solid #e5e7eb;
@@ -604,12 +577,5 @@ watch(
 .tag-chip:hover {
   border-color: var(--stanford-red);
   color: var(--stanford-red);
-}
-
-@media (min-width: 1024px) {
-  .detail-grid {
-    grid-template-columns: 2fr 1fr;
-  }
-  .detail-main { padding: 3.5rem 1rem 5rem; }
 }
 </style>
