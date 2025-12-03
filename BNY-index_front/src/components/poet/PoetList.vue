@@ -21,7 +21,7 @@ const fallback = [
   {
     id: 'P-001',
     name: '李白',
-    period: '盛唐',
+    period: '唐',
     count: 124,
     bio: '字太白，号青莲居士。浪漫主义诗人，诗风豪放飘逸，被誉为“诗仙”。',
     image: 'https://images.unsplash.com/photo-1552083375-1447ce886485?q=80&w=2070&auto=format&fit=crop'
@@ -29,7 +29,7 @@ const fallback = [
   {
     id: 'P-002',
     name: '杜甫',
-    period: '盛唐',
+    period: '唐',
     count: 36,
     bio: '字子美，自号少陵野老。现实主义诗人，与李白合称“李杜”，被尊为“诗圣”。',
     image: 'https://images.unsplash.com/photo-1531219435439-4daf74095152?q=80&w=1974&auto=format&fit=crop'
@@ -37,7 +37,7 @@ const fallback = [
   {
     id: 'P-003',
     name: '王维',
-    period: '盛唐',
+    period: '唐',
     count: 24,
     bio: '字摩诘，诗画双绝，被称为“诗佛”。山水田园诗名家，兼精佛理与绘画。',
     image: 'https://images.unsplash.com/photo-1478147427282-58a87a120781?q=80&w=1974&auto=format&fit=crop'
@@ -61,9 +61,9 @@ const fetchData = async () => {
     list.value = (rawList.length ? rawList : fallback).map((item, idx) => ({
       id: item.id ?? item.poetId ?? `P-${idx + 1}`,
       name: item.name || item.poetName || '佚名',
-      period: item.dynasty || item.period || '盛唐',
+      period: item.dynasty || item.period || '唐',
       count: item.poemCount ?? item.count ?? 0,
-      bio: item.bio || item.description || '暂无简介',
+      bio: item.bio || item.highlight || item.description || '暂无简介',
       image:
         item.avatarUrl ||
         item.image ||
@@ -103,7 +103,7 @@ const handleSearch = (e) => {
           :value="params.keyword"
           @input="handleSearch"
           type="text"
-          placeholder="搜索诗人姓名、字号..."
+          placeholder="搜索诗人姓名、字、号..."
         />
       </div>
       <div class="list-meta">共 {{ total }} 位诗人</div>

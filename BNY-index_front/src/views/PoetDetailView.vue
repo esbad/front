@@ -9,7 +9,7 @@ import { useI18n } from '@/utils/i18n'
 const fallback = {
   id: 1,
   name: '李白',
-  dynasty: '盛唐',
+  dynasty: '唐',
   lifespan: '701-762',
   styleTitle: '字太白',
   alias: '号青莲居士',
@@ -28,8 +28,10 @@ const fallback = {
     { id: 10088, title: '蜀道难', category: '乐府', snippet: '噫吁嚱，危乎高哉！蜀道之难，难于上青天。' }
   ],
   workCount: 124,
-  tags: ['盛唐', '浪漫主义', '道家'],
+  tags: ['唐', '浪漫主义', '道家'],
   viewCount: 102403,
+  likeCount: 3200,
+  collectCount: 580,
   stats: {
     poems: '124 首',
     tours: '4 次',
@@ -58,7 +60,7 @@ function splitLines(value) {
 function normalizePoetDetail(data = {}, useFallbackDefaults = false) {
   const base = data || {}
   const fallbackDetail = useFallbackDefaults ? fallback : {}
-  const bioParagraphs = splitLines(base.bioParagraphs || base.bio)
+  const bioParagraphs = splitLines(base.bio || base.bioParagraphs)
   const worksSource = base.representativeWorks || base.works || base.poems || []
   const style = base.style || {}
   const stats = base.stats || {}
@@ -78,18 +80,21 @@ function normalizePoetDetail(data = {}, useFallbackDefaults = false) {
     name: base.name || fallbackDetail.name || '',
     dynasty: base.dynasty || fallbackDetail.dynasty || '',
     lifespan: base.lifespan || base.birthDeath || lifespanFromYears || fallbackDetail.lifespan || '',
-    styleTitle: base.styleTitle || base.courtesyName || fallbackDetail.styleTitle || '',
-    alias: base.alias || base.hao || fallbackDetail.alias || '',
-    epithet: base.epithet || base.nickname || fallbackDetail.epithet || '',
+    styleTitle: base.zi || base.styleTitle || base.courtesyName || fallbackDetail.styleTitle || '',
+    alias: base.hao || base.alias || fallbackDetail.alias || '',
+    epithet: base.highlight || base.epithet || base.nickname || fallbackDetail.epithet || '',
     bioParagraphs: bioParagraphs.length ? bioParagraphs : fallbackDetail.bioParagraphs || [],
     style: {
-      desc: style.desc || style.description || (fallbackDetail.style || {}).desc || '',
+      desc: style.desc || style.description || base.literaryStyle || (fallbackDetail.style || {}).desc || '',
       tags: style.tags || (fallbackDetail.style || {}).tags || []
     },
     works: mappedWorks.length ? mappedWorks : fallbackDetail.works || [],
     workCount: resolvedWorkCount || fallbackDetail.workCount || 0,
     tags: base.tags || fallbackDetail.tags || [],
     viewCount: base.viewCount ?? fallbackDetail.viewCount ?? 0,
+    likeCount: base.likeCount ?? fallbackDetail.likeCount ?? 0,
+    collectCount: base.collectCount ?? fallbackDetail.collectCount ?? 0,
+    isVerified: base.is_verified ?? base.isVerified ?? 0,
     stats: {
       poems: stats.poems ?? resolvedWorkCount ?? (fallbackDetail.stats || {}).poems ?? '',
       tours: stats.tours ?? (fallbackDetail.stats || {}).tours ?? '',
@@ -105,13 +110,16 @@ const fetchDetail = async (id) => {
   try {
     const res = await getPoetDetail(id)
     const payload = res?.data?.data || res?.data || {}
-    const hasPayload = payload && typeof payload === 'object' && Object.keys(payload).length
-    detail.value = normalizePoetDetail(payload, !hasPayload)
-    maybeFetchWorks(detail.value)
+    // 兼容 data.rows[0]
+    const rowsPayload = Array.isArray(payload?.rows) ? payload.rows[0] : null
+    const normalized = normalizePoetDetail(rowsPayload || payload, !rowsPayload && !Object.keys(payload || {}).length)
+    detail.value = normalized
+    maybeFetchWorks(normalized)
   } catch (error) {
     console.error('获取诗人详情失败', error)
-    detail.value = normalizePoetDetail(fallback, true)
-    maybeFetchWorks(detail.value)
+    const normalized = normalizePoetDetail(fallback, true)
+    detail.value = normalized
+    maybeFetchWorks(normalized)
   } finally {
     setTimeout(() => {
       isHydrating.value = false
@@ -240,7 +248,7 @@ watch(
 
         <div class="footer-bar">
           <div class="muted small">
-            Poet ID: #{{ detail?.id }} · {{ t('common.viewCountUnit', '访问量') }} {{ detail?.viewCount?.toLocaleString?.() || detail?.viewCount || 0 }}
+            Poet ID: #{{ detail?.id }} · {{ t('common.viewCountUnit', '访问') }} {{ detail?.viewCount?.toLocaleString?.() || detail?.viewCount || 0 }}
           </div>
           <div class="action-row">
             <button class="pill-btn">{{ t('common.like', '关注诗人') }}</button>
@@ -259,31 +267,30 @@ watch(
           <div class="caption">{{ detail?.name }}（{{ detail?.lifespan }}）画像</div>
         </div>
 
-        <div class="card side-card bordered" v-if="detail?.stats">
-          <h4 class="side-title">数据档案</h4>
+        <div class="card side-card bordered">
+          <h4 class="side-title">{{ t('poet.stats', '互动数据') }}</h4>
           <div class="stat-row">
-            <span>收录诗作</span>
-            <span class="strong">{{ detail.stats.poems || detail.workCount }}</span>
+            <span>{{ t('common.like', '点赞') }}</span>
+            <span class="strong">{{ detail.likeCount ?? 0 }}</span>
           </div>
           <div class="stat-row">
-            <span>浙东游历</span>
-            <span class="strong">{{ detail.stats.tours }}</span>
+            <span>{{ t('common.collect', '收藏') }}</span>
+            <span class="strong">{{ detail.collectCount ?? 0 }}</span>
           </div>
           <div class="stat-row">
-            <span>提及地名</span>
-            <span class="strong">{{ detail.stats.places }}</span>
+            <span>{{ t('poet.viewCount', '浏览数') }}</span>
+            <span class="strong">{{ detail.viewCount ?? 0 }}</span>
           </div>
         </div>
 
-        <div class="card side-card callout">
+        <div class="card side-card callout" v-if="detail?.isVerified === 0">
           <div class="callout-icon">
             <svg viewBox="0 0 24 24" stroke="currentColor" fill="none">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20 3.553 17.276A1 1 0 0 1 3 16.382V5.618a1 1 0 0 1 1.447-.894L9 7m0 13 6-3m-6 3V7m6 10 4.553 2.276A1 1 0 0 0 21 18.382V7.618a1 1 0 0 0-.553-.894L15 4m0 13V4m0 0L9 7" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m10 14 2-2m0 0 2-2m-2 2-2-2m2 2 2 2m7-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
             </svg>
           </div>
-          <h4 class="callout-title">重走诗人之路</h4>
-          <p class="muted small">查看他在浙东唐诗之路上的完整游历轨迹地图。</p>
-          <span class="callout-link">View Map →</span>
+          <div class="callout-title">{{ t('poet.unverified', '待考证') }}</div>
+          <p class="muted small">{{ t('poet.unverifiedDesc', '此诗人条目尚未完成考证，欢迎补充。') }}</p>
         </div>
       </div>
     </template>
@@ -352,7 +359,9 @@ watch(
   border-bottom: 1px solid #f1f5f9;
   padding-bottom: 0.6rem;
 }
-.marker { color: var(--stanford-red); }
+.marker {
+  color: var(--stanford-red);
+}
 .paragraph {
   margin-top: 0.9rem;
   color: #4b5563;
@@ -360,7 +369,33 @@ watch(
   font-size: 0.95rem;
   text-align: justify;
 }
-.paragraph.tight { margin-top: 0.4rem; }
+.paragraph.tight {
+  margin-top: 0.4rem;
+}
+
+.stats-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.stat-chip {
+  padding: 0.6rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid #f1f5f9;
+  background: #fdfdfb;
+  min-width: 120px;
+}
+.stat-chip .label {
+  display: block;
+  color: #9ca3af;
+  font-size: 0.75rem;
+}
+.stat-chip .value {
+  display: block;
+  color: var(--stanford-black);
+  font-weight: 800;
+  font-size: 1rem;
+}
 
 .style-card {
   position: relative;
@@ -380,7 +415,9 @@ watch(
   opacity: 0.08;
   transition: opacity 0.2s ease;
 }
-.style-card:hover .accent { opacity: 0.4; }
+.style-card:hover .accent {
+  opacity: 0.4;
+}
 .tag-row {
   display: flex;
   flex-wrap: wrap;
@@ -396,9 +433,19 @@ watch(
   font-size: 0.8rem;
   border: 1px solid #e5e7eb;
 }
-.chip.muted { color: #6b7280; background: #fff; }
-.chip.link { color: #4b5563; background: #fff; transition: all 0.15s ease; }
-.chip.link:hover { color: var(--stanford-red); border-color: var(--stanford-red); }
+.chip.muted {
+  color: #6b7280;
+  background: #fff;
+}
+.chip.link {
+  color: #4b5563;
+  background: #fff;
+  transition: all 0.15s ease;
+}
+.chip.link:hover {
+  color: var(--stanford-red);
+  border-color: var(--stanford-red);
+}
 
 .works-grid {
   display: grid;
@@ -429,16 +476,28 @@ watch(
   font-weight: 800;
   color: var(--stanford-black);
 }
-.muted { color: #9ca3af; }
-.muted.small { font-size: 0.8rem; }
+.muted {
+  color: #9ca3af;
+}
+.muted.small {
+  font-size: 0.8rem;
+}
 .snippet {
   color: #6b7280;
   font-size: 0.9rem;
   font-family: var(--font-serif);
 }
-.more-link { margin-top: 0.7rem; }
-.more-link a { color: #6b7280; border-bottom: 1px solid transparent; }
-.more-link a:hover { color: var(--stanford-red); border-color: var(--stanford-red); }
+.more-link {
+  margin-top: 0.7rem;
+}
+.more-link a {
+  color: #6b7280;
+  border-bottom: 1px solid transparent;
+}
+.more-link a:hover {
+  color: var(--stanford-red);
+  border-color: var(--stanford-red);
+}
 
 .tags-row {
   display: flex;
@@ -501,7 +560,9 @@ watch(
   filter: grayscale(0.2);
   transition: filter 0.3s ease;
 }
-.portrait img:hover { filter: grayscale(0); }
+.portrait img:hover {
+  filter: grayscale(0);
+}
 .caption {
   margin-top: 0.5rem;
   text-align: center;
@@ -524,7 +585,10 @@ watch(
   color: #4b5563;
   font-family: var(--font-serif);
 }
-.strong { font-weight: 800; color: var(--stanford-black); }
+.strong {
+  font-weight: 800;
+  color: var(--stanford-black);
+}
 
 .callout {
   border: 1px solid rgba(140, 21, 21, 0.2);
@@ -556,6 +620,8 @@ watch(
   .grid-layout {
     grid-template-columns: 3fr 1.2fr;
   }
-  .main-card { padding: 2.5rem; }
+  .main-card {
+    padding: 2.5rem;
+  }
 }
 </style>

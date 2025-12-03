@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, watch, computed } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { getPoemDetail } from '@/api/poem'
 import DetailPage from '@/components/detail/DetailPage.vue'
@@ -46,6 +46,28 @@ const detail = ref(normalizePoemDetail(fallback, true))
 const highlightText = ref(route.query?.highlight || '')
 const { t } = useI18n()
 
+const contentStanzas = computed(() => {
+  const lines = detail.value?.contentLines || []
+  const groups = []
+  let buffer = []
+
+  lines.forEach((line) => {
+    const normalized = typeof line === 'string' ? line : String(line ?? '')
+    if (!normalized.trim()) {
+      if (buffer.length) {
+        groups.push(buffer)
+        buffer = []
+      }
+      return
+    }
+    buffer.push(normalized)
+  })
+
+  if (buffer.length) groups.push(buffer)
+
+  return groups.length ? groups : lines.length ? [lines] : []
+})
+
 const highlightLine = (line) => {
   if (!highlightText.value) return line
   const target = highlightText.value
@@ -56,14 +78,18 @@ const highlightLine = (line) => {
 function normalizePoemDetail(data = {}, useFallbackDefaults = false) {
   const base = data || {}
 
-  const contentLines = Array.isArray(base.content)
-    ? base.content.filter(Boolean)
+  const rawContentLines = Array.isArray(base.content)
+    ? base.content.map((line) => (typeof line === 'string' ? line.trimEnd() : line))
     : typeof base.content === 'string'
-      ? base.content
-          .split('\n')
-          .map((line) => line.trim())
-          .filter(Boolean)
+      ? base.content.split('\n').map((line) => line.trimEnd())
       : []
+
+  const contentLines = (() => {
+    const lines = rawContentLines.slice()
+    while (lines.length && !String(lines[0] ?? '').trim()) lines.shift()
+    while (lines.length && !String(lines[lines.length - 1] ?? '').trim()) lines.pop()
+    return lines
+  })()
 
   const notesList = Array.isArray(base.notes)
     ? base.notes.filter(Boolean)
@@ -197,11 +223,16 @@ watch(
         </div>
 
         <div class="poem-text fade-in">
-          <p
-            v-for="(line, idx) in detail?.contentLines || []"
-            :key="idx"
-            v-html="highlightLine(line)"
-          ></p>
+          <div class="poem-columns">
+            <div class="poem-stanza" v-for="(stanza, stanzaIdx) in contentStanzas" :key="stanzaIdx">
+              <p
+                class="poem-line"
+                v-for="(line, idx) in stanza"
+                :key="idx"
+                v-html="highlightLine(line)"
+              ></p>
+            </div>
+          </div>
         </div>
 
         <div class="section fade-in" v-if="(detail?.notesList || []).length">
@@ -281,32 +312,30 @@ watch(
           <RouterLink to="/poets" class="author-link">{{ '\u67e5\u770b\u5b8c\u6574\u751f\u5e73' }}</RouterLink>
         </div>
 
-        <div class="side-card tags-card">
-          <h4>{{ t('common.keywords', '\u672c\u8bd7\u5173\u952e\u8bcd\u7d22\u5f15') }}</h4>
-          <div class="tag-wrap">
-            <RouterLink
-              v-for="tag in detail?.keywords || fallback.keywords"
-              :key="tag.word"
-              to="#"
-              class="tag-chip"
-            >
-              {{ tag.word }} <span>{{ tag.count }}</span>
-            </RouterLink>
+        <div class="card side-card bordered">
+          <h4 class="side-title">{{ t('poet.stats', '互动数据') }}</h4>
+          <div class="stat-row">
+            <span>{{ t('common.like', '点赞') }}</span>
+            <span class="strong">{{ detail.likeCount ?? 0 }}</span>
+          </div>
+          <div class="stat-row">
+            <span>{{ t('common.collect', '收藏') }}</span>
+            <span class="strong">{{ detail.collectCount ?? 0 }}</span>
+          </div>
+          <div class="stat-row">
+            <span>{{ t('poet.viewCount', '浏览数') }}</span>
+            <span class="strong">{{ detail.viewCount ?? 0 }}</span>
           </div>
         </div>
 
-        <div class="side-card tags-card">
-          <h4>{{ t('common.tags', '\u5206\u7c7b\u6807\u7b7e') }}</h4>
-          <div class="tag-wrap">
-            <RouterLink
-              v-for="tag in detail?.tags || fallback.tags"
-              :key="tag"
-              to="#"
-              class="tag-chip"
-            >
-              {{ tag }}
-            </RouterLink>
+        <div class="card side-card callout">
+          <div class="callout-icon">
+            <svg viewBox="0 0 24 24" stroke="currentColor" fill="none">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m10 14 2-2m0 0 2-2m-2 2-2-2m2 2 2 2m7-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+            </svg>
           </div>
+          <div class="callout-title">{{ t('poet.unverified', '\u5f85\u8003\u8bc1') }}</div>
+          <p class="muted small">{{ t('poet.unverifiedDesc', '\u672c\u8bd7\u6587\u5173\u952e\u8bcd\u548c\u5206\u7c7b\u6807\u7b7e\u9879\u76ee\u5c1a\u672a\u8003\u8bc1\uff0c\u6b22\u8fce\u8865\u5145\u3002') }}</p>
         </div>
       </div>
     </template>
@@ -383,18 +412,45 @@ watch(
 }
 
 .poem-text {
+  max-width: 760px;
+  margin: 1.5rem auto 2rem;
+  padding: 1.2rem 1.5rem;
+  background: linear-gradient(180deg, #fdfcf7 0%, #fff 100%);
+  border: 1px solid #f3f4f6;
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 20px -18px rgba(0, 0, 0, 0.35);
   text-align: center;
-  font-family: var(--font-serif);
-  font-size: 1.22rem;
-  line-height: 2.1;
-  color: var(--stanford-black);
-  margin: 1.5rem 0 2rem;
 }
-.poem-text p + p { margin-top: 0.5rem; }
+.poem-columns {
+  column-count: 1;
+  column-gap: 0;
+}
+.poem-stanza {
+  break-inside: avoid;
+  padding: 0.2rem 0;
+}
+.poem-stanza + .poem-stanza {
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed #e5e7eb;
+}
+.poem-line {
+  margin: 0.15rem 0;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.95;
+  letter-spacing: 0.04em;
+  color: var(--stanford-black);
+  text-align: center;
+  text-indent: 0;
+}
 :deep(.quote-highlight) {
   background: transparent !important;
   color: var(--stanford-red) !important;
   font-weight: 800;
+}
+:deep(.quote-highlight)::before {
+  content: '';
 }
 
 .section {
@@ -496,8 +552,13 @@ watch(
   border-radius: 6px;
   padding: 1rem;
 }
+.side-card.bordered {
+  border-top: 4px solid var(--stanford-black);
+}
 .image-card img {
   width: 100%;
+  aspect-ratio: 3 / 2;
+  height: auto;
   border-radius: 4px;
   object-fit: cover;
 }
@@ -550,6 +611,26 @@ watch(
   border-color: var(--stanford-black);
 }
 
+.side-title {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: #9ca3af;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.8rem;
+}
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #f1f5f9;
+  padding: 0.55rem 0;
+  color: #4b5563;
+  font-family: var(--font-serif);
+}
+.strong {
+  font-weight: 800;
+  color: var(--stanford-black);
+}
+
 .tags-card h4 {
   font-weight: 800;
   color: #4b5563;
@@ -577,5 +658,22 @@ watch(
 .tag-chip:hover {
   border-color: var(--stanford-red);
   color: var(--stanford-red);
+}
+.callout {
+  border: 1px solid rgba(140, 21, 21, 0.2);
+  background: rgba(140, 21, 21, 0.04);
+  text-align: center;
+}
+.callout-icon svg {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 0.35rem;
+  color: var(--stanford-red);
+}
+.callout-title {
+  color: var(--stanford-red);
+  font-size: 0.95rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
 }
 </style>

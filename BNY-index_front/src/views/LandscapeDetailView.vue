@@ -44,7 +44,10 @@ const fallback = {
   stats: {
     poetCount: 128,
     poemCount: '120+'
-  }
+  },
+  viewCount: 0,
+  likeCount: 0,
+  collectCount: 0
 }
 
 const detail = ref(normalizeSpot(fallback, true))
@@ -81,6 +84,9 @@ function normalizeSpot(data = {}, useFallback = false) {
       poetCount: base.stats?.poetCount ?? base.poetCount ?? (useFallback ? fallback.stats.poetCount : 0),
       poemCount: base.stats?.poemCount ?? base.poemCount ?? (useFallback ? fallback.stats.poemCount : 0)
     },
+    viewCount: base.viewCount ?? (useFallback ? fallback.viewCount : 0),
+    likeCount: base.likeCount ?? (useFallback ? fallback.likeCount : 0),
+    collectCount: base.collectCount ?? (useFallback ? fallback.collectCount : 0),
     geo: {
       elevation: geo.elevation || (useFallback ? fallback.geo.elevation : ''),
       coord: geo.coord || geo.coordinate || (useFallback ? fallback.geo.coord : ''),
@@ -214,7 +220,7 @@ watch(
             </div>
           </div>
 
-          <div class="card side-card bordered" v-if="detail.geo">
+          <div class="card side-card bordered geo-card" v-if="detail.geo">
             <h4 class="side-title">地理档案</h4>
             <div class="stat-row">
               <span>主峰海拔</span>
@@ -234,8 +240,24 @@ watch(
             </div>
           </div>
 
+          <div class="card side-card bordered">
+            <h4 class="side-title">互动数据</h4>
+            <div class="stat-row">
+              <span>点赞</span>
+              <span class="strong">{{ detail.likeCount ?? 0 }}</span>
+            </div>
+            <div class="stat-row">
+              <span>收藏</span>
+              <span class="strong">{{ detail.collectCount ?? 0 }}</span>
+            </div>
+            <div class="stat-row">
+              <span>浏览数</span>
+              <span class="strong">{{ detail.viewCount ?? 0 }}</span>
+            </div>
+          </div>
+
           <div class="card side-card transparent" v-if="detail.nearby?.length">
-            <h4 class="side-title">周边诗路站点</h4>
+            <h4 class="side-title">相关景点</h4>
             <ul class="nearby-list">
               <li v-for="item in detail.nearby" :key="item.name">
                 <RouterLink to="#" class="nearby-link">
@@ -244,6 +266,16 @@ watch(
                 </RouterLink>
               </li>
             </ul>
+          </div>
+
+          <div class="card side-card callout">
+            <div class="callout-icon">
+              <svg viewBox="0 0 24 24" stroke="currentColor" fill="none">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m10 14 2-2m0 0 2-2m-2 2-2-2m2 2 2 2m7-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+              </svg>
+            </div>
+            <div class="callout-title">待考证</div>
+            <p class="muted small">此景点的关键词与标签尚未考证，欢迎补充。</p>
           </div>
         </aside>
       </div>
@@ -480,13 +512,17 @@ watch(
 .side {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1rem;
+  gap: 0;
 }
 .side-card { padding: 1rem; }
-.side-card.bordered { border-top: 4px solid #279989; }
+.side-card + .side-card { margin-top: 0.75rem; }
+.side-card.bordered { border-top: 4px solid var(--stanford-black); }
 .side-card.transparent {
   background: transparent;
   border-style: dashed;
+}
+.geo-card {
+  border-top: 4px solid #279989 !important;
 }
 .map-card .map-thumb {
   position: relative;
@@ -539,6 +575,24 @@ watch(
   transition: all 0.15s ease;
 }
 .nearby-link:hover { color: #279989; transform: translateX(4px); }
+
+.callout {
+  border: 1px solid rgba(140, 21, 21, 0.2);
+  background: rgba(140, 21, 21, 0.04);
+  text-align: center;
+}
+.callout-icon svg {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 0.35rem;
+  color: var(--stanford-red);
+}
+.callout-title {
+  color: var(--stanford-red);
+  font-size: 0.95rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
 
 @media (min-width: 1024px) {
   .grid-layout { grid-template-columns: 3fr 1.2fr; }

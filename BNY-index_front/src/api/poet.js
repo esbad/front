@@ -6,7 +6,7 @@ import service from '@/api/index.js'
  * @param {Object} params
  * @param {number} [params.page=1] - 当前页码
  * @param {number} [params.size=9] - 每页数量
- * @param {string} [params.keyword] - 姓名 / 号 / 字 搜索
+ * @param {string} [params.keyword] - 姓名 / 字 / 号搜索
  * @param {string} [params.dynasty] - 朝代筛选
  * @param {string} [params.letter] - 首字母筛选
  */

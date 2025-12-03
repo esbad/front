@@ -10,7 +10,7 @@ const queryParams = reactive({
   dynasty: '',
   letter: '',
   page: 1,
-  size: 12
+  size: 9
 })
 
 const handleFilterChange = (newFilters) => {

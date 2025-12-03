@@ -266,6 +266,32 @@ watch(
             </li>
           </ul>
         </div>
+
+        <div class="card side-card bordered">
+          <h4 class="side-title">{{ t('poet.stats', '互动数据') }}</h4>
+          <div class="stat-row">
+            <span>{{ t('common.like', '点赞') }}</span>
+            <span class="strong">{{ detail?.stats?.likes ?? detail?.likeCount ?? 0 }}</span>
+          </div>
+          <div class="stat-row">
+            <span>{{ t('common.collect', '收藏') }}</span>
+            <span class="strong">{{ detail?.stats?.collects ?? detail?.collectCount ?? 0 }}</span>
+          </div>
+          <div class="stat-row">
+            <span>{{ t('poet.viewCount', '浏览数') }}</span>
+            <span class="strong">{{ detail?.stats?.views ?? detail?.viewCount ?? 0 }}</span>
+          </div>
+        </div>
+
+        <div class="card side-card callout">
+          <div class="callout-icon">
+            <svg viewBox="0 0 24 24" stroke="currentColor" fill="none">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m10 14 2-2m0 0 2-2m-2 2-2-2m2 2 2 2m7-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+            </svg>
+          </div>
+          <div class="callout-title">{{ t('poet.unverified', '待考证') }}</div>
+          <p class="muted small">{{ t('poet.unverifiedDesc', '此条目关键词与标签尚未考证，欢迎补充。') }}</p>
+        </div>
       </div>
     </template>
   </DetailPage>
@@ -570,6 +596,23 @@ watch(
 }
 .strong { font-weight: 800; color: var(--stanford-black); }
 .strong.success { color: #15803d; }
+.callout {
+  border: 1px solid rgba(140, 21, 21, 0.2);
+  background: rgba(140, 21, 21, 0.04);
+  text-align: center;
+}
+.callout-icon svg {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 0.35rem;
+  color: var(--stanford-red);
+}
+.callout-title {
+  color: var(--stanford-red);
+  font-size: 0.95rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
 
 .contributors { display: grid; gap: 0.65rem; }
 .contributor {
