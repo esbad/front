@@ -1,31 +1,41 @@
 import service from '@/api/index.js'
 
 /**
- * 获取诗文列表 (文档 2.1) [cite: 57]
- * @param {Object} params - { page, size, keyword, dynasty, categoryId, sort }
+ * 获取诗文列表
+ * 对应接口：GET /api/poems
+ * @param {Object} params
+ * @param {number} [params.page=1] - 当前页码
+ * @param {number} [params.size=5] - 每页数量
+ * @param {string} [params.keyword] - 标题 / 正文 / 作者 搜索
+ * @param {string} [params.dynasty] - 朝代筛选
+ * @param {number|string} [params.categoryId] - 分类ID
+ * @param {string} [params.sort] - 排序方式
  */
-export function getPoemList(params) {
+export function getPoemList(params = {}) {
+  const { page = 1, size = 5, keyword = '', dynasty = '', categoryId = '', sort = '' } = params
+
   return service({
-    url: '/poems', // [cite: 59]
+    url: '/poems',
     method: 'get',
-    params
+    params: { page, size, keyword, dynasty, categoryId, sort }
   })
 }
 
 /**
- * 获取分类标签 (文档 5.1) [cite: 185]
- * 用于侧边栏筛选
+ * 获取诗文分类 / 标签
+ * 对应接口：GET /api/categories/all
  */
 export function getCategories() {
   return service({
-    url: '/categories/all', // 
+    url: '/categories/all',
     method: 'get'
   })
 }
 
 /**
  * 获取诗文详情
- * @param {number|string} id
+ * 对应接口：GET /api/poems/{id}
+ * @param {number|string} id - 诗文ID
  */
 export function getPoemDetail(id) {
   return service({

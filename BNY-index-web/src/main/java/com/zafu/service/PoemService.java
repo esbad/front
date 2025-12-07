@@ -1,6 +1,7 @@
 
 package com.zafu.service;
 
+import com.zafu.pojo.dto.PoemUploadDTO;
 import com.zafu.utils.PageResult; // 确保导入的是 utils 下的 PageResult
 import com.zafu.pojo.vo.PoemDetailVO;
 import com.zafu.pojo.vo.PoemListVO;
@@ -20,4 +21,11 @@ public interface PoemService {
      * 获取诗文详情
      */
     PoemDetailVO getPoemDetail(Integer id);
+
+    /**
+     * [新增] 上传诗文
+     * @param dto 上传数据
+     * @param userId 当前操作用户ID (用于权限校验)
+     */
+    void addPoem(PoemUploadDTO dto, Long userId);
 }

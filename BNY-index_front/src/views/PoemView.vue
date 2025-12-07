@@ -1,11 +1,12 @@
 <script setup>
 import { reactive, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import PoemBanner from '@/components/poem/PoemBanner.vue'
 import PoemSidebar from '@/components/poem/PoemSidebar.vue'
 import PoemList from '@/components/poem/PoemList.vue'
 
 const route = useRoute()
+const router = useRouter()
 
 const queryParams = reactive({
   keyword: '',
@@ -14,7 +15,7 @@ const queryParams = reactive({
   sort: '',
   authorId: '',
   page: 1,
-  size: 20
+  size: 5
 })
 
 const syncFromRoute = () => {
@@ -24,8 +25,10 @@ const syncFromRoute = () => {
   queryParams.categoryId = q.categoryId ? Number(q.categoryId) : null
   queryParams.sort = q.sort || ''
   queryParams.authorId = q.authorId || q.author || ''
-  queryParams.page = q.page ? Number(q.page) : 1
-  queryParams.size = q.size ? Number(q.size) : 20
+  const page = Number(q.page)
+  const size = Number(q.size)
+  queryParams.page = Number.isFinite(page) && page > 0 ? page : 1
+  queryParams.size = Number.isFinite(size) && size > 0 ? size : 5
 }
 
 syncFromRoute()
@@ -33,6 +36,22 @@ syncFromRoute()
 watch(
   () => route.query,
   () => syncFromRoute(),
+  { deep: true }
+)
+
+watch(
+  () => ({ ...queryParams }),
+  (val) => {
+    const cleaned = Object.entries(val).reduce((acc, [key, value]) => {
+      if (value === '' || value === null || value === undefined) return acc
+      acc[key] = String(value)
+      return acc
+    }, {})
+
+    if (JSON.stringify(cleaned) !== JSON.stringify(route.query || {})) {
+      router.replace({ query: cleaned })
+    }
+  },
   { deep: true }
 )
 

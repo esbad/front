@@ -1,9 +1,12 @@
 <script setup>
-import { reactive } from 'vue'
-import { RouterLink } from 'vue-router'
+import { reactive, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import LandscapeBanner from '@/components/landscape/LandscapeBanner.vue'
 import LandscapeSidebar from '@/components/landscape/LandscapeSidebar.vue'
 import LandscapeList from '@/components/landscape/LandscapeList.vue'
+
+const route = useRoute()
+const router = useRouter()
 
 const queryParams = reactive({
   keyword: '',
@@ -12,6 +15,41 @@ const queryParams = reactive({
   page: 1,
   size: 6
 })
+
+const syncFromRoute = () => {
+  const q = route.query || {}
+  queryParams.keyword = q.keyword || ''
+  queryParams.address = q.address || ''
+  queryParams.time = q.time || ''
+  const page = Number(q.page)
+  const size = Number(q.size)
+  queryParams.page = Number.isFinite(page) && page > 0 ? page : 1
+  queryParams.size = Number.isFinite(size) && size > 0 ? size : 6
+}
+
+syncFromRoute()
+
+watch(
+  () => route.query,
+  () => syncFromRoute(),
+  { deep: true }
+)
+
+watch(
+  () => ({ ...queryParams }),
+  (val) => {
+    const cleaned = Object.entries(val).reduce((acc, [key, value]) => {
+      if (value === '' || value === null || value === undefined) return acc
+      acc[key] = String(value)
+      return acc
+    }, {})
+
+    if (JSON.stringify(cleaned) !== JSON.stringify(route.query || {})) {
+      router.replace({ query: cleaned })
+    }
+  },
+  { deep: true }
+)
 
 const handleFilterChange = (filters) => {
   queryParams.address = filters.address

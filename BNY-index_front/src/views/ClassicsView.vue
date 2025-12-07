@@ -1,9 +1,12 @@
 <script setup>
-import { reactive } from 'vue'
-import { RouterLink } from 'vue-router'
+import { reactive, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import ClassicsBanner from '@/components/classics/ClassicsBanner.vue'
 import ClassicsSidebar from '@/components/classics/ClassicsSidebar.vue'
 import ClassicsList from '@/components/classics/ClassicsList.vue'
+
+const route = useRoute()
+const router = useRouter()
 
 const queryParams = reactive({
   keyword: '',
@@ -11,6 +14,40 @@ const queryParams = reactive({
   page: 1,
   size: 9
 })
+
+const syncFromRoute = () => {
+  const q = route.query || {}
+  queryParams.keyword = q.keyword || ''
+  queryParams.type = q.type || ''
+  const page = Number(q.page)
+  const size = Number(q.size)
+  queryParams.page = Number.isFinite(page) && page > 0 ? page : 1
+  queryParams.size = Number.isFinite(size) && size > 0 ? size : 9
+}
+
+syncFromRoute()
+
+watch(
+  () => route.query,
+  () => syncFromRoute(),
+  { deep: true }
+)
+
+watch(
+  () => ({ ...queryParams }),
+  (val) => {
+    const cleaned = Object.entries(val).reduce((acc, [key, value]) => {
+      if (value === '' || value === null || value === undefined) return acc
+      acc[key] = String(value)
+      return acc
+    }, {})
+
+    if (JSON.stringify(cleaned) !== JSON.stringify(route.query || {})) {
+      router.replace({ query: cleaned })
+    }
+  },
+  { deep: true }
+)
 
 const handleFilterChange = (filters) => {
   queryParams.type = filters.type

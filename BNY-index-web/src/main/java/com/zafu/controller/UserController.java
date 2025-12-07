@@ -1,7 +1,7 @@
 package com.zafu.controller;
 
-import com.zafu.pojo.LoginDTO;
-import com.zafu.pojo.RegisterDTO;
+import com.zafu.pojo.dto.LoginDTO;
+import com.zafu.pojo.dto.RegisterDTO;
 import com.zafu.pojo.Result;
 import com.zafu.service.UserService;
 import lombok.extern.slf4j.Slf4j;
@@ -12,7 +12,7 @@ import java.util.Map;
 
 @Slf4j
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/api/user")
 // @CrossOrigin // 如果前后端分离且跨域，可能需要加这个注解
 public class UserController {
 

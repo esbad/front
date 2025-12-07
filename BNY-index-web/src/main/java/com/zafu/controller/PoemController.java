@@ -1,10 +1,14 @@
 package com.zafu.controller;
 
 import com.zafu.pojo.Result; // 引用你项目里已有的 Result 类
+import com.zafu.pojo.dto.PoemUploadDTO;
+import com.zafu.utils.JwtUtils;
 import com.zafu.utils.PageResult;
 import com.zafu.pojo.vo.PoemDetailVO;
 import com.zafu.pojo.vo.PoemListVO;
 import com.zafu.service.PoemService;
+import io.jsonwebtoken.Claims;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,6 +22,8 @@ public class PoemController {
 
     @Autowired
     private PoemService poemService;
+    @Autowired
+    private JwtUtils jwtUtils;
 
     /**
      * 1. 诗文列表查询接口 (支持分页 + 多条件筛选)
@@ -26,7 +32,7 @@ public class PoemController {
     @GetMapping
     public Result<PageResult<PoemListVO>> list(
             @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "5") int size,
             @RequestParam(required = false) String dynasty,    // 朝代
             @RequestParam(required = false) Integer authorId,  // 作者ID
             @RequestParam(required = false) Integer categoryId,// 分类ID
@@ -55,5 +61,32 @@ public class PoemController {
         }
 
         return Result.success(detail);
+    }
+
+    /**
+     * [新增] 上传诗文接口
+     * 如果诗人不存在，会进行权限校验
+     */
+    @PostMapping("/add")
+    public Result<String> add(@RequestBody PoemUploadDTO dto, HttpServletRequest request) {
+        // 1. 获取 Token
+        String token = request.getHeader("Authorization");
+
+        // 2. 解析 Token 获取当前用户ID (这里假设 Interceptor 已经放行了，Token 是有效的)
+        // 注意：WebConfig 中不要把这个接口 exclude 掉，否则 request 里没 token
+        Claims claims = jwtUtils.getClaimsByToken(token);
+        if (claims == null) {
+            return Result.error(401, "未登录");
+        }
+
+        Long currentUserId = Long.valueOf(claims.get("userId").toString());
+
+        try {
+            // 3. 调用 Service
+            poemService.addPoem(dto, currentUserId);
+            return Result.success("上传成功", null);
+        } catch (RuntimeException e) {
+            return Result.error(e.getMessage());
+        }
     }
 }

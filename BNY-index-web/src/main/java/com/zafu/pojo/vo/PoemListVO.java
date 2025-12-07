@@ -17,4 +17,7 @@ public class PoemListVO {
     private List<String> tags;  // 标签列表 (如：唐诗, 写景)
     private Integer viewCount;
     private String imageUrl;
+    private String specificLocation; // 原文地点描述
+    private String adminDistrict;
+
 }

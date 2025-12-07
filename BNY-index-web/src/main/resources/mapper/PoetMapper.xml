@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.zafu.mapper.PoetMapper">
+
+    <!-- 1. 列表映射结果 -->
+    <resultMap id="PoetListMap" type="com.zafu.pojo.vo.PoetListVO">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="zi" column="zi"/>
+        <result property="hao" column="hao"/>
+<!--        <result property="initial" column="initial"/>-->
+        <result property="highlight" column="highlight"/>
+        <result property="dynasty" column="dynasty"/>
+        <result property="avatarUrl" column="avatar_url"/>
+        <result property="bio" column="bio"/>
+        <!-- 统计字段 -->
+        <result property="poemCount" column="poem_count"/>
+        <!-- 首字母字段 (假设数据库还没加这个字段，先留空或映射临时逻辑) -->
+        <!-- <result property="initial" column="initial"/> -->
+    </resultMap>
+
+    <!-- 2. 列表查询 SQL (带统计) -->
+    <select id="selectPoetList" resultMap="PoetListMap">
+        SELECT
+        p.id,
+        p.name,
+        p.zi,
+        p.hao,
+        p.highlight,
+        p.dynasty,
+        p.avatar_url,
+        p.bio,
+
+        -- 核心统计：计算这个诗人 ID 在 poem 表里出现了多少次
+        COUNT(m.id) AS poem_count
+        FROM poet p
+        LEFT JOIN poem m ON p.id = m.poet_id
+
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (p.name LIKE CONCAT('%', #{keyword}, '%')
+                         OR p.bio LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="dynasty != null and dynasty != ''">
+                AND p.dynasty = #{dynasty}
+            </if>
+            <!--
+               关于 A-Z 筛选：
+               如果数据库还没加 initial 字段，这行代码暂时无法生效。
+               建议后续在 poet 表添加 initial 字段存储首字母。
+            -->
+            <if test="letter != null and letter != ''">
+#                 AND p.initial = #{letter}
+            </if>
+        </where>
+
+        -- 按诗人分组，否则 COUNT 会把所有数据聚合成 1 条
+        GROUP BY p.id, p.name, p.dynasty, p.avatar_url, p.bio
+
+        -- 排序：优先显示作品多的诗人
+        ORDER BY
+        <if test="keyword != null and keyword != ''">
+            -- 【第一梯队：姓名匹配优先级】
+            -- 如果名字中包含关键词，则设为最高分 1。否则为 0。
+            (CASE WHEN p.name LIKE CONCAT('%', #{keyword}, '%') THEN 1 ELSE 0 END) DESC,
+
+            -- 【第二梯队：生平匹配优先级】
+            -- 如果生平中包含关键词，但姓名没有（因为姓名匹配排在前面了），则设为次高分 1。
+            -- 排除姓名匹配的情况是为了避免重复打分和影响第一梯队的排序，但因为前面已经排过了，这里只需要确保所有生平匹配的排在未匹配的上面即可。
+            (CASE WHEN p.bio LIKE CONCAT('%', #{keyword}, '%') THEN 1 ELSE 0 END) DESC,
+        </if>
+        -- 最后的兜底：作品数量和 ID
+        poem_count DESC,
+        p.id ASC
+    </select>
+
+    <!-- 3. 详情映射结果 -->
+    <resultMap id="PoetDetailMap" type="com.zafu.pojo.vo.PoetDetailVO">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="dynasty" column="dynasty"/>
+        <result property="zi" column="zi"/>
+        <result property="hao" column="hao"/>
+        <result property="highlight" column="highlight"/>
+        <result property="avatarUrl" column="avatar_url"/>
+        <result property="bio" column="bio"/>
+        <result property="literaryStyle" column="literary_style"/>
+        <result property="birthDeath" column="birth_death"/>
+        <result property="poemCount" column="poem_count"/>
+        <result property="birthYear" column="birth_year"/>
+        <result property="deathYear" column="death_year"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="likeCount" column="like_count"/>
+        <result property="collectCount" column="collect_count"/>
+        <!-- 假设考证信息 is_verified 也从 poet 表查出 -->
+        <result property="isVerified" column="is_verified"/>
+    </resultMap>
+
+    <!-- 4. 详情查询 SQL -->
+    <select id="selectPoetDetailById" resultMap="PoetDetailMap">
+        SELECT
+            p.id,
+            p.name,
+            p.dynasty,
+            p.avatar_url,
+            p.bio,
+            p.birth_year, -- 假设表里有这些字段，可以拼成 birth_death
+            p.death_year,
+            CONCAT_WS(' - ', p.birth_year, p.death_year) AS birth_death,
+            p.zi,                    <!-- 【新增查询】 -->
+            p.hao,                   <!-- 【新增查询】 -->
+            p.literary_style,        <!-- 【新增查询】 -->
+            p.highlight,             <!-- 【新增查询】 -->
+            p.view_count,            <!-- 【新增查询】 -->
+            p.like_count,            <!-- 【新增查询】 -->
+            p.collect_count,         <!-- 【新增查询】 -->
+            p.is_verified,
+        -- 也可以在这里查一下总数
+            (SELECT COUNT(*) FROM poem WHERE poet_id = p.id) AS poem_count
+        FROM poet p
+        WHERE p.id = #{id}
+    </select>
+
+</mapper>

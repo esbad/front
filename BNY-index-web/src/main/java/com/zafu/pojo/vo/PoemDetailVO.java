@@ -22,7 +22,7 @@ public class PoemDetailVO {
     private String notes;
     private String background;
     private String specificLocation; // 原文地点描述
-
+    private String adminDistrict;
     // 预留给后续功能的字段
     // private LocationVO location;
     // private List<ClassicVO> classics;

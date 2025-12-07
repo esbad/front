@@ -18,18 +18,31 @@ spring:
     password: "u1andi231"
 
 # ==========================================================
-# MyBatis 配置
+# MyBatis Plus 配置 (替换了老版本的 mybatis 配置)
 # ==========================================================
-mybatis:
-  # 1. 告诉 MyBatis 去哪里找 XML 文件
+mybatis-plus:
+  # 1. XML 文件位置 (如果你还保留了手写的 XML，这里依然有效)
+  # 如果你只用 MyBatis Plus 的内置 CRUD，这行其实可以不写，但为了兼容老代码建议保留
   mapper-locations: classpath:mapper/*.xml
 
+  # 2. 核心配置
   configuration:
-    # 开启驼峰命名转换
+    # 开启驼峰命名转换 (例如 database_field -> databaseField)
+    # MyBatis Plus 默认就是 true，这里显式写出来为了清晰
     map-underscore-to-camel-case: true
-    # 打印 SQL 日志
+    # 打印 SQL 日志到控制台 (非常重要，调试神器)
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
+  # 3. 全局策略配置 (这是 MyBatis Plus 特有的，老版本没有)
+  global-config:
+    db-config:
+      # 逻辑删除字段配置 (配合实体类中的 @TableLogic 使用)
+      # 对应 Poem 实体类中的 private Integer isDeleted;
+      logic-delete-field: isDeleted
+      logic-delete-value: 1      # 删除状态设为 1
+      logic-not-delete-value: 0  # 未删除状态设为 0
+      # 默认数据库表前缀 (可选，如果你的表都有统一前缀如 bny_，可以在这配置)
+      # table-prefix: bny_
 jwt:
   # 密钥：在生产环境中，请确保这是一个非常长且复杂的字符串
   secret: zafu_secret_key_demo_please_change_this_to_something_secure

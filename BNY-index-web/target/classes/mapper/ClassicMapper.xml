@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.zafu.mapper.ClassicMapper">
+
+    <!-- 1. 列表映射 -->
+    <resultMap id="ClassicListMap" type="com.zafu.pojo.vo.ClassicListVO">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="poet" column="poet"/>
+        <result property="imageUrl" column="image_url"/>
+        <result property="dynasty" column="dynasty"/>
+        <result property="introduce" column="introduce_preview"/> <!-- 截取后的简介 -->
+        <result property="type" column="type"/>
+    </resultMap>
+
+    <!-- 2. 列表查询 SQL -->
+    <select id="selectClassicList" resultMap="ClassicListMap">
+        SELECT
+        id,
+        name,
+        poet,
+        image_url,
+        dynasty,
+        type,
+        -- 截取简介前50字作为预览
+        LEFT(introduce, 50) AS introduce_preview,
+        -- 如果有 view_count 字段可以查出来用于排序，虽然 VO 里没展示
+        view_count,
+        time
+        FROM classic -- 假设表名叫 book，如果是 classic 请修改
+        <where>
+            <if test="type != null and type != '' and type != 'all'">
+                AND type = #{type}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (name LIKE CONCAT('%', #{keyword}, '%')
+                OR introduce LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+
+        -- 动态排序
+        -- 按年代排序
+        -- 默认按热度
+        ORDER BY
+        <choose>
+            <when test="sort == 'year'">time ASC</when>
+            <otherwise>view_count DESC</otherwise>
+        </choose>
+    </select>
+
+    <!-- 3. 详情映射 -->
+    <resultMap id="ClassicDetailMap" type="com.zafu.pojo.vo.ClassicDetailVO">
+        <id property="id" column="id"/>
+        <!-- 基础信息 -->
+        <result property="name" column="name"/>
+        <result property="dynasty" column="dynasty"/>
+        <result property="introduce" column="introduce"/>
+        <!-- 【新增映射】编者/责任人 -->
+        <result property="poet" column="poet"/>
+
+        <!-- 版本与统计 -->
+        <result property="time" column="time"/>
+        <result property="volume" column="volume"/>
+        <result property="poetNumber" column="poet_number"/>
+        <result property="poemNumber" column="poem_number"/>
+        <result property="version" column="poem_version"/>
+        <result property="organ" column="organ"/>
+        <result property="font" column="font"/>
+        <result property="status" column="status_desc"/> <!-- 映射状态描述 -->
+
+        <!-- 资源与统计 -->
+        <result property="imageUrl" column="image_url"/>
+        <result property="bookUrl" column="book_url"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="likeCount" column="like_count"/>
+        <result property="collectCount" column="collect_count"/>
+        <result property="isVerified" column="is_verified"/> <!-- 考证信息 -->
+    </resultMap>
+
+    <!-- 4. 详情查询 SQL -->
+    <select id="selectClassicDetailById" resultMap="ClassicDetailMap">
+        SELECT
+        c.id,
+        c.name,
+        c.dynasty,
+        c.introduce,
+        c.time,
+        c.volume,
+        c.poet_number,
+        c.poem_number,
+        c.poem_version,
+        c.organ,
+        c.font,
+        c.status,
+        c.image_url,
+        c.book_url,
+        c.view_count,
+        c.like_count,
+        c.collect_count,
+        c.is_verified,
+        c.poet  <!-- 【修正】：poet 字段后面没有逗号，且没有后续的注释行 -->
+        FROM classic c
+        WHERE c.id = #{id}
+    </select>
+</mapper>

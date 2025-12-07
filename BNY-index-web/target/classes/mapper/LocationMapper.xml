@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.zafu.mapper.LocationMapper">
+
+    <!-- 1. 列表映射 -->
+    <resultMap id="LocationListMap" type="com.zafu.pojo.vo.LocationListVO">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="coverImage" column="cover_image"/>
+        <result property="address" column="address"/>
+        <result property="grade" column="grade"/>
+        <result property="highlight" column="highlight"/>
+        <result property="time" column="time"/>
+        <result property="description" column="description"/>
+        <!-- 统计字段 -->
+        <result property="poemCount" column="poem_count"/>
+    </resultMap>
+
+    <!-- 2. 列表查询 SQL -->
+    <select id="selectLocationList" resultMap="LocationListMap">
+        SELECT
+        l.id,
+        l.name,
+        l.cover_image,
+        l.address,
+        l.time,
+        l.grade,
+        l.highlight,
+        l.description,
+        -- 核心：子查询统计关联诗文数量
+        (SELECT COUNT(*) FROM poem p WHERE p.location_id = l.id) AS poem_count
+        FROM location l
+        <where>
+            <if test="district != null and district != ''">
+--                 AND l.admin_district = #{district}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (l.name LIKE CONCAT('%', #{keyword}, '%')
+                OR l.highlight LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="type != null and type != ''">
+--                 AND (l.name LIKE CONCAT('%', #{keyword}, '%')
+--                 OR l.highlight LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+
+        </where>
+        -- 按诗文数量倒序，热门景点排前面
+        ORDER BY poem_count DESC, l.view_count DESC
+    </select>
+
+    <!-- 3. 详情映射 -->
+    <resultMap id="LocationDetailMap" type="com.zafu.pojo.vo.LocationDetailVO">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="highlight" column="highlight"/>
+        <result property="grade" column="grade"/>
+        <result property="coverImage" column="cover_image"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="likeCount" column="like_count"/>
+        <result property="collectCount" column="collect_count"/>
+
+        <result property="description" column="description"/>
+        <result property="history" column="history"/>
+
+        <result property="altitude" column="altitude"/>
+        <result property="time" column="time"/>
+        <result property="longitude" column="longitude"/>
+
+        <result property="address" column="address"/>
+
+        <!-- 【新增集合映射】：图集（一对多关系） -->
+        <collection property="imageGallery" ofType="com.zafu.pojo.vo.LocationImageVO"
+                    column="id" select="selectImagesByLocationId"/>
+    </resultMap>
+
+    <!-- 4. 详情查询 SQL -->
+    <select id="selectLocationDetailById" resultMap="LocationDetailMap">
+        SELECT
+            l.*
+        FROM location l
+        WHERE l.id = #{id}
+    </select>
+    <select id="selectImagesByLocationId" resultType="com.zafu.pojo.vo.LocationImageVO">
+        SELECT
+            url,
+            description,
+            sort
+        FROM location_image
+        WHERE location_id = #{id}
+        ORDER BY sort ASC
+    </select>
+
+    <!-- 5. 浏览量自增 -->
+    <update id="incrementViewCount">
+        UPDATE location SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+</mapper>

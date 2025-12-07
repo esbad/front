@@ -1,6 +1,6 @@
 package com.zafu.controller;
 
-import com.zafu.pojo.ChangeRoleDTO;
+import com.zafu.pojo.dto.ChangeRoleDTO;
 import com.zafu.pojo.Result;
 import com.zafu.service.UserService;
 import com.zafu.utils.JwtUtils;

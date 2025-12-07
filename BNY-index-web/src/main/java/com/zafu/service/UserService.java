@@ -1,7 +1,7 @@
 package com.zafu.service;
 
-import com.zafu.pojo.ChangeRoleDTO;
-import com.zafu.pojo.RegisterDTO;
+import com.zafu.pojo.dto.ChangeRoleDTO;
+import com.zafu.pojo.dto.RegisterDTO;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;

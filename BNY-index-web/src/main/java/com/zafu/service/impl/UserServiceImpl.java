@@ -2,8 +2,8 @@ package com.zafu.service.impl;
 
 import com.zafu.mapper.UserMapper;
 import com.zafu.mapper.UserRoleMapper;
-import com.zafu.pojo.ChangeRoleDTO;
-import com.zafu.pojo.RegisterDTO;
+import com.zafu.pojo.dto.ChangeRoleDTO;
+import com.zafu.pojo.dto.RegisterDTO;
 import com.zafu.pojo.User;
 import com.zafu.service.UserService;
 import com.zafu.utils.JwtUtils;

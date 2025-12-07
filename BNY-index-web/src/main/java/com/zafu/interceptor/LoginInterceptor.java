@@ -35,6 +35,18 @@ public class LoginInterceptor implements HandlerInterceptor {
             return false; // 拦截
         }
 
+        // ---------------------------------------------------------
+        // 【核心修复点】: 去除 "Bearer " 前缀
+        // ---------------------------------------------------------
+        // 前端通常传: "Bearer eyJhbGciOiJIUzI1..."
+        // 我们只需要: "eyJhbGciOiJIUzI1..."
+        if (token.startsWith("Bearer ")) {
+            token = token.substring(7); // 去掉前7个字符 ("Bearer ")
+        }
+
+        // 另外，防止前后有意外的空格，做一下 trim()
+        token = token.trim();
+        // ---
         // 3. 解析令牌
         try {
             Claims claims = jwtUtils.getClaimsByToken(token);

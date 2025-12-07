@@ -3,29 +3,19 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.zafu.mapper.PoemMapper">
-
-    <!--
-      1. 列表查询映射结果
-      注意：这里先把 tags 映射为 String，后面我们在 Java 代码里转成 List
-    -->
+<!--    id="PoemListMap"：给这个规则起个名字，方便后面的 SQL 语句（比如 <select resultMap="PoemListMap">）引用它。-->
+<!--    type="..."：告诉框架，这一通操作下来，最终要产出什么类型的 Java 对象（这里是 PoemListVO）。-->
     <resultMap id="PoemListMap" type="com.zafu.pojo.vo.PoemListVO">
         <id property="id" column="id"/>
         <result property="title" column="title"/>
         <result property="authorName" column="author_name"/>
         <result property="dynasty" column="dynasty"/>
-        <result property="preview" column="content"/> <!-- 暂用 content，Service层截取 -->
+        <result property="preview" column="content"/>
         <result property="viewCount" column="view_count"/>
         <result property="imageUrl" column="image_url"/>
-        <!-- 这里的 tags 是 "标签A,标签B" 这种字符串 -->
         <result property="tags" column="tags_str" typeHandler="com.zafu.handler.ListTypeHandler"/>
-        <!-- 如果没有 TypeHandler，可以先不映射这个字段，或者在 Service 层手动 split -->
     </resultMap>
 
-    <!--
-       核心查询逻辑
-       使用了 JOIN 连接 poet 表获取作者名
-       使用了 LEFT JOIN 连接 category 表获取标签
-    -->
     <select id="selectPoemList" resultMap="PoemListMap">
         SELECT
         p.id,
@@ -35,40 +25,71 @@
         p.view_count,
         p.image_url,
         pt.name AS author_name,
-        -- 将该诗的所有标签名拼成一个字符串，用逗号分隔
+        -- 聚合标签名，用逗号分隔
         GROUP_CONCAT(c.name) as tags_str
         FROM poem p
+        -- 关联作者表
         LEFT JOIN poet pt ON p.poet_id = pt.id
-        -- 关联分类表 (为了筛选和展示)
+        -- 关联分类中间表
         LEFT JOIN poem_category_relation pcr ON p.id = pcr.poem_id
+        -- 关联分类表
         LEFT JOIN category c ON pcr.category_id = c.id
 
+<!--智能点：如果它里面的所有 <if> 条件都不满足（也就是说没传任何参数），它就什么也不输出（查询变成 SELECT ... FROM poem，即查所有）。-->
+<!--自动修剪：如果第一个满足条件的语句是以 AND 开头的（比如你只传了 authorId），它会自动把最前面的那个 AND 删掉，防止 SQL 报错。-->
         <where>
-            <!-- 动态 SQL：如果传了参数才拼接 AND 语句 -->
             <if test="dynasty != null and dynasty != ''">
                 AND p.dynasty = #{dynasty}
             </if>
+
             <if test="authorId != null">
                 AND p.poet_id = #{authorId}
             </if>
-            <!-- 关键词模糊搜索：搜标题 或 搜内容 -->
+
             <if test="keyword != null and keyword != ''">
-                AND (p.title LIKE CONCAT('%', #{keyword}, '%')
-                OR p.content LIKE CONCAT('%', #{keyword}, '%'))
+                AND (
+                p.title LIKE CONCAT('%', #{keyword}, '%')
+                OR p.content LIKE CONCAT('%', #{keyword}, '%')
+                OR pt.name LIKE CONCAT('%', #{keyword}, '%')
+                )
             </if>
-            <!-- 如果筛选特定分类，需要校验 pcr 表 -->
+
             <if test="categoryId != null">
                 AND p.id IN (
-                SELECT poem_id FROM poem_category_relation WHERE category_id = #{categoryId}
+                SELECT poem_id
+                FROM poem_category_relation
+                WHERE category_id = #{categoryId}
                 )
             </if>
         </where>
 
+        -- 分组以去重
         GROUP BY p.id
-        ORDER BY p.view_count DESC, p.created_at DESC
+
+        -- 排序
+        ORDER BY
+        <if test="keyword != null and keyword != ''">
+            -- 第一梯队：标题完全等于关键词 (如搜"月"，"月"这首诗排第一)
+            (CASE WHEN p.title = #{keyword} THEN 1 ELSE 0 END) DESC,
+
+            -- 第二梯队：标题包含关键词，且越靠前越好
+            -- 解析：LOCATE 函数返回关键词的位置(1,2,3...)。
+            -- 逻辑：如果标题包含关键词，就按位置升序排(1在2前面)；如果不包含，给个超大值(999)，排到最后去。
+            (CASE
+            WHEN p.title LIKE CONCAT('%', #{keyword}, '%')
+            THEN LOCATE(#{keyword}, p.title)
+            ELSE 999
+            END) ASC,
+
+            -- 第三梯队：作者匹配 (标题没搜到，但作者名搜到了)
+            (CASE WHEN pt.name LIKE CONCAT('%', #{keyword}, '%') THEN 1 ELSE 0 END) DESC,
+        </if>
+
+        -- 最后的兜底：浏览量 和 时间
+        p.view_count DESC,
+        p.id ASC
     </select>
 
-    <!-- 详情查询 -->
     <select id="selectPoemDetailById" resultType="com.zafu.pojo.vo.PoemDetailVO">
         SELECT
             p.id, p.title, p.dynasty, p.content,
