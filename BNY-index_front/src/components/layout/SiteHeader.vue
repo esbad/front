@@ -2,9 +2,11 @@
 import { computed } from 'vue'
 import { useLocaleStore } from '@/stores/locale'
 import { useUserStore } from '@/stores/user.js'
+import { useRouter } from 'vue-router'
 
 const { locale, langLabel, toggleLocale } = useLocaleStore()
 const userStore = useUserStore()
+const router = useRouter()
 const emit = defineEmits(['open-login'])
 
 const defaultAvatar = 'https://example.com/avatar.jpg'
@@ -14,8 +16,12 @@ const displayName = computed(() => {
   return info.username || info.name || info.email || '用户'
 })
 
-const handleLogout = () => {
-  userStore.logout()
+const goUserCenter = () => {
+  if (!userStore.isLoggedIn) {
+    emit('open-login')
+    return
+  }
+  router.push({ name: 'user-center' })
 }
 </script>
 
@@ -56,7 +62,7 @@ const handleLogout = () => {
               </span>
             </template>
             <template v-else>
-              <div class="avatar-wrapper" :title="`欢迎，${displayName}`" @click="handleLogout">
+              <div class="avatar-wrapper" :title="`欢迎，${displayName}`" @click="goUserCenter">
                 <img :src="userStore.userInfo?.avatar || defaultAvatar" alt="avatar" />
               </div>
             </template>
@@ -75,7 +81,7 @@ const handleLogout = () => {
               </span>
             </template>
             <template v-else>
-              <div class="avatar-wrapper" :title="`Welcome, ${displayName}`" @click="handleLogout">
+              <div class="avatar-wrapper" :title="`Welcome, ${displayName}`" @click="goUserCenter">
                 <img :src="userStore.userInfo?.avatar || defaultAvatar" alt="avatar" />
               </div>
             </template>

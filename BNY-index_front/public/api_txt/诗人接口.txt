@@ -1,0 +1,63 @@
+接口地址：/api/poets
+请求方式：GET
+描述：诗人索引页
+1.1请求参数（Query  Params）
+参数名	类型	必填	默认值	说明
+page	Integer	否	    1	   当前页
+size	Integer	否	    9	   每页数量
+keyword	String	否		       搜索关键字
+dynasty	String	否		       朝代
+letter	String	否		       A-Z索引
+
+1.2响应结构（Response）
+{
+“code”:200,
+“msg”:”success”,
+“data”:{
+	“total”:42
+	“rows”：[
+			"id":1,
+            "name":"李白",
+            "dynasty":"唐",
+            "zi":"太白",
+            "hao":"青莲居士",
+            "highlight":"诗仙",
+            "bio":"李白（701年－762年），字太白，号青...(生平经历)"//算的
+            "avatarUrl":"..."//头像链接
+            "poemCount":124//后端算的
+            "initial":"L"//后端算的
+        ]
+    }
+}
+
+2.诗人详情查询
+接口地址：/api/poets/{id}
+请求方式：GET
+
+2.1响应结构（Response）
+{
+“code”:200,
+“msg”:”success”,
+“data”:{
+	“total”:42
+	“rows”：[
+			"id":1,
+            "name":"李白",
+            "dynasty":"唐",
+            "zi":"太白",
+            "hao":"青莲居士",
+            "highlight":"诗仙",
+            "bio":"李白（701年－762年），字太白，号青...",//完整的生平经历
+            "literaryStyle":"李白的诗歌以豪迈奔放、想象奇特著...",//完整的文学风格
+            "birthYear":"701",
+            "deathYear":"762",
+            "avatarUrl":"...",//头像链接
+            "viewCount"：1//浏览数
+            "likeCount":1//点赞数
+            "collectCount":1//收藏数
+            "is_verified":0//考证者的id对应的name，若为0则为还未考证
+            "poemCount":124,//后端算的,收录诗文数量
+            "initial":"L",//后端算的，名字首字母
+        ]
+    }
+}

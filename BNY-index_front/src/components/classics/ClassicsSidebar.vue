@@ -5,39 +5,22 @@ const emit = defineEmits(['change'])
 
 const categories = ref([
   { label: '全部典籍', value: '' },
-  { label: '古籍善本 (Ancient)', value: 'ancient' },
-  { label: '地方方志 (Gazetteers)', value: 'gazetteer' },
-  { label: '现代研究 (Research)', value: 'research' },
-  { label: '音画档案 (Media)', value: 'media' }
-])
-
-const formats = ref([
-  { label: '古本影印 (Scanned)', value: 'scan' },
-  { label: '全文录入 (Text)', value: 'text' },
-  { label: '可下载 PDF', value: 'pdf' }
+  { label: '古籍善本', value: '古籍善本' },
+  { label: '文史档案', value: '文史档案' },
+  { label: '碑帖拓片', value: '碑帖拓片' },
+  { label: '馆藏画本', value: '馆藏画本' }
 ])
 
 const selectedCategory = ref('')
-const selectedFormats = ref([])
 
 const selectCategory = (value) => {
   selectedCategory.value = value
   notify()
 }
 
-const toggleFormat = (value) => {
-  if (selectedFormats.value.includes(value)) {
-    selectedFormats.value = selectedFormats.value.filter((f) => f !== value)
-  } else {
-    selectedFormats.value = [...selectedFormats.value, value]
-  }
-  notify()
-}
-
 const notify = () => {
   emit('change', {
-    category: selectedCategory.value,
-    format: selectedFormats.value
+    type: selectedCategory.value
   })
 }
 </script>
@@ -60,24 +43,6 @@ const notify = () => {
           {{ item.label }}
         </button>
       </nav>
-    </div>
-
-    <div class="sidebar-block">
-      <h4>格式</h4>
-      <div class="format-list">
-        <label
-          v-for="item in formats"
-          :key="item.value"
-          class="format-row"
-        >
-          <input
-            type="checkbox"
-            :checked="selectedFormats.includes(item.value)"
-            @change="toggleFormat(item.value)"
-          />
-          <span>{{ item.label }}</span>
-        </label>
-      </div>
     </div>
   </div>
 </template>
@@ -141,25 +106,5 @@ const notify = () => {
   background: #fef2f2;
   color: var(--stanford-red);
   font-weight: 700;
-}
-
-.format-list {
-  display: grid;
-  gap: 0.6rem;
-}
-
-.format-row {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: #4b5563;
-  font-size: 0.92rem;
-  cursor: pointer;
-}
-
-.format-row input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--stanford-red);
 }
 </style>

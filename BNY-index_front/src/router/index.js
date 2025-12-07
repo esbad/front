@@ -11,6 +11,8 @@ import ClassicsView from '@/views/ClassicsView.vue'
 import QuotesView from '@/views/QuotesView.vue'
 import ClassicsDetailView from '@/views/ClassicsDetailView.vue'
 import AboutView from '@/views/AboutView.vue'
+import UserCenterView from '@/views/UserCenterView.vue'
+import ContentUploadView from '@/views/ContentUploadView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -66,9 +68,19 @@ const router = createRouter({
       component: QuotesView
     },
     {
+      path: '/user-center',
+      name: 'user-center',
+      component: UserCenterView
+    },
+    {
       path: '/about',
       name: 'about',
       component: AboutView
+    },
+    {
+      path: '/contribute',
+      name: 'contribute',
+      component: ContentUploadView
     }
   ],
   scrollBehavior() {

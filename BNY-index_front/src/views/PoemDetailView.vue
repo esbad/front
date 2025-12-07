@@ -88,6 +88,21 @@ function normalizePoemDetail(data = {}, useFallbackDefaults = false) {
     const lines = rawContentLines.slice()
     while (lines.length && !String(lines[0] ?? '').trim()) lines.shift()
     while (lines.length && !String(lines[lines.length - 1] ?? '').trim()) lines.pop()
+
+    // 若仍为单行内容，尝试按句号等标点自动分行
+    if (lines.length <= 1) {
+      const sourceText = Array.isArray(base.content)
+        ? base.content.filter(Boolean).join('')
+        : typeof base.content === 'string'
+          ? base.content
+          : ''
+      const autoLines = sourceText
+        .split(/(?<=[。！？；!?；])/)
+        .map((item) => item.trim())
+        .filter(Boolean)
+      if (autoLines.length > 1) return autoLines
+    }
+
     return lines
   })()
 
@@ -236,8 +251,8 @@ watch(
         </div>
 
         <div class="section fade-in" v-if="(detail?.notesList || []).length">
-            <h3><span class="marker">I.</span> {{ t('poem.notes', '\u6ce8\u91ca\u7b3b\u6ce8') }}</h3>
-          <ul>
+          <h3><span class="marker">I.</span> {{ t('poem.notes', '\u6ce8\u91ca\u7b3b\u6ce8') }}</h3>
+          <ul class="notes-grid">
             <li v-for="(item, idx) in detail?.notesList" :key="idx">
               {{ item }}
             </li>
@@ -477,6 +492,22 @@ watch(
   list-style: disc;
 }
 .section li + li { margin-top: 0.4rem; }
+.notes-grid {
+  column-count: 2;
+  column-gap: 1.4rem;
+  padding-left: 1.4rem;
+}
+.notes-grid li {
+  break-inside: avoid;
+  margin-bottom: 0.4rem;
+}
+
+@media (max-width: 768px) {
+  .notes-grid {
+    column-count: 1;
+    padding-left: 1.1rem;
+  }
+}
 .paragraph {
   color: #4b5563;
   line-height: 1.8;

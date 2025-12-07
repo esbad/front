@@ -1,0 +1,62 @@
+接口地址：/api/classics
+请求方式：GET
+描述：典籍索引页
+1.1请求参数（Query  Params）
+参数名	类型	必填	默认值	说明
+page	Integer	否	    1	   当前页
+size	Integer	否	    9	   每页数量
+keyword	String	否		       搜索关键字
+type 	String	否		       馆藏分类
+
+
+1.2响应结构（Response）
+{
+“code”:200,
+“msg”:”success”,
+“data”:{
+	“total”:42
+	“rows”：[
+			"id":1,
+            "name":"《全唐诗》",
+            "dynasty":"清",
+            "poet":"彭定求 等编",
+	    "type":"古籍善本"//类别
+            "introduce":"《全唐诗》是清康熙四十四年（1705年），彭定...",//一部分介绍 
+	    "imageUrl":"...",//书籍封面或画本图片
+        ]
+    }
+}
+
+2.典籍详情查询
+接口地址：/api/classics/{id}
+请求方式：GET
+
+2.1响应结构（Response）
+{
+“code”:200,
+“msg”:”success”,
+“data”:{
+	“total”:156
+	“rows”：[
+			"id":1,
+            "name":"《全唐诗》",
+            "dynasty":"唐",
+            "poet":"彭定求 等编",
+            "introduce":"《全唐诗》是清康熙四十四年（1705年），彭定...",
+            "time":"康熙四十四年 (1705)",//成书年代
+            "volume":"九百卷"//册数或者卷数
+            "poetNumber":"二千二百余人"，//收录诗人数量
+            "poemNumber":"四万八千九百余首",//收录诗文数量
+            "version":"御制诗局本",//版本类型
+	    "organ":"故宫博物院",//收藏机构
+            "font":"宋体 (铜活字)",//字体
+	    "status":"未数字化",//状态
+	    "imageUrl":"...",//书籍封面或画本图片
+	    "book_url":"...",//书籍下载路径
+            "viewCount"：1//浏览数
+            "likeCount":1//点赞数
+            "collectCount":1//收藏数
+            "is_verified":0//考证者的id对应的name，若为0则为还未考证     
+         ]
+    }
+}

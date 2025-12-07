@@ -19,43 +19,47 @@ const total = ref(0)
 
 const fallback = [
   {
-    id: 'Q-001',
-    poemId: 20001,
-    content: '安能摧眉折腰事权贵，使我不得开心颜？',
+    id: 1,
+    poemId: 1,
+    quote: '安能摧眉折腰事权贵，使我不得开心颜。',
     author: '李白',
-    source: '《梦游天姥吟留别》'
+    dynasty: '唐代',
+    soureTitle: '梦游天姥吟留别'
   },
   {
-    id: 'Q-002',
-    poemId: 20001,
-    content: '脚著谢公屐，身登青云梯。',
-    author: '李白',
-    source: '《梦游天姥吟留别》'
+    id: 2,
+    poemId: 2,
+    quote: '人生若只如初见，何事秋风悲画扇。',
+    author: '纳兰性德',
+    dynasty: '清代',
+    soureTitle: '木兰词·拟古决绝词柬友'
   },
   {
-    id: 'Q-003',
-    poemId: 20001,
-    content: '天姥连天向天横，势拔五岳掩赤城。',
+    id: 3,
+    poemId: 3,
+    quote: '人生得意须尽欢，莫使金樽空对月。',
     author: '李白',
-    source: '《梦游天姥吟留别》'
+    dynasty: '唐代',
+    soureTitle: '将进酒'
   },
   {
-    id: 'Q-004',
-    poemId: 20001,
-    content: '世间行乐亦如此，古来万事东流水。',
-    author: '李白',
-    source: '《梦游天姥吟留别》'
+    id: 4,
+    poemId: 4,
+    quote: '此情可待成追忆，只是当时已惘然。',
+    author: '李商隐',
+    dynasty: '唐代',
+    soureTitle: '锦瑟'
   }
 ]
 
 const fetchData = async () => {
   loading.value = true
   try {
-    const res = await getQuotes(params)
-    const data = res?.data?.data || res?.data || res
-    const rawList = data?.list || []
-    total.value = Number(data?.total) || rawList.length || Math.max(fallback.length, params.size + 1)
-    list.value = rawList.length ? rawList : fallback
+    const res = await getQuotes({ ...params })
+    const payload = res?.data?.data ?? res?.data ?? res ?? {}
+    const rows = Array.isArray(payload?.rows) ? payload.rows : Array.isArray(payload?.list) ? payload.list : []
+    total.value = Number(payload?.total ?? rows.length ?? fallback.length) || fallback.length
+    list.value = rows.length ? rows : fallback
   } catch (error) {
     console.error('加载名句失败', error)
     total.value = fallback.length
@@ -103,15 +107,18 @@ const handleSearch = (e) => {
           class="quote-item"
           :to="{
             path: item.poemId ? `/poems/${item.poemId}` : '/poems',
-            query: { highlight: item.content }
+            query: { highlight: item.quote }
           }"
         >
           <div class="quote-line">
-            <h3 class="quote-text">“{{ item.content }}”</h3>
+            <h3 class="quote-text">“{{ item.quote }}”</h3>
             <div class="quote-meta">
               <span class="dash"></span>
               <span class="author">{{ item.author }}</span>
-              <span class="source" v-if="item.source">{{ item.source }}</span>
+              <span class="dynasty" v-if="item.dynasty">{{ item.dynasty }}</span>
+              <span class="source" v-if="item.soureTitle || item.sourceTitle">
+                {{ item.soureTitle || item.sourceTitle }}
+              </span>
             </div>
           </div>
         </RouterLink>
@@ -231,6 +238,7 @@ const handleSearch = (e) => {
 }
 
 .author { font-weight: 700; color: var(--stanford-black); }
+.dynasty { color: #6b7280; }
 .source { color: #9ca3af; }
 
 @media (max-width: 640px) {

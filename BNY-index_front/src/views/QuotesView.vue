@@ -7,17 +7,17 @@ import QuotesList from '@/components/quotes/QuotesList.vue'
 
 const queryParams = reactive({
   keyword: '',
-  theme: '',
-  mood: '',
+  imagery: '',
+  sentiment: '',
   season: '',
   page: 1,
-  size: 12
+  size: 9
 })
 
 const handleFilterChange = (filters) => {
   queryParams.season = filters.season
-  queryParams.theme = filters.theme
-  queryParams.mood = filters.mood
+  queryParams.imagery = filters.imagery
+  queryParams.sentiment = filters.sentiment
   queryParams.keyword = filters.keyword
   queryParams.page = 1
 }

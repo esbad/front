@@ -1,0 +1,30 @@
+接口地址：/api/poets
+请求方式：GET
+描述：诗人索引页
+权限要求: 无需登录（Public）
+1.1请求参数（Query  Params）
+参数名	类型	必填	默认值	说明
+page	Integer	否	    1	   当前页
+size	Integer	否	    9	   每页数量
+keyword	String	否		       搜索关键字
+imagery	String	否		       意象
+sentiment String	否		   感情基调
+season	String	否		       四季时令
+
+1.2响应结构（Response）
+{
+“code”:200,
+“msg”:”success”,
+“data”:{
+	“total”:5287
+	“rows”：[
+			"id": 1,
+            "quote": "安能摧眉折腰事权贵，使我不得开心颜。",
+            "soureTitle":"梦游天姥吟留别(一作别东鲁诸公)"
+            "author": "李白",
+            "dynasty": "唐代",
+            "poemId":1,//名句对应的诗文来源id用作链接到诗文详情页面
+        ]
+    }
+}
+

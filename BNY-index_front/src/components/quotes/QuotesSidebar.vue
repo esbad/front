@@ -3,8 +3,8 @@ import { ref } from 'vue'
 
 const emit = defineEmits(['change'])
 
-const themes = ref(['明月', '流水', '孤舟', '白云', '落花', '松柏', '烟雨'])
-const moods = ref(['羁旅思乡', '壮志未酬', '离别赠友', '归隐田园'])
+const imageries = ref(['明月', '流水', '孤舟', '白云', '落花', '松柏', '烟雨'])
+const sentiments = ref(['羁旅思乡', '壮志未酬', '离别赠友', '归隐田园'])
 const seasons = ref([
   { label: '春 Spring', value: 'spring' },
   { label: '夏 Summer', value: 'summer' },
@@ -12,18 +12,18 @@ const seasons = ref([
   { label: '冬 Winter', value: 'winter' }
 ])
 
-const selectedTheme = ref('')
-const selectedMood = ref('')
+const selectedImagery = ref('')
+const selectedSentiment = ref('')
 const selectedSeason = ref('')
 const keyword = ref('')
 
-const selectTheme = (v) => {
-  selectedTheme.value = v === selectedTheme.value ? '' : v
+const selectImagery = (v) => {
+  selectedImagery.value = v === selectedImagery.value ? '' : v
   notify()
 }
 
-const selectMood = (v) => {
-  selectedMood.value = v === selectedMood.value ? '' : v
+const selectSentiment = (v) => {
+  selectedSentiment.value = v === selectedSentiment.value ? '' : v
   notify()
 }
 
@@ -39,8 +39,8 @@ const handleKeyword = (e) => {
 
 const notify = () => {
   emit('change', {
-    theme: selectedTheme.value,
-    mood: selectedMood.value,
+    imagery: selectedImagery.value,
+    sentiment: selectedSentiment.value,
     season: selectedSeason.value,
     keyword: keyword.value
   })
@@ -67,11 +67,11 @@ const notify = () => {
       </h4>
       <div class="pill-wrap">
         <button
-          v-for="t in themes"
+          v-for="t in imageries"
           :key="t"
           class="pill"
-          :class="{ active: selectedTheme === t }"
-          @click="selectTheme(t)"
+          :class="{ active: selectedImagery === t }"
+          @click="selectImagery(t)"
           type="button"
         >
           {{ t }}
@@ -85,11 +85,11 @@ const notify = () => {
       </h4>
       <div class="pill-column">
         <button
-          v-for="m in moods"
+          v-for="m in sentiments"
           :key="m"
           class="row"
-          :class="{ active: selectedMood === m }"
-          @click="selectMood(m)"
+          :class="{ active: selectedSentiment === m }"
+          @click="selectSentiment(m)"
           type="button"
         >
           <span>{{ m }}</span>

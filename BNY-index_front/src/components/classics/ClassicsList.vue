@@ -21,59 +21,47 @@ const fallback = [
   {
     id: 'C-001',
     title: '全唐诗',
-    displayTitle: '全唐诗 (数字化全本)',
-    meta: '清 · 康熙',
-    author: '清·彭定求 等编 · 900卷',
-    desc: '唐诗总集，收录二千余诗人、四万八千余首诗。本库已完成全文数字化与诗人关联。',
-    actionLabel: '在线阅读',
-    format: 'TXT / PDF',
-    badge: '核心馆藏',
+    displayTitle: '全唐诗',
+    meta: '清 · 康熙四十四年',
+    author: '彭定求 等编',
+    desc: '收录二千二百余位诗人，四万余首诗文，清代官修诗歌总集。',
+    actionLabel: '查看详情',
+    format: '古籍善本',
+    badge: '馆藏精选',
     spineColor: '#3d4c53'
   },
   {
     id: 'C-002',
-    title: '嘉泰会稽志',
-    displayTitle: '嘉泰会稽志',
-    meta: '宋 · 施宿',
-    author: '宋·施宿 纂修',
-    desc: '宋代越州方志，记录山川、风俗、人物、古迹，是唐诗之路地理考证的重要依据。',
-    actionLabel: '查看影像',
-    format: 'JPG (高清)',
-    badge: '古本影印',
+    title: '宋本楚辞',
+    displayTitle: '宋本楚辞',
+    meta: '宋 · 宝庆元年',
+    author: '洪兴祖 集注',
+    desc: '宋刻珍本，保存完备的校勘、注释体系，是研究楚辞的重要版本。',
+    actionLabel: '查看详情',
+    format: '馆藏古籍',
+    badge: '珍本',
     spineColor: '#8C7B65'
-  },
-  {
-    id: 'C-003',
-    title: '浙东唐诗之路研究',
-    displayTitle: '浙东唐诗之路研究',
-    meta: '2018',
-    author: '竺岳兵 著 · 2018年',
-    desc: '阐述浙东唐诗之路的形成、路线与文化内涵的研究成果，已获授权收录电子版。',
-    actionLabel: '下载文献',
-    format: 'PDF',
-    badge: '现代学术',
-    spineColor: '#b71c1c'
   }
 ]
 
 const fetchData = async () => {
   loading.value = true
   try {
-    const res = await getClassicsList(params)
-    const data = res?.data?.data || res?.data || res
-    const rawList = data?.list || []
-    total.value = Number(data?.total) || rawList.length || Math.max(fallback.length, params.size + 1)
+    const res = await getClassicsList({ ...params })
+    const data = res?.data?.data ?? res?.data ?? res
+    const rawList = Array.isArray(data?.rows) ? data.rows : Array.isArray(data?.list) ? data.list : []
+    total.value = Number(data?.total ?? rawList.length ?? fallback.length) || fallback.length
 
     list.value = (rawList.length ? rawList : fallback).map((item, idx) => ({
       id: item.id || item.bookId || `C-${idx + 1}`,
-      title: item.title || item.name || '未命名典籍',
-      displayTitle: item.displayTitle || item.title || item.name || '未命名典籍',
-      meta: item.meta || item.year || '',
-      author: item.author || item.editor || '佚名',
-      desc: item.desc || item.description || '暂无简介',
+      title: item.name || item.title || '未命名典籍',
+      displayTitle: item.name || item.title || '未命名典籍',
+      meta: item.dynasty || item.meta || item.year || '',
+      author: item.poet || item.author || item.editor || item.editors || '佚名',
+      desc: item.introduce || item.desc || item.description || '暂无简介',
       actionLabel: item.actionLabel || '查看详情',
-      format: item.format || 'PDF',
-      badge: item.badge || '',
+      format: item.type || item.format || '',
+      badge: item.type || item.badge || '',
       spineColor: item.spineColor || undefined
     }))
   } catch (error) {
@@ -108,7 +96,7 @@ const handleSearch = (e) => {
           :value="params.keyword"
           @input="handleSearch"
           type="text"
-          placeholder="搜索书名、作者、ISBN..."
+          placeholder="搜索书名、作者、馆藏分类..."
         />
       </div>
       <div class="list-meta">

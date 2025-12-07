@@ -45,8 +45,10 @@ const fallback = {
 const detail = ref(normalizeDetail(fallback, true))
 
 function normalizeDetail(data = {}, useFallback = false) {
-  const base = data || {}
   const fb = useFallback ? fallback : {}
+  const payload = data || {}
+  const baseRows = Array.isArray(payload.rows) ? payload.rows : []
+  const base = baseRows[0] || payload
 
   const featuredList = Array.isArray(base.featured) ? base.featured : []
   const mappedFeatured = featuredList.map((item) => ({
@@ -74,25 +76,31 @@ function normalizeDetail(data = {}, useFallback = false) {
 
   return {
     id: base.id || fb.id,
-    title: base.title || base.name || fb.title,
-    badge: base.badge || fb.badge,
-    editors: base.editors || base.author || fb.editors,
-    year: base.year || fb.year,
-    volumes: base.volumes || base.volumeCount || fb.volumes,
-    poetCount: base.poetCount || fb.poetCount,
-    poemCount: base.poemCount || fb.poemCount,
-    summary: base.summary || base.desc || fb.summary,
-    coverLabelTop: base.coverLabelTop || fb.coverLabelTop,
-    coverLabelBottom: base.coverLabelBottom || fb.coverLabelBottom,
+    title: base.name || base.title || fb.title,
+    badge: base.type || base.badge || fb.badge,
+    editors: base.poet || base.editors || base.author || fb.editors,
+    year: base.time || base.year || fb.year,
+    volumes: base.volume || base.volumes || base.volumeCount || fb.volumes,
+    poetCount: base.poetNumber || base.poetCount || fb.poetCount,
+    poemCount: base.poemNumber || base.poemCount || fb.poemCount,
+    summary: base.introduce || base.summary || base.desc || fb.summary,
+    coverLabelTop: base.dynasty || base.coverLabelTop || fb.coverLabelTop,
+    coverLabelBottom: base.organ || base.version || base.coverLabelBottom || fb.coverLabelBottom,
     coverColor: base.coverColor || fb.coverColor,
     stats: {
-      edition: stats.edition || fb.stats.edition,
-      institute: stats.institute || fb.stats.institute,
-      font: stats.font || fb.stats.font,
-      status: stats.status || fb.stats.status
+      edition: base.version || stats.edition || fb.stats.edition,
+      institute: base.organ || stats.institute || fb.stats.institute,
+      font: base.font || stats.font || fb.stats.font,
+      status: base.status || stats.status || fb.stats.status,
+      views: base.viewCount ?? stats.views,
+      likes: base.likeCount ?? stats.likes,
+      collects: base.collectCount ?? stats.collects
     },
     featured: mappedFeatured.length ? mappedFeatured : fb.featured,
-    contributors: mappedContributors.length ? mappedContributors : fb.contributors
+    contributors: mappedContributors.length ? mappedContributors : fb.contributors,
+    imageUrl: base.imageUrl || fb.imageUrl,
+    bookUrl: base.book_url || base.bookUrl || fb.bookUrl,
+    isVerified: base.is_verified ?? base.isVerified ?? fb.is_verified
   }
 }
 
@@ -102,7 +110,8 @@ const fetchDetail = async (id) => {
   try {
     const res = await getClassicsDetail(id)
     const payload = res?.data?.data || res?.data || {}
-    const hasPayload = payload && typeof payload === 'object' && Object.keys(payload).length
+    const hasPayload =
+      payload && typeof payload === 'object' && (Object.keys(payload).length || Array.isArray(payload?.rows))
     detail.value = normalizeDetail(payload, !hasPayload)
   } catch (error) {
     console.error('获取典籍详情失败', error)

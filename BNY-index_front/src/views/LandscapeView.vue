@@ -10,7 +10,7 @@ const queryParams = reactive({
   address: '',
   time: '',
   page: 1,
-  size: 9
+  size: 6
 })
 
 const handleFilterChange = (filters) => {

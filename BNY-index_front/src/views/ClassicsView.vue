@@ -7,15 +7,13 @@ import ClassicsList from '@/components/classics/ClassicsList.vue'
 
 const queryParams = reactive({
   keyword: '',
-  category: '',
-  format: [],
+  type: '',
   page: 1,
   size: 9
 })
 
 const handleFilterChange = (filters) => {
-  queryParams.category = filters.category
-  queryParams.format = filters.format
+  queryParams.type = filters.type
   queryParams.page = 1
 }
 </script>

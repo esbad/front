@@ -1,0 +1,61 @@
+接口地址：/api/locations
+请求方式：GET
+描述：诗人索引页
+1.1请求参数（Query  Params）
+参数名	类型	必填	默认值	说明
+page	Integer	否	    1	   当前页
+size	Integer	否	    9	   每页数量
+keyword	String	否		       搜索关键字
+address	String	否		       所在市县标签索引
+time	String	否		       推荐观赏季节标签
+
+1.2响应结构（Response）
+{
+“code”:200,
+“msg”:”success”,
+“data”:{
+	“total”:432//景点总数
+	“rows”：[
+			"id":1,
+            "name":"兰亭",
+            "description":"兰亭位于浙江省绍兴市柯桥区兰亭镇，地处会稽山...",//后端返回的一部分介绍
+            "address":"绍兴·柯桥",//市县
+            "time":"春季、秋季",//季节标签用作侧栏检索
+            "coverImage":"..."//图片夹链接，此处可以只上传第一张预览
+            "poemCount":124//后端算的，关联的诗文总数
+            //..."locationRelation"="..."相关地点字段暂时不实现...//
+        ]
+    }
+}
+
+2.地点详情查询
+接口地址：/api/locations/{id}
+请求方式：GET
+描述：地点详情页面的返回值
+2.1响应结构（Response）
+{
+“code”:200,
+“msg”:”success”,
+“data”:{
+	“total”:423
+	“rows”：[
+			"id":1,
+            "name":"兰亭",
+            "grade":"国家AAAA级旅游景区",
+            "highlight":"太白中国书法圣地，王羲之《兰亭集序》诞生地",
+            "description":"兰亭位于浙江省绍兴市柯桥区兰亭镇，地处会稽山...",//完整介绍
+            "history":"兰亭始建于东晋时期，因王羲之在...",
+            "address":"绍兴·柯桥",
+            "altitude":"平均20m",
+            "longitude":"29°36′N, 120°49′E"//经度维度在一起传
+            "time":"春季秋季",
+            //..."coverImage":{url="..."}//图片夹链接，点击后可查看该景点的其它图片,暂时不实现
+            "poemCount":124//后端算的关联的诗文总数
+            //..."locationRelation"="..."相关地点字段暂时不知道如何实现...//
+            "viewCount"：1//浏览数
+            "likeCount":1//点赞数
+            "collectCount":1//收藏数
+            "isVerified":0//考证者的id对应的name，若为0则为还未考证
+        ]
+    }
+}
