@@ -18,7 +18,7 @@ const navItems = computed(() => {
         { label: '字词解析' },
         { label: '风景名胜', to: '/landscapes' },
         { label: '古今典籍', to: '/classics' },
-        { label: '关于' }
+        { label: '关于', to: '/about' }
       ],
       search: '搜索'
     }
@@ -32,7 +32,7 @@ const navItems = computed(() => {
       { label: 'Glossary' },
       { label: 'Scenic Spots', to: '/landscapes' },
       { label: 'Classics', to: '/classics' },
-      { label: 'About' }
+      { label: 'About', to: '/about' }
     ],
     search: 'Search'
   }

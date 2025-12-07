@@ -10,6 +10,7 @@ import LandscapeDetailView from '@/views/LandscapeDetailView.vue'
 import ClassicsView from '@/views/ClassicsView.vue'
 import QuotesView from '@/views/QuotesView.vue'
 import ClassicsDetailView from '@/views/ClassicsDetailView.vue'
+import AboutView from '@/views/AboutView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -63,6 +64,11 @@ const router = createRouter({
       path: '/quotes',
       name: 'quotes',
       component: QuotesView
+    },
+    {
+      path: '/about',
+      name: 'about',
+      component: AboutView
     }
   ],
   scrollBehavior() {

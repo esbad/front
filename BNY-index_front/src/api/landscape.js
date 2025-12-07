@@ -2,7 +2,7 @@ import service from '@/api/index.js'
 
 export function getLandscapeList(params) {
   return service({
-    url: '/landscapes',
+    url: '/locations',
     method: 'get',
     params
   })
@@ -10,7 +10,7 @@ export function getLandscapeList(params) {
 
 export function getLandscapeDetail(id) {
   return service({
-    url: `/landscapes/${id}`,
+    url: `/locations/${id}`,
     method: 'get'
   })
 }

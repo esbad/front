@@ -15,9 +15,10 @@ const queryParams = reactive({
 })
 
 const handleFilterChange = (filters) => {
+  queryParams.season = filters.season
   queryParams.theme = filters.theme
   queryParams.mood = filters.mood
-  queryParams.season = filters.season
+  queryParams.keyword = filters.keyword
   queryParams.page = 1
 }
 </script>

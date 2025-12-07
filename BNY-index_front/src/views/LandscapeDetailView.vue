@@ -2,83 +2,79 @@
 import { ref, onMounted, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { getLandscapeDetail } from '@/api/landscape'
+import { useAdaptiveSticky } from '@/utils/useAdaptiveSticky'
 
 const route = useRoute()
 const isHydrating = ref(false)
+const { mainRef, sideRef, leftStickyStyle, rightStickyStyle } = useAdaptiveSticky(88)
 
 const fallback = {
-  id: 101,
-  name: '天姥山',
-  location: '绍兴 · 新昌',
+  id: 1,
+  name: '兰亭',
+  address: '绍兴·柯桥',
   grade: '国家AAAA级旅游景区',
-  highlight: '唐诗之路精华地',
+  highlight: '王羲之《兰亭集序》诞生地',
   cover: 'https://images.unsplash.com/photo-1505567745926-ba89000d255a?q=80&w=2071&auto=format&fit=crop',
-  photographer: '示例摄影',
+  photographer: '',
   geo: {
-    elevation: '1138 米',
-    coord: '29°24′N, 120°55′E',
-    season: '春、秋',
-    open: '08:00 - 16:30'
+    elevation: '平均20m',
+    coord: '29°36′N, 120°49′E',
+    season: '春季、秋季',
+    open: ''
   },
   overview:
-    '天姥山，位于浙江省绍兴市新昌县境内，因传说“天姥夫人”曾居此地而得名。山势奇险，怪石嶙峋，云雾缭绕。它不仅是一座自然名山，更是一座文化名山。',
+    '兰亭位于浙江省绍兴市柯桥区兰亭镇，地处会稽山阴。山水相依、竹石掩映，是东晋书圣王羲之与名士雅集、流觞赋诗的所在。',
   culture:
-    '李白在《梦游天姥吟留别》中写道：“天姥连天向天横，势拔五岳掩赤城”，极尽描绘了天姥山的雄奇壮丽。这里是浙东唐诗之路的核心地带，数百位唐代诗人曾在此留下足迹和名篇。',
+    '《兰亭集序》是中国书法史上的里程碑，也让兰亭成为江南文脉的重要象征，历代文人墨客多有题咏。',
   history:
-    '南朝谢灵运开凿古道，唐代“壮游”风兴起后，天姥山成为诗人心中的精神圣地，既是道家神仙思想寄托，也是归隐理想的投射。',
-  poems: [
-    {
-      id: 20001,
-      title: '梦游天姥吟留别',
-      author: '李白',
-      form: '七言古诗',
-      snippet: '海客谈瀛洲，烟涛微茫信难求；越人语天姥，云霞明灭或可睹...'
-    }
-  ],
-  tags: ['名山', '道教胜地', '谢灵运'],
-  nearby: [
-    { name: '沃洲湖', distance: '5km' },
-    { name: '大佛寺', distance: '12km' },
-    { name: '穿岩十九峰', distance: '20km' }
-  ],
+    '兰亭始建于东晋时期，后历代多次修葺，已成为集山水风光、书法艺术、文化传承于一体的著名景区。',
+  poems: [],
+  tags: ['书法圣地', '江南园林'],
+  nearby: [],
   stats: {
-    poetCount: 128,
-    poemCount: '120+'
+    poetCount: 0,
+    poemCount: 124
   },
-  viewCount: 0,
-  likeCount: 0,
-  collectCount: 0
+  viewCount: 1,
+  likeCount: 1,
+  collectCount: 1,
+  isVerified: 0
 }
 
 const detail = ref(normalizeSpot(fallback, true))
 
-function normalizeSpot(data = {}, useFallback = false) {
-  const base = data || {}
+function normalizeSpot(raw = {}, useFallback = false) {
+  const base = Array.isArray(raw?.rows) ? raw.rows[0] : raw || {}
   const geo = base.geo || {}
+  const timeTags = (base.time || '').split(/[、,，\s]+/).filter(Boolean)
+  const fbGeo = fallback.geo
+
   const poems = base.poems || base.relatedPoems || []
+  const mappedPoems = poems.length
+    ? poems.map((p) => ({
+        id: p.id || p.poemId,
+        title: p.title || p.name,
+        author: p.author || p.authorName,
+        form: p.form || p.category || '',
+        snippet: p.snippet || p.preview || p.contentPreview || ''
+      }))
+    : useFallback
+      ? fallback.poems
+      : []
+
   return {
     id: base.id ?? (useFallback ? fallback.id : null),
     name: base.name || (useFallback ? fallback.name : ''),
-    location: base.location || base.adminDistrict || (useFallback ? fallback.location : ''),
-    grade: base.grade || base.level || (useFallback ? fallback.grade : ''),
-    highlight: base.highlight || base.badge || (useFallback ? fallback.highlight : ''),
-    cover: base.cover || base.image || base.banner || (useFallback ? fallback.cover : ''),
+    location: base.address || base.location || (useFallback ? fallback.address : ''),
+    grade: base.grade || (useFallback ? fallback.grade : ''),
+    highlight: base.highlight || (useFallback ? fallback.highlight : ''),
+    cover: base.coverImage || base.cover || base.image || (useFallback ? fallback.cover : ''),
     photographer: base.photographer || (useFallback ? fallback.photographer : ''),
-    overview: base.overview || base.desc || base.description || (useFallback ? fallback.overview : ''),
+    overview: base.description || base.overview || (useFallback ? fallback.overview : ''),
     culture: base.culture || base.background || (useFallback ? fallback.culture : ''),
-    history: base.history || base.heritage || (useFallback ? fallback.history : ''),
-    poems: poems.length
-      ? poems.map((p) => ({
-          id: p.id || p.poemId,
-          title: p.title || p.name,
-          author: p.author || p.authorName,
-          form: p.form || p.category || '',
-          snippet: p.snippet || p.preview || p.contentPreview || ''
-        }))
-      : useFallback
-        ? fallback.poems
-        : [],
-    tags: base.tags || (useFallback ? fallback.tags : []),
+    history: base.history || (useFallback ? fallback.history : ''),
+    poems: mappedPoems,
+    tags: base.tags || (timeTags.length ? timeTags : useFallback ? fallback.tags : []),
     nearby: base.nearby || base.nearbySites || (useFallback ? fallback.nearby : []),
     stats: {
       poetCount: base.stats?.poetCount ?? base.poetCount ?? (useFallback ? fallback.stats.poetCount : 0),
@@ -88,11 +84,12 @@ function normalizeSpot(data = {}, useFallback = false) {
     likeCount: base.likeCount ?? (useFallback ? fallback.likeCount : 0),
     collectCount: base.collectCount ?? (useFallback ? fallback.collectCount : 0),
     geo: {
-      elevation: geo.elevation || (useFallback ? fallback.geo.elevation : ''),
-      coord: geo.coord || geo.coordinate || (useFallback ? fallback.geo.coord : ''),
-      season: geo.season || (useFallback ? fallback.geo.season : ''),
-      open: geo.open || geo.openTime || (useFallback ? fallback.geo.open : '')
-    }
+      elevation: base.altitude || geo.elevation || (useFallback ? fbGeo.elevation : ''),
+      coord: base.longitude || geo.coord || (useFallback ? fbGeo.coord : ''),
+      season: base.time || geo.season || (useFallback ? fbGeo.season : ''),
+      open: geo.open || geo.openTime || (useFallback ? fbGeo.open : '')
+    },
+    isVerified: base.isVerified ?? (useFallback ? fallback.isVerified : null)
   }
 }
 
@@ -102,8 +99,9 @@ const fetchDetail = async (id) => {
   try {
     const res = await getLandscapeDetail(id)
     const payload = res?.data?.data || res?.data || {}
-    const hasPayload = payload && typeof payload === 'object' && Object.keys(payload).length
-    detail.value = normalizeSpot(payload, !hasPayload)
+    const record = payload?.rows?.[0] || payload
+    const hasPayload = record && typeof record === 'object' && Object.keys(record).length
+    detail.value = normalizeSpot(record, !hasPayload)
   } catch (error) {
     console.error('获取景点详情失败', error)
     detail.value = normalizeSpot(fallback, true)
@@ -134,7 +132,7 @@ watch(
       </nav>
 
       <div class="grid-layout">
-        <section class="card main-card" :class="{ 'is-hydrating': isHydrating }">
+        <section class="card main-card" :class="{ 'is-hydrating': isHydrating }" :style="leftStickyStyle" ref="mainRef">
           <div class="hero">
             <div class="hero-cover">
               <img :src="detail.cover" :alt="detail.name" />
@@ -199,12 +197,12 @@ watch(
           </div>
 
           <div class="tags-row" v-if="detail.tags?.length">
-            <span class="muted small">分类：</span>
+            <span class="muted small">标签：</span>
             <RouterLink v-for="tag in detail.tags" :key="tag" to="#" class="chip link">#{{ tag }}</RouterLink>
           </div>
 
           <div class="footer-bar">
-            <div class="muted small">Loc ID: #{{ detail.id }} · 关联诗人数: {{ detail.stats?.poetCount || 0 }}</div>
+            <div class="muted small">Loc ID: #{{ detail.id }} · 关联诗人 {{ detail.stats?.poetCount || 0 }}</div>
             <div class="action-row">
               <button class="pill-btn">想去</button>
               <button class="pill-btn ghost">收藏地点</button>
@@ -212,7 +210,7 @@ watch(
           </div>
         </section>
 
-        <aside class="side">
+        <aside class="side" :style="rightStickyStyle" ref="sideRef">
           <div class="card side-card map-card">
             <div class="map-thumb">
               <div class="map-overlay"></div>
@@ -223,7 +221,7 @@ watch(
           <div class="card side-card bordered geo-card" v-if="detail.geo">
             <h4 class="side-title">地理档案</h4>
             <div class="stat-row">
-              <span>主峰海拔</span>
+              <span>平均海拔</span>
               <span class="strong">{{ detail.geo.elevation }}</span>
             </div>
             <div class="stat-row">
@@ -231,10 +229,10 @@ watch(
               <span class="strong">{{ detail.geo.coord }}</span>
             </div>
             <div class="stat-row">
-              <span>适宜季节</span>
+              <span>推荐季节</span>
               <span class="strong">{{ detail.geo.season }}</span>
             </div>
-            <div class="stat-row">
+            <div class="stat-row" v-if="detail.geo.open">
               <span>开放时间</span>
               <span class="strong">{{ detail.geo.open }}</span>
             </div>
@@ -251,7 +249,7 @@ watch(
               <span class="strong">{{ detail.collectCount ?? 0 }}</span>
             </div>
             <div class="stat-row">
-              <span>浏览数</span>
+              <span>浏览</span>
               <span class="strong">{{ detail.viewCount ?? 0 }}</span>
             </div>
           </div>
@@ -275,7 +273,7 @@ watch(
               </svg>
             </div>
             <div class="callout-title">待考证</div>
-            <p class="muted small">此景点的关键词与标签尚未考证，欢迎补充。</p>
+            <p class="muted small">此景点的关键字与标签尚未考证，欢迎补充。</p>
           </div>
         </aside>
       </div>

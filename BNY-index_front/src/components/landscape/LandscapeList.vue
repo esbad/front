@@ -19,67 +19,63 @@ const total = ref(0)
 
 const fallback = [
   {
-    id: 101,
-    name: '天姥山',
-    location: '绍兴 · 新昌',
-    type: '名山',
-    count: '120+',
-    desc: '李白《梦游天姥吟留别》中的神仙居所，云霞明灭，仙气缭绕。',
-    image: 'https://images.unsplash.com/photo-1505567745926-ba89000d255a?q=80&w=2071&auto=format&fit=crop'
+    id: 1,
+    name: '兰亭',
+    address: '绍兴·柯桥',
+    time: '春季、秋季',
+    poemCount: 124,
+    description: '兰亭位于浙江省绍兴市柯桥区兰亭镇，地处会稽山阴，是王羲之《兰亭集序》的诞生地。',
+    coverImage: 'https://images.unsplash.com/photo-1505567745926-ba89000d255a?q=80&w=2071&auto=format&fit=crop'
   },
   {
-    id: 'L-002',
-    name: '镜湖',
-    location: '绍兴 · 越城',
-    type: '水系',
-    count: '85',
-    desc: '亦称鉴湖，贺知章归隐之地，湖水如镜，雅集名士的佳处。',
-    image: 'https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=1965&auto=format&fit=crop'
-  },
-  {
-    id: 'L-003',
+    id: 2,
     name: '天台山',
-    location: '台州 · 天台',
-    type: '名山',
-    count: '110+',
-    desc: '天台宗发祥地，奇峰叠翠、瀑布飞悬，诗僧与隐士的栖息地。',
-    image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop'
+    address: '台州·天台',
+    time: '四季皆宜',
+    poemCount: 96,
+    description: '天台山为道教圣地，奇峰叠翠、云海缭绕，自古是诗僧隐士的栖居之所。',
+    coverImage: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop'
   },
   {
-    id: 'L-004',
-    name: '剡溪',
-    location: '绍兴 · 嵊州',
-    type: '水系',
-    count: '60',
-    desc: '浙东唐诗之路的黄金水路，“明月照我影，送我至剡溪”。',
-    image: 'https://images.unsplash.com/photo-1504280506541-1763299f5005?q=80&w=2070&auto=format&fit=crop'
+    id: 3,
+    name: '镜湖',
+    address: '绍兴·越城',
+    time: '夏季',
+    poemCount: 58,
+    description: '镜湖湖面开阔如镜，烟波浩渺，是历代文人雅集的江南胜景。',
+    coverImage: 'https://images.unsplash.com/photo-1549887534-1541e9326642?q=80&w=1965&auto=format&fit=crop'
   }
 ]
+
+const mapRowToSpot = (item, idx) => {
+  const cover = item.coverImage || item.cover || item.image
+  return {
+    id: item.id ?? item.spotId ?? `L-${idx + 1}`,
+    name: item.name || item.title || '未命名景点',
+    address: item.address || item.location || '浙江',
+    time: item.time || '',
+    poemCount: item.poemCount ?? item.count ?? 0,
+    description: item.description || item.desc || '暂无简介',
+    coverImage:
+      cover ||
+      'https://images.unsplash.com/photo-1505567745926-ba89000d255a?q=80&w=2071&auto=format&fit=crop'
+  }
+}
 
 const fetchData = async () => {
   loading.value = true
   try {
     const res = await getLandscapeList(params)
-    const data = res?.data?.data || res?.data || res
-    const rawList = data?.list || []
-    total.value = Number(data?.total) || rawList.length || Math.max(fallback.length, params.size + 1)
+    const data = res?.data?.data || res?.data || {}
+    const rawList = data?.rows || data?.list || []
+    total.value = Number(data?.total) || rawList.length || fallback.length
 
-    list.value = (rawList.length ? rawList : fallback).map((item, idx) => ({
-      id: item.id || item.spotId || `L-${idx + 1}`,
-      name: item.name || item.title || '未命名景点',
-      location: item.location || item.loc || '浙东',
-      type: item.type || '景观',
-      count: item.count || item.poemCount || '0',
-      desc: item.desc || item.description || '暂无简介',
-      image:
-        item.image ||
-        item.cover ||
-        'https://images.unsplash.com/photo-1505567745926-ba89000d255a?q=80&w=2071&auto=format&fit=crop'
-    }))
+    const source = rawList.length ? rawList : fallback
+    list.value = source.map((item, idx) => mapRowToSpot(item, idx))
   } catch (error) {
     console.error('加载景观列表失败', error)
     total.value = fallback.length
-    list.value = fallback
+    list.value = fallback.map((item, idx) => mapRowToSpot(item, idx))
   } finally {
     loading.value = false
   }

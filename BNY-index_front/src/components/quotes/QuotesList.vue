@@ -21,7 +21,7 @@ const fallback = [
   {
     id: 'Q-001',
     poemId: 20001,
-    content: '安能摧眉折腰事权贵，使我不得开心颜！',
+    content: '安能摧眉折腰事权贵，使我不得开心颜？',
     author: '李白',
     source: '《梦游天姥吟留别》'
   },

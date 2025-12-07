@@ -7,15 +7,15 @@ import LandscapeList from '@/components/landscape/LandscapeList.vue'
 
 const queryParams = reactive({
   keyword: '',
-  region: '',
-  type: '',
+  address: '',
+  time: '',
   page: 1,
-  size: 8
+  size: 9
 })
 
 const handleFilterChange = (filters) => {
-  queryParams.region = filters.region
-  queryParams.type = filters.type
+  queryParams.address = filters.address
+  queryParams.time = filters.time
   queryParams.page = 1
 }
 </script>

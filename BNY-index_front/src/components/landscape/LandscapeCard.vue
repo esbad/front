@@ -13,23 +13,23 @@ defineProps({
   <RouterLink :to="`/landscapes/${spot.id}`" class="landscape-card-link">
     <article class="landscape-card group">
       <div class="landscape-card__cover">
-        <img :src="spot.image" :alt="spot.name" />
+        <img :src="spot.coverImage" :alt="spot.name" />
         <div class="landscape-card__badge">
           <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
           </svg>
-          关联 {{ spot.count }} 首诗
+          关联 {{ spot.poemCount }} 首诗
         </div>
-        <div class="landscape-card__loc">{{ spot.location }}</div>
+        <div class="landscape-card__loc">{{ spot.address }}</div>
       </div>
 
       <div class="landscape-card__body">
         <div class="landscape-card__header">
           <h3 class="landscape-card__title">{{ spot.name }}</h3>
-          <span class="landscape-card__tag">{{ spot.type }}</span>
+          <span class="landscape-card__tag">{{ spot.time || '推荐季节' }}</span>
         </div>
         <p class="landscape-card__desc">
-          {{ spot.desc }}
+          {{ spot.description }}
         </p>
         <span class="landscape-card__link">探索地图 & 诗文</span>
       </div>

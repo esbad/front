@@ -1,5 +1,6 @@
 <script setup>
 import { computed, useSlots } from 'vue'
+import { useAdaptiveSticky } from '@/utils/useAdaptiveSticky'
 import { RouterLink } from 'vue-router'
 
 const props = defineProps({
@@ -15,6 +16,8 @@ const props = defineProps({
 
 const slots = useSlots()
 const hasSide = computed(() => !!slots.side)
+
+const { mainRef, sideRef, leftStickyStyle, rightStickyStyle } = useAdaptiveSticky(props.sideSticky)
 </script>
 
 <template>
@@ -29,10 +32,10 @@ const hasSide = computed(() => !!slots.side)
       </nav>
 
       <div class="detail-grid" :class="{ 'with-side': hasSide }">
-        <div class="detail-main-slot">
+        <div class="detail-main-slot" :style="leftStickyStyle" ref="mainRef">
           <slot name="main" />
         </div>
-        <aside v-if="hasSide" class="detail-side" :style="{ top: `${sideSticky}px` }">
+        <aside v-if="hasSide" class="detail-side" :style="rightStickyStyle" ref="sideRef">
           <slot name="side" />
         </aside>
       </div>
@@ -70,7 +73,7 @@ const hasSide = computed(() => !!slots.side)
   grid-template-columns: 1fr;
 }
 .detail-side {
-  position: sticky;
+  position: static;
   align-self: start;
 }
 

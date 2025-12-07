@@ -3,33 +3,39 @@ import { ref } from 'vue'
 
 const emit = defineEmits(['change'])
 
-const regions = ref([
-  { label: '全部地域', value: '' },
-  { label: '绍兴 (Shaoxing)', value: '绍兴' },
-  { label: '台州 (Taizhou)', value: '台州' },
-  { label: '宁波 (Ningbo)', value: '宁波' },
-  { label: '杭州 (Hangzhou)', value: '杭州' }
+const addressOptions = ref([
+  { label: '全部市县', value: '' },
+  { label: '绍兴·柯桥', value: '绍兴·柯桥' },
+  { label: '宁波', value: '宁波' },
+  { label: '台州', value: '台州' },
+  { label: '杭州', value: '杭州' }
 ])
 
-const types = ref(['名山', '江河', '古刹', '城镇'])
+const seasonOptions = ref([
+  { label: '全年皆宜', value: '' },
+  { label: '春季', value: '春季' },
+  { label: '夏季', value: '夏季' },
+  { label: '秋季', value: '秋季' },
+  { label: '冬季', value: '冬季' }
+])
 
-const selectedRegion = ref('')
-const selectedType = ref('')
+const selectedAddress = ref('')
+const selectedSeason = ref('')
 
-const selectRegion = (value) => {
-  selectedRegion.value = value
+const selectAddress = (value) => {
+  selectedAddress.value = value
   notify()
 }
 
-const selectType = (value) => {
-  selectedType.value = value === selectedType.value ? '' : value
+const selectSeason = (value) => {
+  selectedSeason.value = value === selectedSeason.value ? '' : value
   notify()
 }
 
 const notify = () => {
   emit('change', {
-    region: selectedRegion.value,
-    type: selectedType.value
+    address: selectedAddress.value,
+    time: selectedSeason.value
   })
 }
 </script>
@@ -39,14 +45,14 @@ const notify = () => {
     <h3 class="sidebar-title">景观索引</h3>
 
     <div class="sidebar-block">
-      <h4>按地域</h4>
+      <h4>按市县</h4>
       <nav class="sidebar-list">
         <button
-          v-for="item in regions"
+          v-for="item in addressOptions"
           :key="item.value || 'all'"
           class="sidebar-item"
-          :class="{ active: selectedRegion === item.value }"
-          @click="selectRegion(item.value)"
+          :class="{ active: selectedAddress === item.value }"
+          @click="selectAddress(item.value)"
           type="button"
         >
           {{ item.label }}
@@ -55,17 +61,17 @@ const notify = () => {
     </div>
 
     <div class="sidebar-block">
-      <h4>按类型</h4>
+      <h4>按季节</h4>
       <div class="type-chips">
         <button
-          v-for="t in types"
-          :key="t"
+          v-for="item in seasonOptions"
+          :key="item.value || 'all-season'"
           class="type-chip"
-          :class="{ active: selectedType === t }"
-          @click="selectType(t)"
+          :class="{ active: selectedSeason === item.value }"
+          @click="selectSeason(item.value)"
           type="button"
         >
-          {{ t }}
+          {{ item.label }}
         </button>
       </div>
     </div>
