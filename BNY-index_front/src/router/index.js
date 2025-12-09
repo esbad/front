@@ -13,6 +13,8 @@ import ClassicsDetailView from '@/views/ClassicsDetailView.vue'
 import AboutView from '@/views/AboutView.vue'
 import UserCenterView from '@/views/UserCenterView.vue'
 import ContentUploadView from '@/views/ContentUploadView.vue'
+import WordView from '@/views/WordView.vue'
+import WordDetailView from '@/views/WordDetailView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -66,6 +68,16 @@ const router = createRouter({
       path: '/quotes',
       name: 'quotes',
       component: QuotesView
+    },
+    {
+      path: '/words',
+      name: 'words',
+      component: WordView
+    },
+    {
+      path: '/words/:id',
+      name: 'word-detail',
+      component: WordDetailView
     },
     {
       path: '/user-center',

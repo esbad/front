@@ -460,12 +460,29 @@ watch(
   text-indent: 0;
 }
 :deep(.quote-highlight) {
+  position: relative;
+  display: inline-block;
   background: transparent !important;
   color: var(--stanford-red) !important;
   font-weight: 800;
+  text-decoration: none;
 }
 :deep(.quote-highlight)::before {
   content: '';
+}
+:deep(.quote-highlight)::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -0.15em;
+  width: 0;
+  height: 2px;
+  background: var(--stanford-red);
+  transition: width 0.2s ease, left 0.2s ease;
+}
+:deep(.quote-highlight):hover::after {
+  width: 100%;
+  left: 0;
 }
 
 .section {

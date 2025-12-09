@@ -15,7 +15,7 @@ const navItems = computed(() => {
         { label: '诗文', to: '/poems' },
         { label: '诗人', to: '/poets' },
         { label: '名句', to: '/quotes' },
-        { label: '字词解析' },
+        { label: '字词解析', to: '/words' },
         { label: '风景名胜', to: '/landscapes' },
         { label: '古今典籍', to: '/classics' },
         { label: '关于', to: '/about' }
@@ -29,7 +29,7 @@ const navItems = computed(() => {
       { label: 'Poems', to: '/poems' },
       { label: 'Poets', to: '/poets' },
       { label: 'Quotes', to: '/quotes' },
-      { label: 'Glossary' },
+      { label: 'Glossary', to: '/words' },
       { label: 'Scenic Spots', to: '/landscapes' },
       { label: 'Classics', to: '/classics' },
       { label: 'About', to: '/about' }

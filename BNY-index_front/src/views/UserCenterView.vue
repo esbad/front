@@ -1,7 +1,15 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, reactive, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user.js'
 import { useRouter, useRoute } from 'vue-router'
+import {
+  getCurrentUser,
+  updateCurrentUser,
+  getUserFavorites,
+  getAdminUsers,
+  updateAdminUser,
+  logoutUser
+} from '@/api/user'
 
 const router = useRouter()
 const route = useRoute()
@@ -29,51 +37,21 @@ const profile = computed(() => {
   }
 })
 
-const favorites = ref([
-  {
-    type: '诗',
-    title: '静夜思',
-    meta: '李白 · 五言绝句',
-    to: '/poems/1'
-  },
-  {
-    type: '典籍',
-    title: '全唐诗 (扬州本)',
-    meta: '典籍 · 900卷',
-    to: '/classics/1'
-  },
-  {
-    type: '山水',
-    title: '天姥山',
-    meta: '绍兴 · 名山',
-    to: '/landscapes/1',
-    cover: 'https://images.unsplash.com/photo-1505567745926-ba89000d255a?q=80&w=200&auto=format&fit=crop'
-  }
-])
+const favorites = ref([])
+const favoritesLoading = ref(false)
+const favoritesParams = reactive({
+  page: 1,
+  size: 20,
+  type: ''
+})
 
-const members = ref([
-  {
-    name: '钱梦',
-    email: 'qian.m@edu.cn',
-    badge: '在校学者',
-    status: '正常',
-    color: 'blue'
-  },
-  {
-    name: 'Guest_007',
-    email: '192.168.1.1',
-    badge: '普通访客',
-    status: '正常',
-    color: 'gray'
-  },
-  {
-    name: '已注销用户',
-    email: 'user_del_99',
-    badge: '无权限',
-    status: '已停用',
-    color: 'muted'
-  }
-])
+const members = ref([])
+const membersLoading = ref(false)
+const adminParams = reactive({
+  page: 1,
+  size: 20,
+  keyword: ''
+})
 
 const goTo = (tab) => {
   activeTab.value = tab
@@ -81,8 +59,10 @@ const goTo = (tab) => {
 }
 
 const handleLogout = () => {
-  userStore.logout()
-  router.push('/')
+  logoutUser().finally(() => {
+    userStore.logout()
+    router.push('/')
+  })
 }
 
 watch(
@@ -91,6 +71,59 @@ watch(
     if (val) activeTab.value = val
   }
 )
+
+const fetchProfile = async () => {
+  try {
+    const res = await getCurrentUser()
+    const data = res?.data?.data || res?.data
+    if (data) {
+      userStore.setLoginState(userStore.token, data)
+    }
+  } catch (e) {
+    console.error('获取用户信息失败', e)
+  }
+}
+
+const fetchFavorites = async () => {
+  favoritesLoading.value = true
+  try {
+    const res = await getUserFavorites({ ...favoritesParams })
+    const data = res?.data?.data || res?.data || {}
+    favorites.value = Array.isArray(data.rows) ? data.rows : []
+  } catch (e) {
+    console.error('获取收藏失败', e)
+    favorites.value = []
+  } finally {
+    favoritesLoading.value = false
+  }
+}
+
+const fetchMembers = async () => {
+  membersLoading.value = true
+  try {
+    const res = await getAdminUsers({ ...adminParams })
+    const data = res?.data?.data || res?.data || {}
+    members.value = Array.isArray(data.rows) ? data.rows : []
+  } catch (e) {
+    console.error('获取用户列表失败', e)
+    members.value = []
+  } finally {
+    membersLoading.value = false
+  }
+}
+
+watch(
+  () => activeTab.value,
+  (val) => {
+    if (val === 'favorites') fetchFavorites()
+    if (val === 'admin') fetchMembers()
+  },
+  { immediate: true }
+)
+
+onMounted(() => {
+  fetchProfile()
+})
 </script>
 
 <template>
