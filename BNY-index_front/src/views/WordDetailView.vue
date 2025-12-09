@@ -1,61 +1,83 @@
 <script setup>
-import { computed } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
+import { getWordDetail, getWordPoems } from '@/api/words'
 
 const route = useRoute()
-const wordKey = computed(() => decodeURIComponent(route.params.id || ''))
+const wordId = computed(() => route.params.id)
 
-const fallbackDetail = computed(() => {
-  const base = wordKey.value || '明月'
-  const presets = {
-    明月: {
-      word: '明月',
-      pinyin: 'míng yuè',
-      category: '自然意象',
-      freq: 1204,
-      emotions: '思乡 · 孤寂 · 高洁',
-      definition:
-        '指明亮的月亮。在古诗文中，常作为思乡、怀人、高洁志向的寄托。在浙东唐诗之路中，明月常与“剡溪”、“天姥”并举，象征着诗人对清幽境界的向往。',
-      topAuthors: [
-        { name: '李白', count: 124 },
-        { name: '杜甫', count: 98 },
-        { name: '白居易', count: 85 }
-      ],
-      related: ['清风', '白云', '故乡', '杯酒', '长空'],
-      poems: [
-        {
-          id: 'T-001',
-          title: '静夜思',
-          author: '李白',
-          dynasty: '唐代',
-          form: '五言绝句',
-          location: '扬州旅舍',
-          tags: ['思乡'],
-          content: ['床前明月光，疑是地上霜。', '举头望明月，低头思故乡。']
-        },
-        {
-          id: 'S-201',
-          title: '水调歌头 · 明月几时有',
-          author: '苏轼',
-          dynasty: '宋代',
-          form: '词',
-          content: ['明月几时有？把酒问青天。不知天上宫阙，今夕是何年。']
-        },
-        {
-          id: 'T-045',
-          title: '月下独酌',
-          author: '李白',
-          dynasty: '唐代',
-          form: '五言古诗',
-          content: ['花间一壶酒，独酌无相亲。', '举杯邀明月，对影成三人。']
-        }
-      ],
-      trend: [120, 450, 380, 290, 150],
-      note:
-        '“明月”在唐诗中出现频率极高，常与“水”意象（江、湖、海）连用，构成空灵澄澈的境界。在浙东诗路中，它常作为诗人“夜游”的背景光源。'
-    }
+const detail = reactive({
+  word: '',
+  pinyin: '',
+  category: '',
+  frequency: 0,
+  sentiments: [],
+  definition: '',
+  trend: [],
+  topPoets: [],
+  related: [],
+  note: ''
+})
+
+const poems = ref([])
+const totalPoems = ref(0)
+const poemPaging = reactive({ page: 1, size: 10, loading: false, finished: false })
+const loadingDetail = ref(false)
+
+const sentimentText = computed(() => (detail.sentiments || []).join(' · '))
+
+const fetchDetail = async () => {
+  if (!wordId.value) return
+  loadingDetail.value = true
+  try {
+    const res = await getWordDetail(wordId.value)
+    const data = res?.data?.data || {}
+    const base = data.base_info || data
+    detail.word = base.word || ''
+    detail.pinyin = base.pinyin || ''
+    detail.category = base.category || ''
+    detail.frequency = base.frequency || base.freq || 0
+    detail.sentiments = base.sentiment || base.sentiments || []
+    detail.definition = base.definition || ''
+    detail.trend = data.charts?.dynasty_trend?.data || []
+    detail.topPoets = data.charts?.top_poets || base.top_poets || []
+    detail.related = data.related || base.related || []
+    detail.note = data.note || ''
+  } catch (error) {
+    console.error('获取词条详情失败', error)
+  } finally {
+    loadingDetail.value = false
   }
-  return presets[base] || presets['明月']
+}
+
+const fetchPoems = async (reset = false) => {
+  if (!wordId.value || poemPaging.loading || poemPaging.finished) return
+  if (reset) {
+    poemPaging.page = 1
+    poems.value = []
+    poemPaging.finished = false
+  }
+  poemPaging.loading = true
+  try {
+    const res = await getWordPoems(wordId.value, { page: poemPaging.page, size: poemPaging.size })
+    const payload = res?.data?.data || {}
+    const list = payload.list || []
+    const total = payload.total || 0
+    totalPoems.value = total
+    poems.value = reset ? list : [...poems.value, ...list]
+    const reachedEnd = poems.value.length >= total
+    poemPaging.finished = reachedEnd
+    if (!reachedEnd) poemPaging.page += 1
+  } catch (error) {
+    console.error('获取收录诗文失败', error)
+  } finally {
+    poemPaging.loading = false
+  }
+}
+
+onMounted(() => {
+  fetchDetail()
+  fetchPoems(true)
 })
 </script>
 
@@ -65,12 +87,12 @@ const fallbackDetail = computed(() => {
       <div class="word-hero__inner">
         <div class="hero-text">
           <p class="hero-kicker">Lexicon Insight</p>
-          <h1>{{ fallbackDetail.word }}</h1>
+          <h1>{{ detail.word || '词条' }}</h1>
           <p class="hero-sub">字词解析 · 关联诗文 · 语义脉络</p>
         </div>
         <div class="hero-meta">
-          <span class="pill">{{ fallbackDetail.category }}</span>
-          <span class="pill ghost">{{ fallbackDetail.emotions }}</span>
+          <span class="pill" v-if="detail.category">{{ detail.category }}</span>
+          <span class="pill ghost" v-if="sentimentText">{{ sentimentText }}</span>
         </div>
       </div>
     </header>
@@ -81,38 +103,38 @@ const fallbackDetail = computed(() => {
         返回词典索引
       </RouterLink>
 
-      <section class="word-card">
+      <section class="word-card" :class="{ 'is-loading': loadingDetail }">
         <div class="word-top">
           <div class="word-title-block">
             <div class="word-heading">
-              <h2>{{ fallbackDetail.word }}</h2>
-              <span class="pinyin">{{ fallbackDetail.pinyin }}</span>
-              <span class="pill tone">{{ fallbackDetail.category }}</span>
+              <h2>{{ detail.word || '—' }}</h2>
+              <span class="pinyin" v-if="detail.pinyin">{{ detail.pinyin }}</span>
+              <span class="pill tone" v-if="detail.category">{{ detail.category }}</span>
             </div>
             <div class="word-stats">
               <div class="stat">
                 <span class="label">全库频次</span>
-                <span class="value red">{{ fallbackDetail.freq }}</span>
+                <span class="value red">{{ detail.frequency }}</span>
                 <span class="unit">次</span>
               </div>
-              <div class="stat">
+              <div class="stat" v-if="sentimentText">
                 <span class="label">主要情感</span>
-                <span class="value">{{ fallbackDetail.emotions }}</span>
+                <span class="value">{{ sentimentText }}</span>
               </div>
             </div>
             <div class="word-desc">
-              {{ fallbackDetail.definition }}
+              {{ detail.definition || '暂无释义' }}
             </div>
           </div>
 
           <div class="word-trend">
             <div class="trend-header">历史热度趋势 (Frequency by Era)</div>
-            <div class="trend-placeholder">[ 折线图占位，后续接接口数据 ]</div>
-            <div class="trend-bars">
-              <div class="bar-row" v-for="(v, idx) in fallbackDetail.trend" :key="idx">
-                <span class="era">{{ ['初唐', '盛唐', '中唐', '晚唐', '宋代'][idx] }}</span>
+            <div class="trend-placeholder" v-if="!(detail.trend || []).length">[ 折线图占位，待接后端数据 ]</div>
+            <div class="trend-bars" v-else>
+              <div class="bar-row" v-for="(v, idx) in detail.trend" :key="idx">
+                <span class="era">阶段 {{ idx + 1 }}</span>
                 <div class="bar">
-                  <div class="bar-fill" :style="{ width: `${Math.min(100, v / 5)}%` }" />
+                  <div class="bar-fill" :style="{ width: `${Math.min(100, v)}%` }" />
                 </div>
                 <span class="bar-val">{{ v }}</span>
               </div>
@@ -125,40 +147,39 @@ const fallbackDetail = computed(() => {
         <div class="word-list">
           <div class="list-header">
             <h3>收录诗文列表</h3>
-            <div class="list-filters">
-              <button class="chip active">全部</button>
-              <button class="chip">仅看李白</button>
-              <button class="chip">仅看五言</button>
-            </div>
+            <div class="list-meta">{{ totalPoems }} 首</div>
           </div>
 
           <div class="list-items">
-            <article
-              v-for="poem in fallbackDetail.poems"
-              :key="poem.id"
-              class="poem-card"
-            >
+            <article v-for="poem in poems" :key="poem.id" class="poem-card">
               <div class="poem-head">
-                <RouterLink
-                  :to="`/poems/${poem.id}`"
-                  class="poem-title"
-                >
+                <RouterLink :to="`/poems/${poem.id}`" class="poem-title">
                   {{ poem.title }}
                 </RouterLink>
                 <div class="poem-meta">
-                  <span class="bold">{{ poem.author }}</span> · {{ poem.dynasty }} · {{ poem.form }}
+                  <span class="bold">{{ poem.author }}</span>
+                  <span v-if="poem.dynasty"> · {{ poem.dynasty }}</span>
+                  <span v-if="poem.form"> · {{ poem.form }}</span>
                 </div>
               </div>
               <div class="poem-content">
-                <p v-for="(line, idx) in poem.content" :key="idx">
-                  {{ line.replaceAll(fallbackDetail.word, `【${fallbackDetail.word}】`) }}
-                </p>
+                <template v-if="poem.snippetHtml">
+                  <p v-html="poem.snippetHtml"></p>
+                </template>
+                <template v-else-if="poem.content">
+                  <p v-for="(line, idx) in poem.content" :key="idx">{{ line }}</p>
+                </template>
               </div>
             </article>
           </div>
 
-          <div class="load-more">
-            <button>加载更多含“{{ fallbackDetail.word }}”的诗句</button>
+          <div class="load-more" v-if="!poemPaging.finished">
+            <button @click="fetchPoems()" :disabled="poemPaging.loading">
+              {{ poemPaging.loading ? '加载中...' : `加载更多含“${detail.word || ''}”的诗句` }}
+            </button>
+          </div>
+          <div class="load-more muted" v-else>
+            已加载全部
           </div>
         </div>
 
@@ -166,9 +187,9 @@ const fallbackDetail = computed(() => {
           <div class="aside-card">
             <h4>谁最爱用这个词？</h4>
             <ul>
-              <li v-for="(a, idx) in fallbackDetail.topAuthors" :key="a.name">
+              <li v-for="(a, idx) in detail.topPoets" :key="a.poet || a.name || idx">
                 <span class="rank" :class="{ primary: idx === 0 }">{{ idx + 1 }}</span>
-                <span class="author">{{ a.name }}</span>
+                <span class="author">{{ a.poet || a.name }}</span>
                 <span class="count">{{ a.count }} 次</span>
               </li>
             </ul>
@@ -178,19 +199,19 @@ const fallbackDetail = computed(() => {
             <h4>关联意象</h4>
             <div class="tags">
               <RouterLink
-                v-for="tag in fallbackDetail.related"
-                :key="tag"
-                :to="`/words/${encodeURIComponent(tag)}`"
+                v-for="tag in detail.related"
+                :key="tag.id || tag"
+                :to="`/words/${encodeURIComponent(tag.id || tag)}`"
                 class="tag-link"
               >
-                {{ tag }}
+                {{ tag.word || tag }}
               </RouterLink>
             </div>
           </div>
 
-          <div class="aside-note">
+          <div class="aside-note" v-if="detail.note">
             <h4>学术笔记</h4>
-            <p>{{ fallbackDetail.note }}</p>
+            <p>{{ detail.note }}</p>
           </div>
         </aside>
       </section>
@@ -295,6 +316,10 @@ const fallbackDetail = computed(() => {
   border-radius: 10px;
   padding: 1.4rem;
   box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.12);
+}
+
+.word-card.is-loading {
+  opacity: 0.75;
 }
 
 .word-top {
@@ -461,31 +486,9 @@ const fallbackDetail = computed(() => {
   color: var(--stanford-black);
 }
 
-.list-filters {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.chip {
-  padding: 0.45rem 0.75rem;
-  border-radius: 6px;
-  border: 1px solid #d1d5db;
-  background: white;
-  font-size: 0.85rem;
+.list-meta {
+  color: #6b7280;
   font-weight: 700;
-  color: #4b5563;
-  transition: all 0.15s ease;
-}
-
-.chip:hover {
-  border-color: #8c1515;
-  color: #8c1515;
-}
-
-.chip.active {
-  background: #8c1515;
-  border-color: #8c1515;
-  color: white;
 }
 
 .list-items {
@@ -560,6 +563,10 @@ const fallbackDetail = computed(() => {
 .load-more button:hover {
   color: #8c1515;
   border-color: #8c1515;
+}
+
+.load-more.muted {
+  color: #9ca3af;
 }
 
 .word-aside {

@@ -52,11 +52,11 @@ type 	String	否		       馆藏分类
             "font":"宋体 (铜活字)",//字体
 	    "status":"未数字化",//状态
 	    "imageUrl":"...",//书籍封面或画本图片
-	    "book_url":"...",//书籍下载路径
+	    "bookUrl":"...",//书籍下载路径
             "viewCount"：1//浏览数
             "likeCount":1//点赞数
             "collectCount":1//收藏数
-            "is_verified":0//考证者的id对应的name，若为0则为还未考证     
+            "isVerified":0//考证者的id对应的name，若为0则为还未考证     
          ]
     }
 }

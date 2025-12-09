@@ -7,6 +7,41 @@ const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
 
+
+const ROLE_ALIAS_MAP = {
+  admin: 'ROLE_ADMIN',
+  teacher: 'ROLE_TEACHER',
+  auditor: 'ROLE_AUDITOR',
+  editor: 'ROLE_EDITOR',
+  user: 'ROLE_USER',
+  guest: 'ROLE_VISITOR',
+  visitor: 'ROLE_VISITOR'
+}
+
+const normalizeRoleCode = (role) => {
+  if (!role) return ''
+  if (Array.isArray(role)) return normalizeRoleCode(role[0])
+  if (typeof role === 'string') {
+    const raw = role.trim()
+    if (!raw) return ''
+    const alias = ROLE_ALIAS_MAP[raw.toLowerCase()]
+    if (alias) return alias
+    return raw.toUpperCase()
+  }
+  const fromObj = role.roleName || role.role_name || role.name || role.code || role.id || ''
+  return normalizeRoleCode(fromObj)
+}
+
+const normalizedRoles = computed(() => {
+  const info = userStore.userInfo || {}
+  const roles = info.roles || info.roleList || info.role_list || []
+  return Array.isArray(roles) ? roles.map((r) => normalizeRoleCode(r)).filter(Boolean) : []
+})
+
+const canManage = computed(() =>
+  normalizedRoles.value.some((role) => role === 'ROLE_ADMIN' || role === 'ROLE_TEACHER')
+)
+
 const profile = computed(() => {
   if (Object.keys(userStore.userInfo || {}).length) {
     return {
@@ -86,7 +121,11 @@ const navClass = (name) => ['nav__item', { active: route.name === name }]
           <RouterLink :to="{ name: 'user-center', query: { tab: 'favorites' } }" class="nav__item">
             我的藏书
           </RouterLink>
-          <RouterLink :to="{ name: 'user-center', query: { tab: 'admin' } }" class="nav__item">
+          <RouterLink
+            v-if="canManage"
+            :to="{ name: 'user-center', query: { tab: 'admin' } }"
+            class="nav__item"
+          >
             权限管理
           </RouterLink>
           <RouterLink :to="{ name: 'contribute' }" :class="navClass('contribute')">

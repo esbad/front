@@ -58,6 +58,15 @@ const fetchData = async () => {
     const rawList = data?.rows || data?.list || []
     total.value = Number(data?.total) || rawList.length || Math.max(fallbackList.length, params.size + 1)
 
+    const pickExcerpt = (item) => {
+      if (item.snippet) return item.snippet
+      if (item.preview) return item.preview
+      if (item.excerpt) return item.excerpt
+      if (Array.isArray(item.content)) return item.content.join(' ').slice(0, 60)
+      if (typeof item.content === 'string') return item.content.slice(0, 60)
+      return ''
+    }
+
     list.value = (rawList.length ? rawList : fallbackList).map((item, idx) => {
       const locObj = item.location || {}
       const locParts = [locObj.adminDistrict, locObj.name || locObj.detail].filter(Boolean)
@@ -66,12 +75,13 @@ const fetchData = async () => {
       return {
         id: item.id || item.poemId || `P-${idx + 1}`,
         title: item.title || item.name || '未命名诗作',
-        author: item.authorName || item.author || '佚名',
+        author: item.author || item.authorName || '佚名',
         dynasty: item.dynasty || '唐代',
-        excerpt: item.preview || item.excerpt || '',
+        excerpt: pickExcerpt(item),
         category: Array.isArray(item.tags) && item.tags.length ? item.tags[0] : item.category || '诗词',
         location,
         image:
+          item.image_url ||
           item.imageUrl ||
           item.image ||
           item.coverUrl ||

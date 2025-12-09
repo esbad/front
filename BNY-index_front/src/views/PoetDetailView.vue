@@ -136,19 +136,35 @@ const mapPoemToWork = (item) => ({
 
 const maybeFetchWorks = async (payload) => {
   const poetId = payload?.id
-  const existing = payload?.works || []
-  if (!poetId || (existing && existing.length)) return
+  if (!poetId) return
 
   worksLoading.value = true
   try {
     const res = await getPoemList({ authorId: poetId, page: 1, size: 3 })
     const data = res?.data?.data || res?.data || {}
     const rows = Array.isArray(data?.rows) ? data.rows : data?.list || []
-    const mapped = rows.slice(0, 3).map(mapPoemToWork).filter((w) => w.title)
-    detail.value = {
-      ...payload,
-      works: mapped,
-      workCount: payload.workCount || data.total || mapped.length
+    const mapped = rows
+      .filter((item) => !item.authorId || String(item.authorId) === String(poetId))
+      .slice(0, 3)
+      .map((item) => ({
+        id: item.id || item.poemId || null,
+        title: item.title || item.name,
+        category: item.category || item.genre || '',
+        snippet:
+          item.preview ||
+          item.excerpt ||
+          item.firstLine ||
+          (typeof item.content === 'string' ? item.content.slice(0, 60) : Array.isArray(item.content) ? item.content[0] : '') ||
+          ''
+      }))
+      .filter((w) => w.title)
+
+    if (mapped.length) {
+      detail.value = {
+        ...payload,
+        works: mapped,
+        workCount: data.total || payload.workCount || mapped.length
+      }
     }
   } catch (error) {
     console.error('获取代表作失败', error)

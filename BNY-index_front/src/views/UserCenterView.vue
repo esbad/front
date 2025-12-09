@@ -15,47 +15,147 @@ const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
 
+const ROLE_LABEL_MAP = {
+  ROLE_ADMIN: '系统管理员',
+  ROLE_TEACHER: '教师',
+  ROLE_AUDITOR: '内容审核员',
+  ROLE_EDITOR: '内容编辑',
+  ROLE_USER: '注册用户',
+  ROLE_VISITOR: '访客'
+}
+
+const ROLE_ALIAS_MAP = {
+  admin: 'ROLE_ADMIN',
+  teacher: 'ROLE_TEACHER',
+  auditor: 'ROLE_AUDITOR',
+  editor: 'ROLE_EDITOR',
+  user: 'ROLE_USER',
+  guest: 'ROLE_VISITOR',
+  visitor: 'ROLE_VISITOR'
+}
+
+const defaultAvatar =
+  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=320&auto=format&fit=crop'
+
 const activeTab = ref(route.query.tab || 'profile')
 
-const profile = computed(() => {
-  if (Object.keys(userStore.userInfo || {}).length) {
-    return {
-      name: userStore.userInfo.username || userStore.userInfo.name || '用户',
-      title: userStore.userInfo.title || '研究者',
-      email: userStore.userInfo.email || 'unknown@domain.com',
-      bio: userStore.userInfo.bio || '这里是您的个人简介，占位文案。',
-      avatar: userStore.userInfo.avatar
-    }
-  }
-  // 未登录占位数据
+const profileLoading = ref(false)
+const profileSaving = ref(false)
+const profileForm = reactive({
+  username: '',
+  name: '',
+  title: '',
+  email: '',
+  bio: '',
+  avatar: defaultAvatar,
+  roles: []
+})
+const profileSnapshot = ref(null)
+
+const displayProfile = computed(() => {
+  const info = userStore.userInfo || {}
   return {
-    name: '赵子龙',
-    title: '博士候选人',
-    email: 'zhao.z@stanford.edu',
-    bio: '主要负责唐代驿道系统的考证与路径算法优化。对数字人文与历史地理交叉领域有浓厚兴趣。',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=320&auto=format&fit=crop'
+    name: info.name || info.username || profileForm.name || '用户',
+    title: info.title || profileForm.title || '研究者',
+    email: info.email || profileForm.email || 'unknown@domain.com',
+    bio: info.bio || profileForm.bio || '这里是您的个人简介，占位文案。',
+    avatar: info.avatar || profileForm.avatar || defaultAvatar,
+    roles: info.roles || info.roleList || info.role_list || profileForm.roles || []
   }
 })
 
+const normalizeRoleCode = (role) => {
+  if (!role) return ''
+  if (Array.isArray(role)) return normalizeRoleCode(role[0])
+  if (typeof role === 'string') {
+    const raw = role.trim()
+    if (!raw) return ''
+    const alias = ROLE_ALIAS_MAP[raw.toLowerCase()]
+    if (alias) return alias
+    const upper = raw.toUpperCase()
+    return ROLE_LABEL_MAP[upper] ? upper : upper
+  }
+  const fromObj = role.roleName || role.role_name || role.name || role.code || role.id || ''
+  return normalizeRoleCode(fromObj)
+}
+
+const normalizedRoles = computed(() =>
+  Array.isArray(displayProfile.value.roles)
+    ? displayProfile.value.roles.map((r) => normalizeRoleCode(r)).filter(Boolean)
+    : []
+)
+
+const getRoleDisplayName = (role) => {
+  if (role && typeof role === 'object') {
+    const desc = role.roleDesc || role.role_desc || role.desc
+    if (desc) return desc
+  }
+  const code = normalizeRoleCode(role)
+  return ROLE_LABEL_MAP[code] || code || ''
+}
+
+const roleText = computed(() => {
+  const roles = displayProfile.value.roles
+  const labels = Array.isArray(roles)
+    ? roles.map((item) => getRoleDisplayName(item)).filter(Boolean)
+    : []
+  return labels.length ? labels.join(' / ') : '访客'
+})
+const canManage = computed(() =>
+  normalizedRoles.value.some((role) => role === 'ROLE_ADMIN' || role === 'ROLE_TEACHER')
+)
+
 const favorites = ref([])
 const favoritesLoading = ref(false)
+const favoritesTotal = ref(0)
 const favoritesParams = reactive({
   page: 1,
   size: 20,
   type: ''
 })
+const favoriteTypes = [
+  { label: '全部类型', value: '' },
+  { label: '诗词', value: 'poem' },
+  { label: '典籍', value: 'classic' },
+  { label: '山水', value: 'landscape' },
+  { label: '名句', value: 'quote' }
+]
+const favoritePageCount = computed(() =>
+  Math.max(1, Math.ceil((favoritesTotal.value || 0) / (favoritesParams.size || 1)))
+)
 
 const members = ref([])
 const membersLoading = ref(false)
+const membersTotal = ref(0)
 const adminParams = reactive({
   page: 1,
   size: 20,
   keyword: ''
 })
+const adminPageCount = computed(() =>
+  Math.max(1, Math.ceil((membersTotal.value || 0) / (adminParams.size || 1)))
+)
+const memberUpdating = reactive({})
 
-const goTo = (tab) => {
-  activeTab.value = tab
-  router.replace({ name: 'user-center', query: { tab } })
+const roleOptions = [
+  { label: '系统管理员', value: 'ROLE_ADMIN' },
+  { label: '教师', value: 'ROLE_TEACHER' },
+  { label: '内容审核员', value: 'ROLE_AUDITOR' },
+  { label: '内容编辑', value: 'ROLE_EDITOR' },
+  { label: '注册用户', value: 'ROLE_USER' },
+  { label: '访客', value: 'ROLE_VISITOR' }
+]
+const statusOptions = [
+  { label: '正常', value: 'normal' },
+  { label: '已禁用', value: 'banned' }
+]
+
+const goTo = (tab, updateRoute = true) => {
+  const target = tab === 'admin' && !canManage.value ? 'profile' : tab
+  activeTab.value = target
+  if (updateRoute) {
+    router.replace({ name: 'user-center', query: { tab: target } })
+  }
 }
 
 const handleLogout = () => {
@@ -65,51 +165,203 @@ const handleLogout = () => {
   })
 }
 
+const fillProfileForm = (data = {}) => {
+  const normalized = {
+    username: data.username || '',
+    name: data.name || data.username || '',
+    title: data.title || '',
+    email: data.email || '',
+    bio: data.bio || '',
+    avatar: data.avatar || defaultAvatar,
+    roles: data.roles || data.roleList || data.role_list || []
+  }
+  Object.assign(profileForm, normalized)
+  profileSnapshot.value = { ...normalized }
+}
+
 watch(
   () => route.query.tab,
   (val) => {
-    if (val) activeTab.value = val
+    if (!val) return
+    if (val === 'admin' && !canManage.value) {
+      goTo('profile')
+      return
+    }
+    goTo(val, false)
   }
 )
 
+watch(canManage, (val) => {
+  if (!val && activeTab.value === 'admin') {
+    goTo('profile')
+  } else if (val && activeTab.value === 'admin') {
+    fetchMembers()
+  }
+})
+
 const fetchProfile = async () => {
+  if (!userStore.isLoggedIn) {
+    fillProfileForm(userStore.userInfo || {})
+    return
+  }
+  profileLoading.value = true
   try {
     const res = await getCurrentUser()
     const data = res?.data?.data || res?.data
     if (data) {
       userStore.setLoginState(userStore.token, data)
+      fillProfileForm(data)
     }
   } catch (e) {
     console.error('获取用户信息失败', e)
+  } finally {
+    profileLoading.value = false
+  }
+}
+
+const handleProfileSave = async () => {
+  profileSaving.value = true
+  try {
+    const payload = {
+      username: profileForm.username || profileForm.name,
+      name: profileForm.name,
+      title: profileForm.title,
+      email: profileForm.email,
+      bio: profileForm.bio
+    }
+    await updateCurrentUser(payload)
+    await fetchProfile()
+  } catch (e) {
+    console.error('更新用户信息失败', e)
+  } finally {
+    profileSaving.value = false
+  }
+}
+
+const handleProfileReset = () => {
+  if (profileSnapshot.value) {
+    Object.assign(profileForm, profileSnapshot.value)
   }
 }
 
 const fetchFavorites = async () => {
+  if (!userStore.isLoggedIn) {
+    favorites.value = []
+    favoritesTotal.value = 0
+    return
+  }
   favoritesLoading.value = true
   try {
     const res = await getUserFavorites({ ...favoritesParams })
     const data = res?.data?.data || res?.data || {}
     favorites.value = Array.isArray(data.rows) ? data.rows : []
+    favoritesTotal.value = Number(data.total) || favorites.value.length
   } catch (e) {
     console.error('获取收藏失败', e)
     favorites.value = []
+    favoritesTotal.value = 0
   } finally {
     favoritesLoading.value = false
   }
 }
 
+const changeFavoritesPage = (page) => {
+  const maxPage = Math.max(1, favoritePageCount.value)
+  const nextPage = Math.min(Math.max(page, 1), maxPage)
+  if (nextPage !== favoritesParams.page) {
+    favoritesParams.page = nextPage
+    fetchFavorites()
+  }
+}
+
+const handleFavoriteFilter = () => {
+  favoritesParams.page = 1
+  fetchFavorites()
+}
+
 const fetchMembers = async () => {
+  if (!canManage.value) return
   membersLoading.value = true
   try {
     const res = await getAdminUsers({ ...adminParams })
     const data = res?.data?.data || res?.data || {}
     members.value = Array.isArray(data.rows) ? data.rows : []
+    membersTotal.value = Number(data.total) || members.value.length
   } catch (e) {
     console.error('获取用户列表失败', e)
     members.value = []
+    membersTotal.value = 0
   } finally {
     membersLoading.value = false
   }
+}
+
+const handleAdminSearch = () => {
+  adminParams.page = 1
+  fetchMembers()
+}
+
+const changeAdminPage = (page) => {
+  const maxPage = Math.max(1, adminPageCount.value)
+  const nextPage = Math.min(Math.max(page, 1), maxPage)
+  if (nextPage !== adminParams.page) {
+    adminParams.page = nextPage
+    fetchMembers()
+  }
+}
+
+const getRoleLabel = (role) => getRoleDisplayName(role) || '未分配'
+const getRoleColor = (role) => {
+  const normalized = normalizeRoleCode(role)
+  if (normalized === 'ROLE_ADMIN' || normalized === 'ROLE_TEACHER') return 'blue'
+  if (normalized === 'ROLE_VISITOR') return 'muted'
+  return 'gray'
+}
+const getStatusLabel = (status) => (status === 'banned' ? '已禁用' : '正常')
+const getStatusColor = (status) => (status === 'banned' ? 'muted' : 'blue')
+
+const formatRoleForApi = (role) => {
+  const code = normalizeRoleCode(role)
+  if (!code) return ''
+  return code.toLowerCase().replace(/^role_/, '')
+}
+
+const updateMemberField = async (member, payload) => {
+  if (!member?.id) return
+  const prev = { role: member.role, status: member.status }
+  memberUpdating[member.id] = true
+  try {
+    const request = {}
+    if (payload.role !== undefined) {
+      const normalizedRole = normalizeRoleCode(payload.role)
+      member.role = normalizedRole
+      request.role = formatRoleForApi(normalizedRole)
+    }
+    if (payload.status !== undefined) {
+      member.status = payload.status
+      request.status = payload.status
+    }
+    if (!Object.keys(request).length) return
+    if (payload.status !== undefined) member.status = payload.status
+    await updateAdminUser(member.id, request)
+  } catch (e) {
+    member.role = prev.role
+    member.status = prev.status
+    console.error('更新用户信息失败', e)
+  } finally {
+    memberUpdating[member.id] = false
+  }
+}
+
+const handleRoleChange = (member, value) => {
+  const current = normalizeRoleCode(member.role)
+  if (!value || value === current) return
+  updateMemberField(member, { role: value })
+}
+
+const handleStatusChange = (member, value) => {
+  if (!value || value === member.status) return
+  updateMemberField(member, { status: value })
 }
 
 watch(
@@ -135,11 +387,11 @@ onMounted(() => {
         </RouterLink>
         <div class="card profile">
           <div class="avatar">
-            <img :src="profile.avatar" alt="avatar" />
+            <img :src="displayProfile.avatar" alt="avatar" />
           </div>
-          <h2>{{ profile.name }}</h2>
-          <p class="role">超级管理员 (Admin)</p>
-          <p class="muted">{{ profile.email }}</p>
+          <h2>{{ displayProfile.name }}</h2>
+          <p class="role">{{ roleText }}</p>
+          <p class="muted">{{ displayProfile.email }}</p>
         </div>
 
         <nav class="card nav">
@@ -156,6 +408,7 @@ onMounted(() => {
             我的藏书
           </button>
           <button
+            v-if="canManage"
             :class="['nav__item', { active: activeTab === 'admin' }]"
             @click="goTo('admin')"
           >
@@ -175,37 +428,65 @@ onMounted(() => {
           <div class="panel__title">
             <h2>编辑个人资料</h2>
           </div>
-          <form class="form-grid">
+          <div v-if="profileLoading" class="muted">加载中...</div>
+          <form v-else class="form-grid" @submit.prevent>
+            <div class="form-control">
+              <label>用户名</label>
+              <input v-model="profileForm.username" type="text" placeholder="登录用户名" />
+            </div>
             <div class="form-control">
               <label>姓名</label>
-              <input type="text" :value="profile.name" readonly />
+              <input v-model="profileForm.name" type="text" placeholder="姓名" />
             </div>
             <div class="form-control">
               <label>学术头衔 / 职位</label>
-              <input type="text" :value="profile.title" />
+              <input v-model="profileForm.title" type="text" placeholder="头衔或职位" />
             </div>
             <div class="form-control full">
               <label>电子邮箱</label>
-              <input type="email" :value="profile.email" disabled />
-              <small>* 邮箱即账号，不可修改</small>
+              <input
+                v-model="profileForm.email"
+                type="email"
+                placeholder="email@domain.com"
+              />
+              <small>* 与账户关联的邮箱。</small>
             </div>
             <div class="form-control full">
               <label>个人简介</label>
-              <textarea rows="4">{{ profile.bio }}</textarea>
+              <textarea v-model="profileForm.bio" rows="4" placeholder="填写个人简介"></textarea>
             </div>
             <div class="actions">
-              <button type="button" class="btn btn-primary">保存修改</button>
-              <button type="button" class="btn ghost">重置</button>
+              <button
+                type="button"
+                class="btn btn-primary"
+                :disabled="profileSaving"
+                @click="handleProfileSave"
+              >
+                {{ profileSaving ? '保存中...' : '保存修改' }}
+              </button>
+              <button type="button" class="btn ghost" :disabled="profileSaving" @click="handleProfileReset">
+                重置
+              </button>
             </div>
           </form>
         </div>
 
         <div v-show="activeTab === 'favorites'" class="card">
-          <div class="panel__title">
+          <div class="panel__title favorites__title">
             <h2>我的收藏夹</h2>
+            <div class="filters">
+              <select v-model="favoritesParams.type" @change="handleFavoriteFilter">
+                <option v-for="item in favoriteTypes" :key="item.value || 'all'" :value="item.value">
+                  {{ item.label }}
+                </option>
+              </select>
+            </div>
           </div>
-          <div class="favorites">
-            <article v-for="item in favorites" :key="item.title" class="favorite">
+
+          <div v-if="favoritesLoading" class="muted">加载中...</div>
+          <div v-else-if="!favorites.length" class="empty-state">暂无收藏内容</div>
+          <div v-else class="favorites">
+            <article v-for="item in favorites" :key="item.id || item.title" class="favorite">
               <div class="favorite__cover" :class="{ 'has-cover': !!item.cover }">
                 <template v-if="item.cover">
                   <img :src="item.cover" alt="" />
@@ -217,63 +498,137 @@ onMounted(() => {
               <div class="favorite__body">
                 <div class="favorite__head">
                   <h3>{{ item.title }}</h3>
-                  <button class="remove" title="取消收藏">✕</button>
                 </div>
                 <p class="muted">{{ item.meta }}</p>
-                <RouterLink :to="item.to" class="link">查看 &rarr;</RouterLink>
+                <RouterLink :to="item.link || item.to || '/'" class="link">查看 &rarr;</RouterLink>
               </div>
             </article>
+          </div>
+          <div v-if="favoritePageCount > 1" class="pagination">
+            <button
+              class="btn ghost small"
+              :disabled="favoritesParams.page <= 1 || favoritesLoading"
+              @click="changeFavoritesPage(favoritesParams.page - 1)"
+            >
+              上一页
+            </button>
+            <span class="muted">
+              第 {{ favoritesParams.page }} / {{ favoritePageCount }} 页 · 共 {{ favoritesTotal }} 条
+            </span>
+            <button
+              class="btn ghost small"
+              :disabled="favoritesParams.page >= favoritePageCount || favoritesLoading"
+              @click="changeFavoritesPage(favoritesParams.page + 1)"
+            >
+              下一页
+            </button>
           </div>
         </div>
 
         <div v-show="activeTab === 'admin'" class="card">
-          <div class="panel__title admin__title">
-            <h2>用户权限管理</h2>
-            <div class="search">
-              <input type="text" placeholder="搜索用户..." />
-              <button class="btn btn-primary small">搜索</button>
+          <template v-if="canManage">
+            <div class="panel__title admin__title">
+              <h2>用户权限管理</h2>
+              <div class="search">
+                <input
+                  v-model="adminParams.keyword"
+                  type="text"
+                  placeholder="搜索用户名/邮箱..."
+                  @keyup.enter="handleAdminSearch"
+                />
+                <button class="btn btn-primary small" :disabled="membersLoading" @click="handleAdminSearch">
+                  搜索
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>用户</th>
-                  <th>当前身份</th>
-                  <th>状态</th>
-                  <th class="text-right">操作</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="member in members" :key="member.email" :class="{ inactive: member.color === 'muted' }">
-                  <td>
-                    <div class="user-cell">
-                      <div class="avatar-small" :data-color="member.color">{{ member.name.slice(0, 1) }}</div>
-                      <div>
-                        <div class="strong">{{ member.name }}</div>
-                        <div class="muted text-xs">{{ member.email }}</div>
+            <div class="table-wrap">
+              <div v-if="membersLoading" class="muted">加载中...</div>
+              <div v-else-if="!members.length" class="empty-state">暂无用户数据</div>
+              <table v-else>
+                <thead>
+                  <tr>
+                    <th>用户</th>
+                    <th>当前身份</th>
+                    <th>状态</th>
+                    <th class="text-right">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="member in members"
+                    :key="member.id || member.email"
+                    :class="{ inactive: member.status === 'banned' }"
+                  >
+                    <td>
+                      <div class="user-cell">
+                        <div class="avatar-small" :data-color="getRoleColor(member.role)">
+                          {{ member.name?.slice(0, 1) || '?' }}
+                        </div>
+                        <div>
+                          <div class="strong">{{ member.name || member.username }}</div>
+                          <div class="muted text-xs">{{ member.email }}</div>
+                        </div>
                       </div>
-                    </div>
-                  </td>
-                  <td>
-                    <span class="badge" :data-color="member.color">{{ member.badge }}</span>
-                  </td>
-                  <td>
-                    <span class="status" :data-color="member.color">{{ member.status }}</span>
-                  </td>
-                  <td class="text-right">
-                    <select>
-                      <option>更改权限...</option>
-                      <option>设为管理员</option>
-                      <option>设为访客</option>
-                      <option>禁用账号</option>
-                    </select>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                    </td>
+                    <td>
+                      <span class="badge" :data-color="getRoleColor(member.role)">
+                        {{ getRoleLabel(member.role) }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="status" :data-color="getStatusColor(member.status)">
+                        {{ getStatusLabel(member.status) }}
+                      </span>
+                    </td>
+            <td class="text-right actions-col">
+              <select
+                :value="normalizeRoleCode(member.role)"
+                :disabled="memberUpdating[member.id]"
+                @change="handleRoleChange(member, $event.target.value)"
+              >
+                        <option value="">更改角色...</option>
+                        <option v-for="item in roleOptions" :key="item.value" :value="item.value">
+                          {{ item.label }}
+                        </option>
+                      </select>
+                      <select
+                        :value="member.status"
+                        :disabled="memberUpdating[member.id]"
+                        @change="handleStatusChange(member, $event.target.value)"
+                      >
+                        <option value="">更新状态...</option>
+                        <option v-for="item in statusOptions" :key="item.value" :value="item.value">
+                          {{ item.label }}
+                        </option>
+                      </select>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div v-if="adminPageCount > 1" class="pagination">
+              <button
+                class="btn ghost small"
+                :disabled="adminParams.page <= 1 || membersLoading"
+                @click="changeAdminPage(adminParams.page - 1)"
+              >
+                上一页
+              </button>
+              <span class="muted">
+                第 {{ adminParams.page }} / {{ adminPageCount }} 页 · 共 {{ membersTotal }} 人
+              </span>
+              <button
+                class="btn ghost small"
+                :disabled="adminParams.page >= adminPageCount || membersLoading"
+                @click="changeAdminPage(adminParams.page + 1)"
+              >
+                下一页
+              </button>
+            </div>
+          </template>
+          <div v-else class="empty-state">需要管理员角色才可查看该页面。</div>
         </div>
       </section>
     </main>
@@ -425,6 +780,14 @@ onMounted(() => {
   font-weight: 800;
 }
 
+.favorites__title {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -439,6 +802,15 @@ onMounted(() => {
 
 .form-control.full {
   grid-column: 1 / -1;
+}
+
+.empty-state {
+  padding: 1rem;
+  border: 1px dashed #e5e7eb;
+  background: #f9fafb;
+  border-radius: 6px;
+  text-align: center;
+  color: #6b7280;
 }
 
 label {
@@ -473,6 +845,10 @@ textarea {
 small {
   color: #9ca3af;
   font-size: 0.75rem;
+}
+
+.filters select {
+  min-width: 180px;
 }
 
 .actions {
@@ -597,6 +973,10 @@ small {
   align-items: center;
 }
 
+.search input {
+  min-width: 220px;
+}
+
 .btn.small {
   padding: 0.45rem 0.9rem;
   font-size: 0.9rem;
@@ -658,6 +1038,13 @@ th {
   color: #9ca3af;
 }
 
+.actions-col {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -709,5 +1096,13 @@ th {
 
 tr.inactive td {
   color: #9ca3af;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
 }
 </style>

@@ -1,0 +1,80 @@
+诗文接口（含相关景点）
+
+## 1) 诗文索引页
+- URL：`GET /api/poems`
+- 说明：分页获取诗文列表（可搜索、筛选）
+- Query：page、size、keyword、dynasty、authorId、sort
+  - page int 默认 1
+  - size int 默认 10
+  - keyword string 搜索标题/正文
+  - dynasty string 朝代
+  - authorId int 诗人 ID（poet_id）
+  - sort string 排序，如 latest / popular
+- Response
+```json
+{
+  "code": 200,
+  "msg": "success",
+  "data": {
+    "total": 120,
+    "rows": [
+      {
+        "id": 1,
+        "title": "静夜思",
+        "poetId": 1,
+        "author": "李白",
+        "dynasty": "唐",
+        "snippet": "床前明月光，疑是地上霜…",//一部分内容
+        "imageUrl": "...",
+        "viewCount": 1234,
+        "likeCount": 56,
+        "collectCount": 12
+      }
+    ]
+  }
+}
+```
+
+## 2) 诗文详情
+- URL：`GET /api/poems/{id}`
+- 说明：返回诗文全文及元数据；若有预处理好的词链接，返回 `content_html`。返回全部相关景点，前端在详情页窗口内滚动展示。
+- Response
+```json
+{
+  "code": 200,
+  "msg": "success",
+  "data": {
+    "id": 1,
+    "title": "静夜思",
+    "poetId": 1,
+    "author": "李白",
+    "dynasty": "唐",
+    "content": "床前明月光，疑是地上霜。\n举头望明月，低头思故乡。",
+    "contentHtml": "床前<a href=\"/words/1\">明月</a>光，疑是地上霜。<br/>举头望<a href=\"/words/1\">明月</a>，低头思故乡。", // 可选
+    "notes": "……",
+    "background": "……",
+    "specificLocation": "会稽·天姥山",//直接保持用不拆的即可
+    "adminDistrict": "浙江绍兴",//直接保持用不拆的即可
+    "locationId": 10,
+    "imageUrl": "...",
+    "viewCount": 12403,
+    "likeCount": 0,
+    "collectCount": 0,
+    "isVerified": 0,
+    "linkedWords": [
+      { "id": 1, "word": "明月", "count": 2 }
+    ],
+    "relatedSpots": [                 // 全量相关景点，用于前端滚动列表
+      {
+        "id": 201,                     // 景点 id，跳转 /landscapes/{id}
+        "name": "扬州·瘦西湖",
+        "description": "扬州自古繁华，是唐代诗人游历江南的重要一站...",//一部分内容
+        "coverImage": "...",
+
+      }
+    ]
+  }
+}
+```
+
+

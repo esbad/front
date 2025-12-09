@@ -8,8 +8,8 @@ page	Integer	否	    1	   当前页
 size	Integer	否	    9	   每页数量
 keyword	String	否		       搜索关键字
 imagery	String	否		       意象
-sentiment String	否		   感情基调
-season	String	否		       四季时令
+sentiment String	否		   感情基调//前端发送拆分好的去与后端进行匹配
+season	String	否		       四季时令//前端发送拆分好的去与后端进行匹配
 
 1.2响应结构（Response）
 {

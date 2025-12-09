@@ -71,13 +71,13 @@ const contentStanzas = computed(() => {
 const highlightLine = (line) => {
   if (!highlightText.value) return line
   const target = highlightText.value
-  // 简单字符串高亮，不做正则以避免转义问题
   return line.replaceAll(target, `<mark class="quote-highlight">${target}</mark>`)
 }
 
 function normalizePoemDetail(data = {}, useFallbackDefaults = false) {
   const base = data || {}
 
+  const contentHtml = base.content_html || base.contentHtml || ''
   const rawContentLines = Array.isArray(base.content)
     ? base.content.map((line) => (typeof line === 'string' ? line.trimEnd() : line))
     : typeof base.content === 'string'
@@ -122,6 +122,7 @@ function normalizePoemDetail(data = {}, useFallbackDefaults = false) {
     id: base.id ?? (useFallbackDefaults ? fallback.id : null),
     title: base.title ?? (useFallbackDefaults ? fallback.title : ''),
     dynasty: base.dynasty ?? (useFallbackDefaults ? fallback.dynasty : ''),
+    contentHtml,
     contentLines: contentLines.length ? contentLines : useFallbackDefaults ? defaultContentLines : [],
     notesList: notesList.length ? notesList : useFallbackDefaults ? defaultNotesList : [],
     background: base.background || (useFallbackDefaults ? fallback.background : ''),
@@ -138,7 +139,13 @@ function normalizePoemDetail(data = {}, useFallbackDefaults = false) {
       dynasty: author.dynasty || (useFallbackDefaults ? fallback.author.dynasty : ''),
       bio: author.bio || (useFallbackDefaults ? fallback.author.bio : '')
     },
-    spots: base.spots || base.relatedSpots || (useFallbackDefaults ? fallback.spots : []),
+    spots: (base.spots || base.relatedSpots || (useFallbackDefaults ? fallback.spots : [])).map((spot) => ({
+      id: spot.id,
+      title: spot.title || spot.name || '',
+      desc: spot.desc || spot.description || '',
+      image: spot.image || spot.cover_image || '',
+      link: spot.id ? `/landscapes/${spot.id}` : spot.link || '#'
+    })),
     tags: base.tags || (useFallbackDefaults ? fallback.tags : []),
     keywords: base.keywords || (useFallbackDefaults ? fallback.keywords : [])
   }
@@ -238,7 +245,8 @@ watch(
         </div>
 
         <div class="poem-text fade-in">
-          <div class="poem-columns">
+          <div v-if="detail?.contentHtml" class="poem-html" v-html="detail.contentHtml"></div>
+          <div v-else class="poem-columns">
             <div class="poem-stanza" v-for="(stanza, stanzaIdx) in contentStanzas" :key="stanzaIdx">
               <p
                 class="poem-line"
@@ -268,14 +276,16 @@ watch(
 
         <div class="section fade-in" v-if="detail?.spots?.length">
             <h3><span class="marker">III.</span> {{ t('poem.relatedSpots', '\u76f8\u5173\u666f\u70b9') }}</h3>
-          <div class="spots">
-            <div v-for="spot in detail.spots" :key="spot.title" class="spot-card">
-              <div class="spot-text">
-                <h4>{{ spot.title }}</h4>
-                <p>{{ spot.desc }}</p>
-                <RouterLink :to="spot.link || '#'" class="spot-link">{{ '\u63a2\u7d22\u6b64\u5730\u5730\u56fe & \u66f4\u591a\u8bd7\u6587 \u2192' }}</RouterLink>
+          <div class="spots-window no-scrollbar">
+            <div class="spots">
+              <div v-for="spot in detail.spots" :key="spot.title" class="spot-card">
+                <div class="spot-text">
+                  <h4>{{ spot.title }}</h4>
+                  <p>{{ spot.desc }}</p>
+                  <RouterLink :to="spot.link || '#'" class="spot-link">{{ '\u63a2\u7d22\u6b64\u5730\u5730\u56fe & \u66f4\u591a\u8bd7\u6587 \u2192' }}</RouterLink>
+                </div>
+                <img v-if="spot.image" :src="spot.image" :alt="spot.title" />
               </div>
-              <img v-if="spot.image" :src="spot.image" :alt="spot.title" />
             </div>
           </div>
         </div>
@@ -319,12 +329,21 @@ watch(
           <div class="author-info">
             <img src="https://images.unsplash.com/photo-1552083375-1447ce886485?q=80&w=2070&auto=format&fit=crop" alt="author" />
             <div>
-              <h3><RouterLink to="/poets">{{ detail?.author?.name || '\u4f77\u540d' }}</RouterLink></h3>
+              <h3>
+                <RouterLink :to="detail?.author?.id ? `/poets/${detail.author.id}` : '/poets'">
+                  {{ detail?.author?.name || '\u4f77\u540d' }}
+                </RouterLink>
+              </h3>
               <p class="author-meta">{{ detail?.author?.dynasty || '\u8bd7\u4eba' }}</p>
             </div>
           </div>
           <p class="author-desc">{{ detail?.author?.bio }}</p>
-          <RouterLink to="/poets" class="author-link">{{ '\u67e5\u770b\u5b8c\u6574\u751f\u5e73' }}</RouterLink>
+          <RouterLink
+            :to="detail?.author?.id ? `/poets/${detail.author.id}` : '/poets'"
+            class="author-link"
+          >
+            {{ '\u67e5\u770b\u5b8c\u6574\u751f\u5e73' }}
+          </RouterLink>
         </div>
 
         <div class="card side-card bordered">
@@ -459,6 +478,19 @@ watch(
   text-align: center;
   text-indent: 0;
 }
+:deep(.word-link) {
+  color: var(--stanford-red);
+  font-weight: 800;
+  text-decoration: none;
+  padding: 0 0.05em;
+}
+:deep(.word-link:hover) {
+  text-decoration: underline;
+}
+:deep(.word-link.is-highlight) {
+  background: rgba(140, 21, 21, 0.08);
+  border-radius: 2px;
+}
 :deep(.quote-highlight) {
   position: relative;
   display: inline-block;
@@ -537,6 +569,11 @@ watch(
   grid-template-columns: 1fr;
   gap: 1rem;
   margin-top: 0.75rem;
+}
+.spots-window {
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
 }
 .spot-card {
   display: grid;

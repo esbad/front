@@ -1,5 +1,5 @@
-﻿<script setup>
-import { ref, onMounted, onUnmounted, nextTick, computed } from 'vue'
+<script setup>
+import { ref, onMounted, onUnmounted, nextTick, computed, watch } from 'vue'
 import * as echarts from 'echarts/core'
 import { TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
@@ -8,172 +8,151 @@ import cloudData from '@/assets/words/city_wordclouds.json'
 
 echarts.use([TooltipComponent, CanvasRenderer])
 
+const CHART_COLORS = [
+  '#8C1515',
+  '#8C1515',
+  '#8C1515',
+  '#820000',
+  '#B23A48',
+  '#A62639',
+  '#2E2D29',
+  '#4D4F53',
+  '#A8A29E',
+  '#1F4C8F',
+  '#2C5FA8'
+]
+
 const chartRef = ref(null)
 const cities = Object.keys(cloudData)
 const defaultCity = cities.find(city => city === '全部') || cities[0] || ''
 const currentCity = ref(defaultCity)
 let myChart = null
 let resizeHandler = null
-const maskCache = {}
 
-const buildMaskSvg = (type) => {
-  const ellipse = `<ellipse cx="450" cy="310" rx="430" ry="260" fill="black"/>`
-  const mountain = `
-    ${ellipse}
-    <path d="M140 380 L340 170 L520 380 Z" fill="black" opacity="0.92"/>
-    <path d="M320 320 L470 180 L640 360 Z" fill="black" opacity="0.9"/>
-  `
-  const river = `
-    ${ellipse}
-    <path d="M80 140 C200 240 260 260 360 310 C470 360 560 410 720 510" stroke="black" stroke-width="110" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
-  `
-  const body =
-    type === 'mountain' ? mountain : type === 'river' ? river : ellipse
-  return `
-    <svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620">
-      <rect width="900" height="620" fill="white"/>
-      ${body}
-    </svg>
-  `
-}
+const currentWords = computed(() => cloudData[currentCity.value] || [])
 
-const getMaskImage = (type) => {
-  if (maskCache[type]) return Promise.resolve(maskCache[type])
-  return new Promise((resolve) => {
-    const svg = buildMaskSvg(type)
-    const img = new Image()
-    img.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(svg)
-    img.onload = () => {
-      maskCache[type] = img
-      resolve(img)
-    }
-    img.onerror = () => resolve(null)
+const createTopGetter = ({ length, limit, boost = 1 }) =>
+  computed(() => {
+    return currentWords.value
+      .filter(item => (item.name || '').length === length)
+      .map(item => ({
+        ...item,
+        value: Math.round((item.value || 0) * boost)
+      }))
+      .sort((a, b) => (b.value || 0) - (a.value || 0))
+      .slice(0, limit)
   })
+
+const singleTopFive = createTopGetter({ length: 1, limit: 5 })
+const bigramTopFive = createTopGetter({ length: 2, limit: 5, boost: 1.2 })
+
+const rankSections = computed(() => [
+  { key: 'single', title: '单字意象 TOP 5', items: singleTopFive.value },
+  { key: 'bigram', title: '双字意象 TOP 5', items: bigramTopFive.value }
+])
+
+const pickColor = () => CHART_COLORS[Math.floor(Math.random() * CHART_COLORS.length)]
+
+const barWidth = (value, maxValue) => {
+  const base = Math.max(1, maxValue || 1)
+  return `${Math.max(20, (value / base) * 100)}%`
 }
 
-const topWords = computed(() => {
-  const list = cloudData[currentCity.value] || []
-  return [...list].sort((a, b) => (b.value || 0) - (a.value || 0)).slice(0, 5)
-})
+const buildScaledData = (words) => {
+  if (!words.length) return []
 
-const singleTop = computed(() => {
-  const list = cloudData[currentCity.value] || []
-  return [...list]
-    .filter(item => (item.name || '').length === 1)
-    .sort((a, b) => (b.value || 0) - (a.value || 0))
-    .slice(0, 8)
-})
+  const boosted = words.map(item => {
+    const len = (item.name || '').length
+    const boost = len >= 2 ? 1.3 : 1
+    return { ...item, value: Math.max(1, Math.round((item.value || 0) * boost)) }
+  })
 
-const bigramTop = computed(() => {
-  const list = cloudData[currentCity.value] || []
-  return [...list]
-    .filter(item => (item.name || '').length === 2)
-    .map(item => ({ ...item, value: Math.round((item.value || 0) * 1.2) })) // 适度提升双字词权重
-    .sort((a, b) => (b.value || 0) - (a.value || 0))
-    .slice(0, 8)
-})
+  const values = boosted.map(i => i.value || 0)
+  const minVal = Math.min(...values)
+  const maxVal = Math.max(...values)
+  const spread = Math.max(1, maxVal - minVal)
 
-const renderCloud = async (city) => {
-  if (!myChart) return
-  const dom = myChart.getDom ? myChart.getDom() : chartRef.value
-  if (dom) {
-    const { clientWidth, clientHeight } = dom
-    if (!clientWidth || !clientHeight) {
-      // 等待容器获得尺寸再渲染
-      requestAnimationFrame(() => renderCloud(city))
-      return
-    }
-  }
-  const data = cloudData[city] || []
-  const sorted = [...data].sort((a, b) => (b.value || 0) - (a.value || 0))
-  const maskImage = null
+  return boosted
+    .map(item => {
+      const norm = (item.value - minVal) / spread
+      const eased = Math.pow(norm, 0.6) // 收窄差距，增强随机分布
+      const scaledVal = 25 + eased * 55
+      return { ...item, value: Math.round(scaledVal) }
+    })
+    .sort(() => Math.random() - 0.5)
+}
 
-  myChart.setOption({
-    tooltip: {
-      show: true,
-      formatter: '{b}: {c} 次'
-    },
-    series: [
-      {
-        type: 'wordCloud',
-        shape: 'ellipse',
-        gridSize: 4,
-        sizeRange: [10, 70],
-        rotationRange: [0, 0], // 文字保持正向
-        rotationStep: 45,
-        width: '100%',
-        height: '100%',
-        left: 0,
-        right: 0,
-        top: 0,
-        bottom: 0,
-        maskImage: maskImage || null,
-        drawOutOfBound: false,
+const buildCloudOption = (words) => ({
+  tooltip: {
+    show: true,
+    formatter: '{b}: {c} 次'
+  },
+  series: [
+    {
+      type: 'wordCloud',
+      shape: 'ellipse',
+      gridSize: 4,
+      sizeRange: [10, 70],
+      rotationRange: [0, 0], // 文字保持正向
+      rotationStep: 45,
+      width: '100%',
+      height: '100%',
+      left: 0,
+      right: 0,
+      top: 0,
+      bottom: 0,
+      drawOutOfBound: false,
+      textStyle: {
+        fontFamily: 'Noto Serif SC',
+        fontWeight: 'bold',
+        color: pickColor
+      },
+      emphasis: {
         textStyle: {
-          fontFamily: 'Noto Serif SC',
-          fontWeight: 'bold',
-          color() {
-            const colors = [
-              '#8C1515', // 主红（重复提高占比）
-              '#8C1515',
-              '#8C1515',
-              '#820000', // 深红
-              '#B23A48', // 次红
-              '#A62639', // 红加强
-              '#2E2D29', // 深黑
-              '#4D4F53', // 深灰
-              '#A8A29E', // 浅灰
-              '#1F4C8F', // 深蓝
-              '#2C5FA8'  // 稍亮蓝
-            ]
-            return colors[Math.floor(Math.random() * colors.length)]
-          }
-        },
-        emphasis: {
-          textStyle: {
-            fontWeight: '900',
-            textShadowBlur: 20,
-            textShadowColor: 'rgba(255,255,255,0.9)',
-            textShadowOffsetX: 0,
-            textShadowOffsetY: 0
-          }
-        },
-        data: (() => {
-          const boosted = sorted.map(item => {
-            const len = (item.name || '').length
-            const boost = len >= 2 ? 1.3 : 1
-            return { ...item, value: Math.max(1, Math.round((item.value || 0) * boost)) }
-          })
-          const vals = boosted.map(i => i.value || 0)
-          const minVal = Math.min(...vals)
-          const maxVal = Math.max(...vals)
-          const spread = Math.max(1, maxVal - minVal)
-          const scaled = boosted.map(item => {
-            const norm = (item.value - minVal) / spread
-            const eased = Math.pow(norm, 0.6) // 收窄差距，增强随机分布
-            const scaledVal = 25 + eased * 55
-            return { ...item, value: Math.round(scaledVal) }
-          })
-          return scaled.sort(() => Math.random() - 0.5)
-        })()
-      }
-    ]
-  })
+          fontWeight: '900',
+          textShadowBlur: 20,
+          textShadowColor: 'rgba(255,255,255,0.9)',
+          textShadowOffsetX: 0,
+          textShadowOffsetY: 0
+        }
+      },
+      data: buildScaledData(words)
+    }
+  ]
+})
+
+const ensureChartContainerReady = () => {
+  const dom = myChart?.getDom ? myChart.getDom() : chartRef.value
+  if (!dom) return false
+  const { clientWidth, clientHeight } = dom
+  return !!(clientWidth && clientHeight)
+}
+
+const renderCloud = () => {
+  if (!myChart) return
+  if (!ensureChartContainerReady()) {
+    // 等待容器获得尺寸再渲染
+    requestAnimationFrame(renderCloud)
+    return
+  }
+  myChart.setOption(buildCloudOption(currentWords.value))
 }
 
 const initChart = () => {
   if (!chartRef.value) return
   myChart = echarts.init(chartRef.value)
-  if (currentCity.value) renderCloud(currentCity.value)
+  renderCloud()
 
   resizeHandler = () => myChart && myChart.resize()
   window.addEventListener('resize', resizeHandler)
 }
 
 const handleTabClick = (city) => {
+  if (city === currentCity.value) return
   currentCity.value = city
-  renderCloud(city)
 }
+
+watch(currentCity, () => renderCloud())
 
 onMounted(() => {
   nextTick(() => {
@@ -220,31 +199,16 @@ onUnmounted(() => {
 
       <div class="rank-column">
         <div class="rank-stack">
-          <div class="word-top5">
-            <h3>单字意象 TOP 5</h3>
+          <div v-for="section in rankSections" :key="section.key" class="word-top5">
+            <h3>{{ section.title }}</h3>
             <ul>
-              <li v-for="(item, index) in singleTop.slice(0, 5)" :key="item.name + index">
+              <li v-for="(item, index) in section.items" :key="item.name + index">
                 <div class="top5-row">
                   <span class="label">{{ index + 1 }}. {{ item.name }}</span>
                   <span class="value">{{ item.value }} 次</span>
                 </div>
                 <div class="bar">
-                  <div class="bar-fill" :style="{ width: `${Math.max(20, (item.value / (singleTop[0]?.value || 1)) * 100)}%` }" />
-                </div>
-              </li>
-            </ul>
-          </div>
-
-          <div class="word-top5">
-            <h3>双字意象 TOP 5</h3>
-            <ul>
-              <li v-for="(item, index) in bigramTop.slice(0, 5)" :key="item.name + index">
-                <div class="top5-row">
-                  <span class="label">{{ index + 1 }}. {{ item.name }}</span>
-                  <span class="value">{{ item.value }} 次</span>
-                </div>
-                <div class="bar">
-                  <div class="bar-fill" :style="{ width: `${Math.max(20, (item.value / (bigramTop[0]?.value || 1)) * 100)}%` }" />
+                  <div class="bar-fill" :style="{ width: barWidth(item.value, section.items[0]?.value) }" />
                 </div>
               </li>
             </ul>
@@ -252,7 +216,7 @@ onUnmounted(() => {
         </div>
 
         <p class="insight">
-          💡 全库前百高频词已纳入 “{{ cities[0] || '全部' }}” 数据集，默认展示。
+          提示：全库前百高频词已纳入 “{{ cities[0] || '全部' }}” 数据集，默认展示。
         </p>
       </div>
     </div>

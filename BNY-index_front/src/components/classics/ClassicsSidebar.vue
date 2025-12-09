@@ -6,9 +6,9 @@ const emit = defineEmits(['change'])
 const categories = ref([
   { label: '全部典籍', value: '' },
   { label: '古籍善本', value: '古籍善本' },
-  { label: '文史档案', value: '文史档案' },
-  { label: '碑帖拓片', value: '碑帖拓片' },
-  { label: '馆藏画本', value: '馆藏画本' }
+  { label: '现代研究', value: '现代研究' },
+  { label: '地方方志', value: '地方方志' },
+  { label: '音画档案', value: '音画档案' }
 ])
 
 const selectedCategory = ref('')

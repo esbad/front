@@ -62,6 +62,18 @@ function normalizeSpot(raw = {}, useFallback = false) {
       ? fallback.poems
       : []
 
+  const rawRelated = base.related_spots || base.relatedSpots || base.nearby || base.nearbySites || []
+  const mappedRelated = rawRelated.map((spot) => ({
+    id: spot.id,
+    name: spot.name || spot.title || '',
+    description: spot.description || spot.desc || '',
+    cover: spot.cover_image || spot.coverImage || spot.image || '',
+    highlight: spot.highlight || '',
+    grade: spot.grade || '',
+    distance: spot.distance || '',
+    link: spot.id ? `/landscapes/${spot.id}` : spot.link || '#'
+  }))
+
   return {
     id: base.id ?? (useFallback ? fallback.id : null),
     name: base.name || (useFallback ? fallback.name : ''),
@@ -75,7 +87,7 @@ function normalizeSpot(raw = {}, useFallback = false) {
     history: base.history || (useFallback ? fallback.history : ''),
     poems: mappedPoems,
     tags: base.tags || (timeTags.length ? timeTags : useFallback ? fallback.tags : []),
-    nearby: base.nearby || base.nearbySites || (useFallback ? fallback.nearby : []),
+    relatedSpots: mappedRelated.length ? mappedRelated : (useFallback ? fallback.nearby : []),
     stats: {
       poetCount: base.stats?.poetCount ?? base.poetCount ?? (useFallback ? fallback.stats.poetCount : 0),
       poemCount: base.stats?.poemCount ?? base.poemCount ?? (useFallback ? fallback.stats.poemCount : 0)
@@ -172,8 +184,33 @@ watch(
             </div>
           </div>
 
+          <div class="section" v-if="detail.relatedSpots?.length">
+            <h3><span class="marker">III.</span> 相关景点</h3>
+            <div class="related-spots-window no-scrollbar">
+              <div class="related-spots">
+                <RouterLink
+                  v-for="spot in detail.relatedSpots"
+                  :key="spot.id || spot.name"
+                  :to="spot.link || '#'"
+                  class="spot-card"
+                >
+                  <div class="spot-text">
+                    <h4>{{ spot.name }}</h4>
+                    <p>{{ spot.description }}</p>
+                    <div class="muted small">
+                      <span v-if="spot.grade">{{ spot.grade }}</span>
+                      <span v-if="spot.highlight"> · {{ spot.highlight }}</span>
+                      <span v-if="spot.distance"> · {{ spot.distance }}</span>
+                    </div>
+                  </div>
+                  <img v-if="spot.cover" :src="spot.cover" :alt="spot.name" />
+                </RouterLink>
+              </div>
+            </div>
+          </div>
+
           <div class="section" v-if="detail.poems?.length">
-            <h3><span class="marker">III.</span> 关联诗文</h3>
+            <h3><span class="marker">IV.</span> 关联诗文</h3>
             <div class="works-grid">
               <RouterLink
                 v-for="poem in detail.poems"
@@ -419,6 +456,36 @@ watch(
   grid-template-columns: 1fr;
   gap: 0.75rem;
   margin-top: 0.75rem;
+}
+.related-spots-window {
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+.related-spots {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.spot-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  border: 1px solid #f1f5f9;
+  border-radius: 6px;
+  background: #fff;
+  padding: 0.9rem;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.2s ease;
+}
+.spot-card:hover { border-color: rgba(39, 153, 137, 0.4); background: #f3fdfb; }
+.spot-card img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 4px;
 }
 .work-card {
   display: flex;
