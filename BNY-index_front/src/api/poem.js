@@ -5,19 +5,19 @@ import service from '@/api/index.js'
  * 对应接口：GET /api/poems
  * @param {Object} params
  * @param {number} [params.page=1] - 当前页码
- * @param {number} [params.size=5] - 每页数量
- * @param {string} [params.keyword] - 标题 / 正文 / 作者 搜索
+ * @param {number} [params.size=10] - 每页数量
+ * @param {string} [params.keyword] - 标题 / 正文 搜索
  * @param {string} [params.dynasty] - 朝代筛选
- * @param {number|string} [params.categoryId] - 分类ID
- * @param {string} [params.sort] - 排序方式
+ * @param {number|string} [params.poetId] - 诗人ID
+ * @param {string} [params.sort] - 排序方式，如 latest / popular
  */
 export function getPoemList(params = {}) {
-  const { page = 1, size = 5, keyword = '', dynasty = '', categoryId = '', sort = '' } = params
+  const { page = 1, size = 10, keyword = '', dynasty = '', poetId = '', sort = '' } = params
 
   return service({
     url: '/poems',
     method: 'get',
-    params: { page, size, keyword, dynasty, categoryId, sort }
+    params: { page, size, keyword, dynasty, poetId, sort }
   })
 }
 

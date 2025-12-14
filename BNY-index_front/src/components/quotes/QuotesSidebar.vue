@@ -4,7 +4,7 @@ import { ref } from 'vue'
 const emit = defineEmits(['change'])
 
 const imageries = ref(['明月', '流水', '孤舟', '白云', '落花', '松柏', '烟雨'])
-const sentiments = ref(['羁旅思乡', '壮志未酬', '离别赠友', '归隐田园'])
+const sentiments = ref(['山水闲适',"归隐田园","凄清孤寂","怀古伤今",'离别赠友', '羁旅思乡', '豁达乐观', '忧国忧民','坚贞不屈','壮志未酬', '孤高自许', '抑郁牢骚'])
 const seasons = ref([
   { label: '春 Spring', value: 'spring' },
   { label: '夏 Summer', value: 'summer' },
@@ -203,13 +203,14 @@ const notify = () => {
 
 .pill-column {
   display: grid;
-  gap: 0.4rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 0.5rem;
 }
 .row {
   text-align: left;
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
-  border: 1px solid transparent;
+  padding: 0.5rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
   background: #f9fafb;
   color: #4b5563;
   font-size: 0.9rem;

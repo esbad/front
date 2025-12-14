@@ -4,7 +4,7 @@ import { getCategories } from '@/api/poem'
 
 const emit = defineEmits(['change'])
 
-const dynasties = ref(['初唐', '盛唐', '中唐', '晚唐'])
+const dynasties = ref(['晋', '南北朝', '隋', '唐','宋','元','明','清','民国'])
 const themes = ref([])
 
 const selectedDynasty = ref('')

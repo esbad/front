@@ -3,12 +3,12 @@
 ## 1) 诗文索引页
 - URL：`GET /api/poems`
 - 说明：分页获取诗文列表（可搜索、筛选）
-- Query：page、size、keyword、dynasty、authorId、sort
+- Query：page、size、keyword、dynasty、poetId、sort
   - page int 默认 1
   - size int 默认 10
   - keyword string 搜索标题/正文
   - dynasty string 朝代
-  - authorId int 诗人 ID（poet_id）
+  - poetId int 诗人 ID（poet_id）
   - sort string 排序，如 latest / popular
 - Response
 ```json

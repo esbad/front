@@ -6,10 +6,10 @@ const emit = defineEmits(['change'])
 
 const defaultDynasties = [
   { label: '全部诗人', value: '' },
-  { label: '初唐', value: '初唐' },
-  { label: '盛唐', value: '盛唐' },
-  { label: '中唐', value: '中唐' },
-  { label: '晚唐', value: '晚唐' }
+  { label: '晋', value: '晋' },
+  { label: '南北朝', value: '南北朝' },
+  { label: '隋', value: '隋' },
+  { label: '唐', value: '唐' },
 ]
 
 const dynasties = ref([...defaultDynasties])

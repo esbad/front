@@ -68,11 +68,53 @@ const contentStanzas = computed(() => {
   return groups.length ? groups : lines.length ? [lines] : []
 })
 
-const highlightLine = (line) => {
-  if (!highlightText.value) return line
-  const target = highlightText.value
-  return line.replaceAll(target, `<mark class="quote-highlight">${target}</mark>`)
+const addLinkClass = (html) => {
+  if (!html) return ''
+  // 为没有 class 的 <a> 添加 word-link
+  let output = html.replace(/<a(?![^>]*class=)/gi, '<a class="word-link" ')
+  // 已有 class 的追加 word-link
+  output = output.replace(/<a([^>]*class=[\"'])([^\"']*)([\"'])/gi, '<a$1$2 word-link$3')
+  return output
 }
+
+const contentHtmlWithHighlight = computed(() => {
+  if (!detail.value?.contentHtml) return ''
+  const html = addLinkClass(detail.value.contentHtml)
+  return wrapHighlight(html)
+})
+
+// 若 content_html 中找不到整段名句（可能被 <a> 等标签拆开），退回纯文本高亮
+const shouldUsePlainHighlight = computed(() => {
+  if (!highlightText.value) return false
+  const html = detail.value?.contentHtml || ''
+  return !!html && !html.includes(highlightText.value)
+})
+
+const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const wrapHighlight = (text) => {
+  if (!highlightText.value) return text
+  const target = highlightText.value
+  if (!target) return text
+
+  // 先尝试整段高亮
+  const wholeRegex = new RegExp(escapeRegExp(target), 'g')
+  if (wholeRegex.test(text)) {
+    return text.replace(wholeRegex, `<mark class="quote-highlight">${target}</mark>`)
+  }
+
+  // 若整段未匹配，按标点/空白拆分为片段逐一高亮（兼容后端仅用 \\n 换行的情况）
+  const segments = target
+    .split(/[，。,．、\\s]+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+
+  if (!segments.length) return text
+
+  const segRegex = new RegExp(segments.map(escapeRegExp).join('|'), 'g')
+  return text.replace(segRegex, (m) => `<mark class="quote-highlight">${m}</mark>`)
+}
+
+const highlightLine = (line) => wrapHighlight(line)
 
 function normalizePoemDetail(data = {}, useFallbackDefaults = false) {
   const base = data || {}
@@ -232,7 +274,7 @@ watch(
             <RouterLink
               class="pill"
               :to="detail?.dynasty
-                ? `/poems?dynasty=${encodeURIComponent(detail.dynasty)}${detail?.author?.id ? `&authorId=${detail.author.id}` : ''}`
+                ? `/poems?dynasty=${encodeURIComponent(detail.dynasty)}${detail?.author?.id ? `&poetId=${detail.author.id}` : ''}`
                 : '/poems'"
             >
               [{{ detail?.dynasty || 'Dynasty' }}]
@@ -245,7 +287,7 @@ watch(
         </div>
 
         <div class="poem-text fade-in">
-          <div v-if="detail?.contentHtml" class="poem-html" v-html="detail.contentHtml"></div>
+          <div v-if="detail?.contentHtml && !shouldUsePlainHighlight" class="poem-html" v-html="contentHtmlWithHighlight"></div>
           <div v-else class="poem-columns">
             <div class="poem-stanza" v-for="(stanza, stanzaIdx) in contentStanzas" :key="stanzaIdx">
               <p
@@ -490,6 +532,14 @@ watch(
 :deep(.word-link.is-highlight) {
   background: rgba(140, 21, 21, 0.08);
   border-radius: 2px;
+}
+:deep(.poem-html a.word-link) {
+  color: var(--stanford-red);
+  font-weight: 800;
+  text-decoration: none;
+}
+:deep(.poem-html a.word-link:hover) {
+  text-decoration: underline;
 }
 :deep(.quote-highlight) {
   position: relative;

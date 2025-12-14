@@ -6,7 +6,7 @@ import service from '@/api/index.js'
  * @param {Object} params
  * @param {number} [params.page=1] - 当前页码
  * @param {number} [params.size=9] - 每页数量
- * @param {string} [params.keyword] - 姓名 / 字 / 号 搜索
+ * @param {string} [params.keyword] - 搜索姓名/生平
  * @param {string} [params.dynasty] - 朝代筛选
  * @param {string} [params.letter] - 首字母筛选
  */
@@ -49,5 +49,20 @@ export function getPoetDetail(id) {
   return service({
     url: `/poets/${id}`,
     method: 'get'
+  })
+}
+
+/**
+ * 获取诗人作品列表（补充接口）
+ * 对应接口：GET /api/poets/{id}/poems
+ * @param {number|string} id - 诗人ID
+ * @param {Object} params - 分页参数
+ */
+export function getPoetPoems(id, params = {}) {
+  const { page = 1, size = 10 } = params
+  return service({
+    url: `/poets/${id}/poems`,
+    method: 'get',
+    params: { page, size }
   })
 }

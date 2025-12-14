@@ -1,8 +1,8 @@
 <script setup>
 const hero = {
   title: '我们的团队',
-  subtitle: '一群致力于用数字技术重现浙东文化光辉的研究者、设计师与工程师。',
-  kicker: 'Since 2016',
+  subtitle: '    一群致力于用数字技术重现浙东文化风光、江南历史史论的的研究者、设计师与工程师。本课题组成立于2018年，在张蕊副教授的指导下，各届学者共同在风景园林理论历史研究、设计规划实地项目上留下了大量学术、社会实践的足迹。其中，浙东唐诗之路相关的研究更是层出不穷，涵盖了从风景空间分析、地理信息系统到文化属性与情感投射分析等多个领域。自2024年以来，工作室开始探索数字人文与自然语言处理的交叉领域，致力于将古典诗词、风景名胜与现代科技相结合，推动传统文化的数字化复兴。本网站旨在展示工作室的研究成果、学术动态以及团队成员的风采。将各届学者进行的研究项目融入网站体验、文旅宣传、百姓生活，让学术研究走向广大群。我们欢迎各界人士的关注、交流甚至参与网站上的风景图片贡献或诗文纠错及上传，与我们共同探索数字人文的无限可能。',
+  kicker: 'Since 2018',
   image: '../public/img/关于页面工作室合照.jpg'
 }
 
@@ -12,9 +12,9 @@ const sections = [
     badge: { text: 'Faculty', tone: 'red' },
     members: [
       {
-        name: '张蕊',
+        name: '张蕊副教授',
         role: '工作室主任 / 硕士生导师',
-        description: '主要研究方向为浙东唐诗之路的历史地理考证与数字化复原。主持国家社科基金重大项目一项。',
+        description: '主要研究方向为风景园林理论历史与遗产保护、风景园林规划与设计。课题组研究多在浙东唐诗之路的历史地理考证与数字化复原领域。主持国家社科基金重大项目。',
         avatar: '../public/img/张蕊.jpg'
       },
      
@@ -291,7 +291,7 @@ const hasCohorts = (section) => Array.isArray(section.cohorts)
   background: linear-gradient(to top, rgba(46, 45, 41, 0.9) 0%, rgba(46, 45, 41, 0.25) 100%);
   display: flex;
   align-items: flex-end;
-  padding-bottom: clamp(2.5rem, 4vw, 5rem);
+  padding-bottom: clamp(1.5rem, 3vw, 3.5rem);
 }
 
 .hero-content {
@@ -299,6 +299,10 @@ const hasCohorts = (section) => Array.isArray(section.cohorts)
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  max-width: min(1320px, 95%);
+  margin-left: clamp(1.25rem, 6vw, 4rem);
+  margin-right: auto;
+  transform: translateY(8%);
 }
 
 .hero-kicker {
@@ -318,8 +322,8 @@ const hasCohorts = (section) => Array.isArray(section.cohorts)
 
 .hero-subtitle {
   font-family: var(--font-serif);
-  font-size: clamp(1.05rem, 2vw, 1.4rem);
-  max-width: 48ch;
+  font-size: clamp(0.8rem, 1.2vw, 1.4rem);
+  max-width: 140ch;
   color: rgba(255, 255, 255, 0.9);
   line-height: 1.7;
 }

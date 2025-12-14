@@ -5,6 +5,8 @@ import { TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import 'echarts-wordcloud'
 import cloudData from '@/assets/words/city_wordclouds.json'
+import { getWordMap } from '@/api/words'
+import { useRouter } from 'vue-router'
 
 echarts.use([TooltipComponent, CanvasRenderer])
 
@@ -28,6 +30,8 @@ const defaultCity = cities.find(city => city === '全部') || cities[0] || ''
 const currentCity = ref(defaultCity)
 let myChart = null
 let resizeHandler = null
+const wordMap = ref({})
+const router = useRouter()
 
 const currentWords = computed(() => cloudData[currentCity.value] || [])
 
@@ -141,6 +145,7 @@ const renderCloud = () => {
 const initChart = () => {
   if (!chartRef.value) return
   myChart = echarts.init(chartRef.value)
+  myChart.on('click', handleCloudClick)
   renderCloud()
 
   resizeHandler = () => myChart && myChart.resize()
@@ -158,10 +163,12 @@ onMounted(() => {
   nextTick(() => {
     initChart()
   })
+  fetchWordMap()
 })
 
 onUnmounted(() => {
   if (myChart) {
+    myChart.off('click', handleCloudClick)
     myChart.dispose()
     myChart = null
   }
@@ -169,6 +176,26 @@ onUnmounted(() => {
     window.removeEventListener('resize', resizeHandler)
   }
 })
+
+const fetchWordMap = async () => {
+  try {
+    const res = await getWordMap()
+    wordMap.value = res?.data?.data || {}
+  } catch (e) {
+    console.error('加载词映射失败', e)
+  }
+}
+
+const goWordDetail = (word) => {
+  const id = wordMap.value?.[word] || word
+  if (!id) return
+  router.push(`/words/${encodeURIComponent(id)}`)
+}
+
+const handleCloudClick = (params) => {
+  if (!params?.name) return
+  goWordDetail(params.name)
+}
 </script>
 
 <template>

@@ -27,7 +27,7 @@ sort    String  否     高到低   排序方式  ( freq_desc 频次高到低)
                 "word": "相思",
                 "pinyin": "xiāng sī",//可选
                 "frequency": 380,
-                "category": "情感",
+                "category": "情感
             }
         ]
     }
@@ -87,7 +87,7 @@ Query：page、size；可选 poetId / dynasty 过滤；
       {
         "id": 1001,
         "title": "静夜思",
-        "author": "李白",
+        "authorName": "李白",
         "dynasty": "唐代",
         "snippetHtml": "床前<a href=\"/words/1\">明月</a>光，疑是地上霜。…"
       }

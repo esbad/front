@@ -10,7 +10,8 @@ const router = useRouter()
 
 const queryParams = reactive({
   keyword: '',
-  address: '',
+  city: '',
+  county: '',
   time: '',
   page: 1,
   size: 6
@@ -19,7 +20,8 @@ const queryParams = reactive({
 const syncFromRoute = () => {
   const q = route.query || {}
   queryParams.keyword = q.keyword || ''
-  queryParams.address = q.address || ''
+  queryParams.city = q.city || ''
+  queryParams.county = q.county || ''
   queryParams.time = q.time || ''
   const page = Number(q.page)
   const size = Number(q.size)
@@ -52,7 +54,8 @@ watch(
 )
 
 const handleFilterChange = (filters) => {
-  queryParams.address = filters.address
+  queryParams.city = filters.city
+  queryParams.county = filters.county
   queryParams.time = filters.time
   queryParams.page = 1
 }

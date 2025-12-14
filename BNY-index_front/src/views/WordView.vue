@@ -1,7 +1,8 @@
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch, onMounted } from 'vue'
 import PoemPagination from '@/components/poem/PoemPagination.vue'
 import RegionalWordCloud from '@/components/words/RegionalWordCloud.vue'
+import { getWordList } from '@/api/words'
 
 const tabs = ['全库高频词', '绍兴·意象分布', '唐代·情感色谱']
 const activeTab = ref(tabs[0])
@@ -9,10 +10,14 @@ const activeTab = ref(tabs[0])
 const state = reactive({
   keyword: '',
   category: '全部',
-  sort: 'freq',
+  sort: 'freq', // freq | pinyin -> 后端 freq_desc / pinyin
   page: 1,
   size: 12
 })
+
+const words = ref([])
+const total = ref(0)
+const loading = ref(false)
 
 const fallbackWords = ref([
   { word: '明月', pinyin: 'míng yuè', count: 1204, category: '自然', badge: 'Top 1' },
@@ -38,11 +43,12 @@ const fallbackWords = ref([
 ])
 
 const categories = computed(() => {
-  const set = new Set(fallbackWords.value.map((i) => i.category).filter(Boolean))
+  const source = words.value.length ? words.value : fallbackWords.value
+  const set = new Set(source.map((i) => i.category).filter(Boolean))
   return ['全部', ...Array.from(set)]
 })
 
-const filtered = computed(() => {
+const filteredFallback = computed(() => {
   const kw = state.keyword.trim().toLowerCase()
   return fallbackWords.value
     .filter((item) => {
@@ -57,14 +63,50 @@ const filtered = computed(() => {
       if (state.sort === 'pinyin') {
         return (a.pinyin || '').localeCompare(b.pinyin || '')
       }
+      // 默认按频次高到低
       return (b.count || 0) - (a.count || 0)
     })
 })
 
 const pagedWords = computed(() => {
+  if (words.value.length) return words.value
   const start = (state.page - 1) * state.size
-  return filtered.value.slice(start, start + state.size)
+  return filteredFallback.value.slice(start, start + state.size)
 })
+
+const effectiveTotal = computed(() => (words.value.length ? total.value : filteredFallback.value.length))
+
+const fetchWords = async () => {
+  loading.value = true
+  try {
+    const sortParam = state.sort === 'pinyin' ? 'pinyin' : 'freq_desc'
+    const categoryParam = state.category === '全部' ? '' : state.category
+    const res = await getWordList({
+      page: state.page,
+      size: state.size,
+      keyword: state.keyword,
+      category: categoryParam,
+      sort: sortParam
+    })
+    const data = res?.data?.data || {}
+    const list = data.list || data.rows || []
+    words.value = list.map((item, idx) => ({
+      id: item.id || item.word || item.name || `word-${idx + 1}`,
+      word: item.word || item.name || `词条-${idx + 1}`,
+      pinyin: item.pinyin || '',
+      count: item.frequency || item.freq || item.count || 0,
+      category: item.category || ''
+    }))
+    total.value = Number(data.total) || list.length || 0
+  } catch (error) {
+    console.error('获取字词列表失败', error)
+    // 保持 fallback
+    words.value = []
+    total.value = filteredFallback.value.length
+  } finally {
+    loading.value = false
+  }
+}
 
 const handlePageChange = (page) => {
   state.page = page
@@ -73,6 +115,16 @@ const handlePageChange = (page) => {
 const handleFilterChange = () => {
   state.page = 1
 }
+
+watch(
+  () => [state.keyword, state.category, state.sort, state.page, state.size],
+  () => fetchWords(),
+  { deep: true }
+)
+
+onMounted(() => {
+  fetchWords()
+})
 </script>
 
 <template>
@@ -145,27 +197,30 @@ const handleFilterChange = () => {
         </div>
       </section>
 
-      <section class="word-grid">
+      <section>
+        <div v-if="loading" class="word-loading">加载中...</div>
+        <div v-else class="word-grid">
         <RouterLink
           v-for="item in pagedWords"
           :key="item.word"
           class="word-card"
-          :to="`/words/${encodeURIComponent(item.word)}`"
+          :to="`/words/${encodeURIComponent(item.id || item.word)}`"
         >
           <div class="badge" v-if="item.badge">{{ item.badge }}</div>
           <h3>{{ item.word }}</h3>
-          <p class="pinyin">{{ item.pinyin }}</p>
           <div class="meta">
             <span class="tag">{{ item.category || '未分类' }}</span>
             <span class="count">{{ item.count }} 次出现</span>
           </div>
         </RouterLink>
+        <div v-if="!pagedWords.length && !loading" class="word-empty">暂无数据</div>
+        </div>
       </section>
 
       <PoemPagination
         :page="state.page"
         :size="state.size"
-        :total="filtered.length"
+        :total="effectiveTotal"
         @update:page="handlePageChange"
         @change="handlePageChange"
       />
@@ -418,6 +473,12 @@ const handleFilterChange = () => {
   transform: translateY(-4px);
   border-color: #8c1515;
   box-shadow: 0 14px 24px -14px rgba(140, 21, 21, 0.2);
+}
+.word-loading,
+.word-empty {
+  text-align: center;
+  padding: 1.5rem 0;
+  color: #9ca3af;
 }
 
 .badge {

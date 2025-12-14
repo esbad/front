@@ -4,11 +4,12 @@ import { ref } from 'vue'
 const emit = defineEmits(['change'])
 
 const addressOptions = ref([
-  { label: '全部市县', value: '' },
-  { label: '绍兴·柯桥', value: '绍兴·柯桥' },
-  { label: '宁波', value: '宁波' },
-  { label: '台州', value: '台州' },
-  { label: '杭州', value: '杭州' }
+  { label: '全部市县', city: '', county: '' },
+  { label: '绍兴·柯桥', city: '绍兴', county: '柯桥' },
+  { label: '绍兴·越城', city: '绍兴', county: '越城' },
+  { label: '宁波', city: '宁波', county: '' },
+  { label: '台州', city: '台州', county: '' },
+  { label: '杭州', city: '杭州', county: '' }
 ])
 
 const seasonOptions = ref([
@@ -19,11 +20,13 @@ const seasonOptions = ref([
   { label: '冬季', value: '冬季' }
 ])
 
-const selectedAddress = ref('')
+const selectedCity = ref('')
+const selectedCounty = ref('')
 const selectedSeason = ref('')
 
 const selectAddress = (value) => {
-  selectedAddress.value = value
+  selectedCity.value = value.city
+  selectedCounty.value = value.county
   notify()
 }
 
@@ -34,7 +37,8 @@ const selectSeason = (value) => {
 
 const notify = () => {
   emit('change', {
-    address: selectedAddress.value,
+    city: selectedCity.value,
+    county: selectedCounty.value,
     time: selectedSeason.value
   })
 }
@@ -49,10 +53,10 @@ const notify = () => {
       <nav class="sidebar-list">
         <button
           v-for="item in addressOptions"
-          :key="item.value || 'all'"
+          :key="item.label"
           class="sidebar-item"
-          :class="{ active: selectedAddress === item.value }"
-          @click="selectAddress(item.value)"
+          :class="{ active: selectedCity === item.city && selectedCounty === item.county }"
+          @click="selectAddress(item)"
           type="button"
         >
           {{ item.label }}

@@ -13,7 +13,7 @@ const queryParams = reactive({
   dynasty: '',
   categoryId: null,
   sort: '',
-  authorId: '',
+  poetId: '',
   page: 1,
   size: 5
 })
@@ -24,7 +24,7 @@ const syncFromRoute = () => {
   queryParams.dynasty = q.dynasty || ''
   queryParams.categoryId = q.categoryId ? Number(q.categoryId) : null
   queryParams.sort = q.sort || ''
-  queryParams.authorId = q.authorId || q.author || ''
+  queryParams.poetId = q.poetId || q.authorName || ''
   const page = Number(q.page)
   const size = Number(q.size)
   queryParams.page = Number.isFinite(page) && page > 0 ? page : 1

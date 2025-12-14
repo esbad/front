@@ -17,6 +17,9 @@ export const updateCurrentUser = (data) => service.put('/user/me', data)
 // 获取收藏列表
 export const getUserFavorites = (params) => service.get('/user/favorites', { params })
 
+// 收藏/取消收藏
+export const toggleFavorite = (data) => service.post('/user/favorite/toggle', data)
+
 // 管理员获取用户列表
 export const getAdminUsers = (params) => service.get('/admin/users', { params })
 

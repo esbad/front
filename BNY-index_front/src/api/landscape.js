@@ -6,17 +6,19 @@ import service from '@/api/index.js'
  * @param {Object} params
  * @param {number} [params.page=1] - 当前页码
  * @param {number} [params.size=6] - 每页数量
- * @param {string} [params.keyword] - 景点名称搜索
- * @param {string} [params.address] - 所在地筛选
- * @param {string} [params.time] - 适宜季节筛选
+ * @param {string} [params.keyword] - 名称/描述/历史 搜索
+ * @param {string} [params.city] - 市（前端拆分后传）
+ * @param {string} [params.county] - 县（前端拆分后传）
+ * @param {string} [params.time] - 推荐季节标签（前端拆分后传）
+ * @param {number|string} [params.isVerified] - 是否考证（0/1）
  */
 export function getLandscapeList(params = {}) {
-  const { page = 1, size = 6, keyword = '', address = '', time = '' } = params
+  const { page = 1, size = 6, keyword = '', city = '', county = '', time = '', isVerified = '' } = params
 
   return service({
     url: '/locations',
     method: 'get',
-    params: { page, size, keyword, address, time }
+    params: { page, size, keyword, city, county, time, isVerified }
   })
 }
 

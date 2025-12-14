@@ -95,7 +95,10 @@ const router = createRouter({
       component: ContentUploadView
     }
   ],
-  scrollBehavior() {
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition
+    // 在同一路径内仅修改 query（例如筛选）时，保持当前位置，不强制跳到顶部
+    if (to.path === from.path) return false
     return { top: 0 }
   }
 })

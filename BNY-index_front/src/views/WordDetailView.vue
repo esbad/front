@@ -1,7 +1,8 @@
 <script setup>
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
-import { getWordDetail, getWordPoems } from '@/api/words'
+import { getWordDetail, getPoems } from '@/api/words'
+import WordTrendChart from '@/components/words/WordTrendChart.vue'
 
 const route = useRoute()
 const wordId = computed(() => route.params.id)
@@ -25,6 +26,16 @@ const poemPaging = reactive({ page: 1, size: 10, loading: false, finished: false
 const loadingDetail = ref(false)
 
 const sentimentText = computed(() => (detail.sentiments || []).join(' · '))
+const trendFreqData = computed(() => {
+  const labels = ['晋', '南北朝', '隋', '唐', '宋', '元', '明', '清', '民国']
+  const values = detail.trend && detail.trend.length ? detail.trend : []
+  const padded = [...values].slice(0, labels.length)
+  while (padded.length < labels.length) padded.push(0)
+  return labels.reduce((acc, label, idx) => {
+    acc[label] = padded[idx] || 0
+    return acc
+  }, {})
+})
 
 const fetchDetail = async () => {
   if (!wordId.value) return
@@ -32,15 +43,19 @@ const fetchDetail = async () => {
   try {
     const res = await getWordDetail(wordId.value)
     const data = res?.data?.data || {}
-    const base = data.base_info || data
+    const base = data.baseInfo || data.base_info || data
     detail.word = base.word || ''
     detail.pinyin = base.pinyin || ''
     detail.category = base.category || ''
     detail.frequency = base.frequency || base.freq || 0
     detail.sentiments = base.sentiment || base.sentiments || []
     detail.definition = base.definition || ''
-    detail.trend = data.charts?.dynasty_trend?.data || []
-    detail.topPoets = data.charts?.top_poets || base.top_poets || []
+    detail.trend =
+      data.charts?.dynastyTrend?.data ||
+      data.charts?.dynasty_trend?.data ||
+      []
+    detail.topPoets = data.charts?.topPoets || data.charts?.top_poets || base.top_poets || []
+    detail.topLocations = data.charts?.topLocations || data.charts?.top_locations || []
     detail.related = data.related || base.related || []
     detail.note = data.note || ''
   } catch (error) {
@@ -48,6 +63,14 @@ const fetchDetail = async () => {
   } finally {
     loadingDetail.value = false
   }
+}
+
+const addLinkClass = (html) => {
+  if (!html) return ''
+  // 为没有 class 的 <a> 添加 word-link；已有 class 则追加
+  let output = html.replace(/<a(?![^>]*class=)/gi, '<a class="word-link" ')
+  output = output.replace(/<a([^>]*class=["'])([^"']*)(["'])/gi, '<a$1$2 word-link$3')
+  return output
 }
 
 const fetchPoems = async (reset = false) => {
@@ -59,9 +82,14 @@ const fetchPoems = async (reset = false) => {
   }
   poemPaging.loading = true
   try {
-    const res = await getWordPoems(wordId.value, { page: poemPaging.page, size: poemPaging.size })
+    const res = await getPoems(wordId.value, { page: poemPaging.page, size: poemPaging.size })
     const payload = res?.data?.data || {}
-    const list = payload.list || []
+    const list = (payload.list || []).map((item) => ({
+      ...item,
+      // 兼容可能的蛇形命名
+      snippetHtml: addLinkClass(item.snippetHtml || item.snippet_html || item.snippet),
+      authorName: item.authorName || item.author_name || item.author
+    }))
     const total = payload.total || 0
     totalPoems.value = total
     poems.value = reset ? list : [...poems.value, ...list]
@@ -88,7 +116,7 @@ onMounted(() => {
         <div class="hero-text">
           <p class="hero-kicker">Lexicon Insight</p>
           <h1>{{ detail.word || '词条' }}</h1>
-          <p class="hero-sub">字词解析 · 关联诗文 · 语义脉络</p>
+          <p class="hero-sub">字词解析 · 收录诗文 · 语义脉络</p>
         </div>
         <div class="hero-meta">
           <span class="pill" v-if="detail.category">{{ detail.category }}</span>
@@ -109,8 +137,14 @@ onMounted(() => {
             <div class="word-heading">
               <h2>{{ detail.word || '—' }}</h2>
               <span class="pinyin" v-if="detail.pinyin">{{ detail.pinyin }}</span>
-              <span class="pill tone" v-if="detail.category">{{ detail.category }}</span>
+              <span class="type-badge" v-if="detail.category">{{ detail.category }}</span>
             </div>
+
+            <div class="word-desc">
+              <div class="word-section-title">基本释义</div>
+              <p class="definition-text">{{ detail.definition || '暂无释义' }}</p>
+            </div>
+
             <div class="word-stats">
               <div class="stat">
                 <span class="label">全库频次</span>
@@ -122,24 +156,9 @@ onMounted(() => {
                 <span class="value">{{ sentimentText }}</span>
               </div>
             </div>
-            <div class="word-desc">
-              {{ detail.definition || '暂无释义' }}
-            </div>
           </div>
 
-          <div class="word-trend">
-            <div class="trend-header">历史热度趋势 (Frequency by Era)</div>
-            <div class="trend-placeholder" v-if="!(detail.trend || []).length">[ 折线图占位，待接后端数据 ]</div>
-            <div class="trend-bars" v-else>
-              <div class="bar-row" v-for="(v, idx) in detail.trend" :key="idx">
-                <span class="era">阶段 {{ idx + 1 }}</span>
-                <div class="bar">
-                  <div class="bar-fill" :style="{ width: `${Math.min(100, v)}%` }" />
-                </div>
-                <span class="bar-val">{{ v }}</span>
-              </div>
-            </div>
-          </div>
+          <WordTrendChart :freq-data="trendFreqData" />
         </div>
       </section>
 
@@ -157,7 +176,7 @@ onMounted(() => {
                   {{ poem.title }}
                 </RouterLink>
                 <div class="poem-meta">
-                  <span class="bold">{{ poem.author }}</span>
+                  <span class="bold">{{ poem.authorName || poem.author }}</span>
                   <span v-if="poem.dynasty"> · {{ poem.dynasty }}</span>
                   <span v-if="poem.form"> · {{ poem.form }}</span>
                 </div>
@@ -241,7 +260,7 @@ onMounted(() => {
 }
 
 .hero-text h1 {
-  font-size: clamp(2.2rem, 3vw, 2.8rem);
+  font-size: clamp(2.6rem, 3.6vw, 3.2rem);
   font-weight: 900;
   margin: 0.2rem 0;
 }
@@ -333,12 +352,10 @@ onMounted(() => {
   align-items: baseline;
   gap: 0.6rem;
   flex-wrap: wrap;
-  border-bottom: 1px solid #f3f4f6;
-  padding-bottom: 0.75rem;
 }
 
 .word-heading h2 {
-  font-size: clamp(2.6rem, 3vw, 3.2rem);
+  font-size: clamp(3.4rem, 5vw, 4.6rem);
   font-weight: 900;
   color: var(--stanford-black);
   margin: 0;
@@ -350,23 +367,49 @@ onMounted(() => {
   font-family: var(--font-sans);
 }
 
-.pill.tone {
-  background: #fef2f2;
+.type-badge {
+  margin-left: auto;
+  align-self: flex-start;
+  background: #fff4f4;
   color: #8c1515;
-  border-color: #fca5a5;
+  border: 1px solid #fddede;
+  padding: 0.35rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.word-desc {
+  margin-top: 1.1rem;
+  color: #4b5563;
+  line-height: 1.7;
+  font-family: var(--font-serif);
+}
+
+.word-section-title {
+  font-weight: 800;
+  font-size: 1rem;
+  color: #4b5563;
+  margin-bottom: 0.45rem;
+}
+
+.definition-text {
+  margin: 0;
+  font-size: 1rem;
 }
 
 .word-stats {
   display: flex;
   gap: 1rem;
   flex-wrap: wrap;
-  margin-top: 0.8rem;
+  margin-top: 1.2rem;
 }
 
 .stat {
-  background: #f9fafb;
+  background: #f8fafc;
   border: 1px solid #e5e7eb;
-  padding: 0.8rem 1rem;
+  padding: 0.9rem 1.1rem;
   border-radius: 8px;
   min-width: 200px;
 }
@@ -392,69 +435,6 @@ onMounted(() => {
 .unit {
   color: #6b7280;
   margin-left: 0.2rem;
-}
-
-.word-desc {
-  margin-top: 0.8rem;
-  color: #4b5563;
-  line-height: 1.7;
-  font-family: var(--font-serif);
-}
-
-.word-trend {
-  position: relative;
-  border: 1px dashed #d1d5db;
-  border-radius: 10px;
-  padding: 1rem;
-  background: #f9fafb;
-}
-
-.trend-header {
-  font-size: 0.85rem;
-  color: #6b7280;
-  font-weight: 700;
-  margin-bottom: 0.8rem;
-}
-
-.trend-placeholder {
-  text-align: center;
-  color: #9ca3af;
-  padding: 1.2rem 0;
-  border: 1px dashed #e5e7eb;
-  border-radius: 8px;
-  margin-bottom: 0.8rem;
-}
-
-.trend-bars {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.bar-row {
-  display: grid;
-  grid-template-columns: 70px 1fr 50px;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.9rem;
-}
-
-.bar {
-  background: #e5e7eb;
-  border-radius: 999px;
-  height: 10px;
-  overflow: hidden;
-}
-
-.bar-fill {
-  background: #8c1515;
-  height: 100%;
-  border-radius: 999px;
-}
-
-.bar-val {
-  font-weight: 700;
-  color: #4b5563;
 }
 
 .word-body {
@@ -542,6 +522,14 @@ onMounted(() => {
   border-left: 2px solid #f3f4f6;
   padding-left: 0.8rem;
   font-family: var(--font-serif);
+}
+.poem-content :deep(a) {
+  color: #8c1515;
+  font-weight: 800;
+  text-decoration: none;
+}
+.poem-content :deep(a:hover) {
+  text-decoration: underline;
 }
 
 .load-more {
