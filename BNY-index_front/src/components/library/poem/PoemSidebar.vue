@@ -4,7 +4,7 @@ import { getCategories } from '@/api/poem'
 
 const emit = defineEmits(['change'])
 
-const dynasties = ref(['晋', '南北朝', '隋', '唐','宋','元','明','清','民国'])
+const dynasties = ref(['晋','隋', '唐', '宋', '元', '明', '清', '民国'])
 const themes = ref([])
 
 const selectedDynasty = ref('')
@@ -43,7 +43,7 @@ const notifyParent = () => {
   <div class="poem-sidebar">
     <h3 class="sidebar-title">分类筛选</h3>
 
-    <nav class="sidebar-list">
+    <nav class="sidebar-list" :class="{ 'two-col': themes.length > 6 }">
       <button
         class="sidebar-item"
         :class="{ active: !selectedCategory }"
@@ -103,7 +103,11 @@ const notifyParent = () => {
 
 .sidebar-list {
   display: grid;
+  grid-template-columns: 1fr;
   gap: 0.5rem;
+}
+.sidebar-list.two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .sidebar-item {
@@ -170,5 +174,11 @@ const notifyParent = () => {
   background: var(--stanford-red);
   color: white;
   border-color: var(--stanford-red);
+}
+
+@media (max-width: 640px) {
+  .sidebar-list.two-col {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

@@ -4,29 +4,30 @@ import { ref } from 'vue'
 const emit = defineEmits(['change'])
 
 const addressOptions = ref([
-  { label: '全部市县', city: '', county: '' },
-  { label: '绍兴·柯桥', city: '绍兴', county: '柯桥' },
-  { label: '绍兴·越城', city: '绍兴', county: '越城' },
-  { label: '宁波', city: '宁波', county: '' },
-  { label: '台州', city: '台州', county: '' },
-  { label: '杭州', city: '杭州', county: '' }
+  { label: '全部市县', value: '' },
+  { label: '绍兴', value: '绍兴' },
+  { label: '台州', value: '台州' },
+  { label: '越城', value: '越城' },
+  { label: '新昌', value: '新昌' },
+  { label: '嵊州', value: '嵊州' },
+  { label: '上虞', value: '上虞' },
+  { label: '天台', value: '天台' },
+  { label: '柯桥', value: '柯桥' },
 ])
 
 const seasonOptions = ref([
-  { label: '全年皆宜', value: '' },
-  { label: '春季', value: '春季' },
-  { label: '夏季', value: '夏季' },
-  { label: '秋季', value: '秋季' },
-  { label: '冬季', value: '冬季' }
+  { label: '四季皆宜', value: '四季皆宜' },
+  { label: '春', value: '春' },
+  { label: '夏', value: '夏' },
+  { label: '秋', value: '秋' },
+  { label: '冬', value: '冬' }
 ])
 
-const selectedCity = ref('')
-const selectedCounty = ref('')
+const selectedAddress = ref('')
 const selectedSeason = ref('')
 
 const selectAddress = (value) => {
-  selectedCity.value = value.city
-  selectedCounty.value = value.county
+  selectedAddress.value = value
   notify()
 }
 
@@ -37,8 +38,7 @@ const selectSeason = (value) => {
 
 const notify = () => {
   emit('change', {
-    city: selectedCity.value,
-    county: selectedCounty.value,
+    address: selectedAddress.value,
     time: selectedSeason.value
   })
 }
@@ -50,13 +50,13 @@ const notify = () => {
 
     <div class="sidebar-block">
       <h4>按市县</h4>
-      <nav class="sidebar-list">
+      <nav class="sidebar-list" :class="{ 'two-col': addressOptions.length > 6 }">
         <button
           v-for="item in addressOptions"
-          :key="item.label"
+          :key="item.value || 'all'"
           class="sidebar-item"
-          :class="{ active: selectedCity === item.city && selectedCounty === item.county }"
-          @click="selectAddress(item)"
+          :class="{ active: selectedAddress === item.value }"
+          @click="selectAddress(item.value)"
           type="button"
         >
           {{ item.label }}
@@ -117,7 +117,11 @@ const notify = () => {
 
 .sidebar-list {
   display: grid;
+  grid-template-columns: 1fr;
   gap: 0.5rem;
+}
+.sidebar-list.two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .sidebar-item {
@@ -171,5 +175,11 @@ const notify = () => {
   border-color: var(--stanford-red);
   color: var(--stanford-red);
   background: #fef2f2;
+}
+
+@media (max-width: 640px) {
+  .sidebar-list.two-col {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

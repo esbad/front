@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 import { getClassicsList } from '@/api/classics'
 import ClassicsCard from './ClassicsCard.vue'
-import PoemPagination from '@/components/poem/PoemPagination.vue'
+import PoemPagination from '../poem/PoemPagination.vue'
 
 const props = defineProps({
   params: {

@@ -1,9 +1,9 @@
-<script setup>
+﻿<script setup>
 import { reactive, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import LandscapeBanner from '@/components/landscape/LandscapeBanner.vue'
-import LandscapeSidebar from '@/components/landscape/LandscapeSidebar.vue'
-import LandscapeList from '@/components/landscape/LandscapeList.vue'
+import LandscapeBanner from '@/components/library/landscape/LandscapeBanner.vue'
+import LandscapeSidebar from '@/components/library/landscape/LandscapeSidebar.vue'
+import LandscapeList from '@/components/library/landscape/LandscapeList.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -70,7 +70,7 @@ const handleFilterChange = (filters) => {
         <aside class="landscape-sidebar-wrap">
           <RouterLink to="/" class="landscape-back">
             <span class="double-arrow">«</span>
-            返回首页
+             返回首页
           </RouterLink>
           <LandscapeSidebar @change="handleFilterChange" />
         </aside>

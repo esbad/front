@@ -1,16 +1,17 @@
-<script setup>
+﻿<script setup>
 import { reactive, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import ClassicsBanner from '@/components/classics/ClassicsBanner.vue'
-import ClassicsSidebar from '@/components/classics/ClassicsSidebar.vue'
-import ClassicsList from '@/components/classics/ClassicsList.vue'
+import PoetBanner from '@/components/library/poet/PoetBanner.vue'
+import PoetSidebar from '@/components/library/poet/PoetSidebar.vue'
+import PoetList from '@/components/library/poet/PoetList.vue'
 
 const route = useRoute()
 const router = useRouter()
 
 const queryParams = reactive({
   keyword: '',
-  type: '',
+  dynasty: '',
+  letter: '',
   page: 1,
   size: 9
 })
@@ -18,7 +19,8 @@ const queryParams = reactive({
 const syncFromRoute = () => {
   const q = route.query || {}
   queryParams.keyword = q.keyword || ''
-  queryParams.type = q.type || ''
+  queryParams.dynasty = q.dynasty || ''
+  queryParams.letter = q.letter || ''
   const page = Number(q.page)
   const size = Number(q.size)
   queryParams.page = Number.isFinite(page) && page > 0 ? page : 1
@@ -49,28 +51,29 @@ watch(
   { deep: true }
 )
 
-const handleFilterChange = (filters) => {
-  queryParams.type = filters.type
+const handleFilterChange = (newFilters) => {
+  queryParams.dynasty = newFilters.dynasty
+  queryParams.letter = newFilters.letter
   queryParams.page = 1
 }
 </script>
 
 <template>
-  <div class="classics-page">
-    <ClassicsBanner />
+  <div class="poet-page">
+    <PoetBanner />
 
-    <main class="classics-main">
-      <div class="classics-grid">
-        <aside class="classics-sidebar-wrap">
-          <RouterLink to="/" class="classics-back">
+    <main class="poet-main">
+      <div class="poet-grid">
+        <aside class="poet-sidebar-wrap">
+          <RouterLink to="/" class="poet-back">
             <span class="double-arrow">«</span>
             返回首页
           </RouterLink>
-          <ClassicsSidebar @change="handleFilterChange" />
+          <PoetSidebar @change="handleFilterChange" />
         </aside>
 
-        <section class="classics-content">
-          <ClassicsList :params="queryParams" />
+        <section class="poet-content">
+          <PoetList :params="queryParams" />
         </section>
       </div>
     </main>
@@ -78,31 +81,31 @@ const handleFilterChange = (filters) => {
 </template>
 
 <style scoped>
-.classics-page {
+.poet-page {
   background: #f8fafc;
 }
 
-.classics-main {
+.poet-main {
   max-width: 1380px;
   margin: 0 auto;
   padding: 3rem 1rem 4rem;
 }
 
-.classics-grid {
+.poet-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 2.5rem;
 }
 
-.classics-sidebar-wrap {
+.poet-sidebar-wrap {
   position: relative;
 }
 
-.classics-content {
+.poet-content {
   min-width: 0;
 }
 
-.classics-back {
+.poet-back {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -119,7 +122,7 @@ const handleFilterChange = (filters) => {
   transition: all 0.18s ease;
 }
 
-.classics-back:hover {
+.poet-back:hover {
   color: var(--stanford-black);
   border-color: #d1d5db;
   background: #e5e7eb;
@@ -131,16 +134,16 @@ const handleFilterChange = (filters) => {
 }
 
 @media (min-width: 1024px) {
-  .classics-main {
+  .poet-main {
     padding: 3.5rem 1rem 5rem;
   }
 
-  .classics-grid {
+  .poet-grid {
     grid-template-columns: 320px 1fr;
     gap: 2rem;
   }
 
-  .classics-sidebar-wrap {
+  .poet-sidebar-wrap {
     position: sticky;
     top: 5.5rem;
     align-self: start;

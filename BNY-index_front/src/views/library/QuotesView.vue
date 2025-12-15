@@ -1,9 +1,9 @@
-<script setup>
+﻿<script setup>
 import { reactive, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import QuotesBanner from '@/components/quotes/QuotesBanner.vue'
-import QuotesSidebar from '@/components/quotes/QuotesSidebar.vue'
-import QuotesList from '@/components/quotes/QuotesList.vue'
+import QuotesBanner from '@/components/library/quotes/QuotesBanner.vue'
+import QuotesSidebar from '@/components/library/quotes/QuotesSidebar.vue'
+import QuotesList from '@/components/library/quotes/QuotesList.vue'
 
 const route = useRoute()
 const router = useRouter()

@@ -2,7 +2,8 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { getWordDetail, getPoems } from '@/api/words'
-import WordTrendChart from '@/components/words/WordTrendChart.vue'
+import { toggleFavorite } from '@/api/user'
+import WordTrendChart from '@/components/library/words/WordTrendChart.vue'
 
 const route = useRoute()
 const wordId = computed(() => route.params.id)
@@ -12,10 +13,13 @@ const detail = reactive({
   pinyin: '',
   category: '',
   frequency: 0,
+  collectCount: 0,
+  isCollected: false,
   sentiments: [],
   definition: '',
   trend: [],
   topPoets: [],
+  topLocations: [],
   related: [],
   note: ''
 })
@@ -103,6 +107,22 @@ const fetchPoems = async (reset = false) => {
   }
 }
 
+const handleToggleCollect = async () => {
+  if (!wordId.value) return
+  const prev = detail.isCollected
+  const prevCount = detail.collectCount || 0
+  detail.isCollected = !prev
+  detail.collectCount = prevCount + (prev ? -1 : 1)
+  try {
+    await toggleFavorite({ targetId: wordId.value, targetType: 'words' })
+  } catch (e) {
+    detail.isCollected = prev
+    detail.collectCount = prevCount
+    console.error('收藏/取消收藏失败', e)
+  }
+}
+
+
 onMounted(() => {
   fetchDetail()
   fetchPoems(true)
@@ -161,6 +181,16 @@ onMounted(() => {
           <WordTrendChart :freq-data="trendFreqData" />
         </div>
       </section>
+
+      <div class="actions-bar">
+        <button class="action-btn" :class="{ active: detail.isCollected }" @click="handleToggleCollect">
+          <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          {{ detail.isCollected ? '已收藏' : '收藏词条' }}
+          <span class="muted small" v-if="detail.collectCount">({{ detail.collectCount }})</span>
+        </button>
+      </div>
 
       <section class="word-body">
         <div class="word-list">

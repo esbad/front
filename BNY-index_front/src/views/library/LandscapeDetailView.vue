@@ -2,6 +2,7 @@
 import { ref, onMounted, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { getLandscapeDetail } from '@/api/landscape'
+import { toggleFavorite } from '@/api/user'
 import { useAdaptiveSticky } from '@/utils/useAdaptiveSticky'
 
 const route = useRoute()
@@ -30,7 +31,38 @@ const fallback = {
     '兰亭始建于东晋时期，后历代多次修葺，已成为集山水风光、书法艺术、文化传承于一体的著名景区。',
   poems: [],
   tags: ['书法圣地', '江南园林'],
-  nearby: [],
+  nearby: [
+    {
+      id: 201,
+      name: '兰亭集序碑亭',
+      description: '兰亭集序碑刻陈列所在的小亭，常设墨迹拓片与书法解读。',
+      cover: 'https://images.unsplash.com/photo-1489515217757-5fd1be406fef?q=80&w=1200&auto=format&fit=crop',
+      highlight: '书法地标',
+      grade: '景区内',
+      distance: '步行5分钟',
+      link: '/landscapes/201'
+    },
+    {
+      id: 202,
+      name: '鹅池',
+      description: '王羲之养鹅之处，池面环绕竹林，是兰亭的标志水景之一。',
+      cover: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1200&auto=format&fit=crop',
+      highlight: '园林水景',
+      grade: 'AAAA附属',
+      distance: '步行8分钟',
+      link: '/landscapes/202'
+    },
+    {
+      id: 203,
+      name: '曲水流觞古道',
+      description: '沿溪设置的石渠与坐席，复刻“曲水流觞”雅集场景。',
+      cover: 'https://images.unsplash.com/photo-1496317899792-9d7dbcd928a1?q=80&w=1200&auto=format&fit=crop',
+      highlight: '体验动线',
+      grade: '园区体验区',
+      distance: '步行12分钟',
+      link: '/landscapes/203'
+    }
+  ],
   stats: {
     poetCount: 0,
     poemCount: 124

@@ -7,9 +7,13 @@ const emit = defineEmits(['change'])
 const defaultDynasties = [
   { label: '全部诗人', value: '' },
   { label: '晋', value: '晋' },
-  { label: '南北朝', value: '南北朝' },
   { label: '隋', value: '隋' },
   { label: '唐', value: '唐' },
+  { label: '宋', value: '宋' },
+  { label: '元', value: '元' },
+  { label: '明', value: '明' },
+  { label: '清', value: '清' },
+  { label: '民国', value: '民国' }
 ]
 
 const dynasties = ref([...defaultDynasties])
@@ -77,7 +81,7 @@ const selectLetter = (value) => {
 
     <div class="sidebar-block">
       <h4>按时期</h4>
-      <nav class="sidebar-list">
+      <nav class="sidebar-list" :class="{ 'two-col': dynasties.length > 6 }">
         <button
           v-for="item in dynasties"
           :key="item.value || 'all'"
@@ -145,7 +149,11 @@ const selectLetter = (value) => {
 
 .sidebar-list {
   display: grid;
+  grid-template-columns: 1fr;
   gap: 0.5rem;
+}
+.sidebar-list.two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .sidebar-item {
@@ -206,5 +214,11 @@ const selectLetter = (value) => {
   background: var(--stanford-red);
   color: white;
   border-color: var(--stanford-red);
+}
+
+@media (max-width: 640px) {
+  .sidebar-list.two-col {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

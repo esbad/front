@@ -10,31 +10,21 @@ const toggleMenu = () => { isMobileMenuOpen.value = !isMobileMenuOpen.value }
 const navItems = computed(() => {
   if (locale.value === 'zh') {
     return {
-      section: '新闻 & 纪实',
+      section: '数字资源',
       links: [
-        { label: '诗文', to: '/poems' },
-        { label: '诗人', to: '/poets' },
-        { label: '名句', to: '/quotes' },
-        { label: '字词解析', to: '/words' },
-        { label: '风景名胜', to: '/landscapes' },
-        { label: '古今典籍', to: '/classics' },
-        { label: '关于', to: '/about' }
-      ],
-      search: '搜索'
+        { label: '诗文数据库', to: '/library' },
+        { label: '三维模型库', to: '/models' },
+        { label: '往届项目库', to: '/projects' }
+      ]
     }
   }
   return {
-    section: 'News & Features',
+    section: 'Resource Library',
     links: [
-      { label: 'Poems', to: '/poems' },
-      { label: 'Poets', to: '/poets' },
-      { label: 'Quotes', to: '/quotes' },
-      { label: 'Glossary', to: '/words' },
-      { label: 'Scenic Spots', to: '/landscapes' },
-      { label: 'Classics', to: '/classics' },
-      { label: 'About', to: '/about' }
-    ],
-    search: 'Search'
+      { label: 'Poetry Library', to: '/library' },
+      { label: '3D Models', to: '/models' },
+      { label: 'Project Archive', to: '/projects' }
+    ]
   }
 })
 </script>
@@ -59,11 +49,6 @@ const navItems = computed(() => {
           >
             {{ item.label }}
           </component>
-          <button class="btn-icon icon-btn search-btn" :aria-label="navItems.search">
-            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </button>
         </div>
 
         <div class="mobile-toggle">
@@ -119,35 +104,35 @@ const navItems = computed(() => {
 .section-label {
   color: var(--stanford-red);
   font-family: var(--font-sans);
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  font-size: 1.2rem;
 }
 
 .desktop-menu {
   display: none;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 .nav-link {
   color: var(--stanford-black);
-  font-weight: 600;
-  font-size: 1.15rem;
+  font-weight: 700;
+  font-size: 1.05rem;
   transition: color 0.25s ease;
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   height: 100%;
-  padding-bottom: 0.4rem;
+  padding: 0.4rem 0;
 }
 
 .nav-link::after {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: -0.3rem;
+  bottom: -0.35rem;
   width: 0;
   height: 3px;
   background: var(--stanford-red);

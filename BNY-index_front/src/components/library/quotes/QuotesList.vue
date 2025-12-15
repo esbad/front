@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { getQuotes } from '@/api/quotes'
-import PoemPagination from '@/components/poem/PoemPagination.vue'
+import PoemPagination from '../poem/PoemPagination.vue'
 
 const props = defineProps({
   params: {

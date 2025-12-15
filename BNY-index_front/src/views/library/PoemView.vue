@@ -1,9 +1,9 @@
-<script setup>
+﻿<script setup>
 import { reactive, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import PoemBanner from '@/components/poem/PoemBanner.vue'
-import PoemSidebar from '@/components/poem/PoemSidebar.vue'
-import PoemList from '@/components/poem/PoemList.vue'
+import PoemBanner from '@/components/library/poem/PoemBanner.vue'
+import PoemSidebar from '@/components/library/poem/PoemSidebar.vue'
+import PoemList from '@/components/library/poem/PoemList.vue'
 
 const route = useRoute()
 const router = useRouter()
