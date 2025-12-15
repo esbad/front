@@ -1,0 +1,373 @@
+<script setup>
+import { computed } from 'vue'
+import { useLocaleStore } from '@/stores/locale'
+
+const { locale } = useLocaleStore()
+
+const articlesZh = [
+  {
+    id: 1,
+    image: '/img/研究1.jpg',
+    category: '唐诗之路',
+    title: '重走浙东唐诗之路：数字化地图发布',
+    desc: '通过 GeoAI 复原 400 余位唐代诗人游历浙东的路线图，再现千年前的山水诗情。',
+    date: '2025 年 11 月 20 日',
+    isFeatured: true
+  },
+  {
+    id: 2,
+    image: '/img/主页2.jpg',
+    category: '文化保留',
+    title: '石佛寺实地考察与文献整理',
+    desc: '深入绍兴石佛寺，对石宕进行影像归档与园林结构数字化。',
+    date: '2025 年 10 月 15 日',
+    isFeatured: false
+  },
+  {
+    id: 3,
+    image: '/img/研究3.avif',
+    category: '地方诗文',
+    title: '浙东千年：诗文的博物馆',
+    desc: '建立开放声音数据库，收录流失在民间的珍贵越剧唱段录音。',
+    date: '2025 年 11 月 08 日',
+    isFeatured: false
+  }
+]
+
+const articlesEn = [
+  {
+    id: 1,
+    image: '/img/研究1.jpg',
+    category: 'Tang Poetry Route',
+    title: 'Tracing the Eastern Zhejiang Poetry Road: Digital Map Released',
+    desc: 'GeoAI recreates routes of 400+ Tang poets across Eastern Zhejiang, reviving the landscape lyricism.',
+    date: 'Nov 20, 2025',
+    isFeatured: true
+  },
+  {
+    id: 2,
+    image: '/img/主页2.jpg',
+    category: 'Cultural Preservation',
+    title: 'Field Study & Archive of Shifo Temple',
+    desc: 'Documenting Shaoxing stone quarries with imagery and digital garden structure.',
+    date: 'Oct 15, 2025',
+    isFeatured: false
+  },
+  {
+    id: 3,
+    image: '/img/研究3.avif',
+    category: 'Local Poetry',
+    title: 'A Millennium of Verse in Eastern Zhejiang',
+    desc: 'Building an open audio archive to preserve rare Yue Opera recordings from the community.',
+    date: 'Nov 08, 2025',
+    isFeatured: false
+  }
+]
+
+const statsZh = [
+  { id: 1, number: '4K+', label: '诗文数字化', colorClass: 'border-stanford-red' },
+  { id: 2, number: '12', label: '在研项目', colorClass: 'border-palo-alto' },
+  { id: 3, number: '20+', label: '历届学员', colorClass: 'border-palo-verde' },
+  { id: 4, number: '2016', label: '工作室成立', colorClass: 'border-stanford-red' }
+]
+
+const statsEn = [
+  { id: 1, number: '4K+', label: 'Digitized Poems', colorClass: 'border-stanford-red' },
+  { id: 2, number: '12', label: 'Active Projects', colorClass: 'border-palo-alto' },
+  { id: 3, number: '20+', label: 'Alumni', colorClass: 'border-palo-verde' },
+  { id: 4, number: '2016', label: 'Founded', colorClass: 'border-stanford-red' }
+]
+
+const t = computed(() => {
+  const zh = locale.value === 'zh'
+  return zh
+    ? {
+        articles: articlesZh,
+        stats: statsZh,
+        sectionTitle: '最新研究 & 动态',
+        more: '查看更多项目 →',
+        statsTitle: '为传统文化注入数字生命',
+        statsDesc:
+          '北宫南苑致力于通过现代技术手段，保护、整理并传播浙东地区丰富的文化遗产。从诗词到戏曲，从山水到建筑，我们用数字语言讲述东方故事。',
+        statsCta: '探索我们的愿景 →'
+      }
+    : {
+        articles: articlesEn,
+        stats: statsEn,
+        sectionTitle: 'Latest Research & News',
+        more: 'View more projects →',
+        statsTitle: 'Breathing Digital Life into Tradition',
+        statsDesc:
+          'We safeguard and share Eastern Zhejiang heritage with modern technology—from poetry to opera, landscapes to architecture—telling Eastern stories in a digital voice.',
+        statsCta: 'Explore our vision →'
+      }
+})
+</script>
+
+<template>
+  <div>
+    <section class="section-wrapper">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">{{ t.sectionTitle }}</h2>
+          <a href="#" class="view-more">{{ t.more }}</a>
+        </div>
+
+        <div class="cards-grid">
+          <article
+            v-for="item in t.articles"
+            :key="item.id"
+            class="card group"
+          >
+            <div class="card-image-box">
+              <img :src="item.image" :alt="item.title" class="card-img" />
+              <div v-if="item.isFeatured" class="featured-tag">Featured</div>
+            </div>
+
+            <div class="card-content">
+              <div class="card-category">{{ item.category }}</div>
+              <h3 class="card-title">{{ item.title }}</h3>
+              <p class="card-excerpt">{{ item.desc }}</p>
+              <span class="card-date">{{ item.date }}</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-section">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stats-text">
+            <h2 class="section-title">{{ t.statsTitle }}</h2>
+            <p class="stats-desc">
+              {{ t.statsDesc }}
+            </p>
+            <a href="#" class="stats-link">
+              {{ t.statsCta }}
+            </a>
+          </div>
+
+          <div class="stats-boxes">
+            <div
+              v-for="stat in t.stats"
+              :key="stat.id"
+              class="stat-box"
+              :class="stat.colorClass"
+            >
+              <div class="stat-number">{{ stat.number }}</div>
+              <div class="stat-label">{{ stat.label }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.section-wrapper {
+  padding: 4rem 0;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid #f3f4f6;
+  padding-bottom: 1rem;
+  margin-bottom: 2rem;
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--stanford-black);
+}
+
+.view-more {
+  color: var(--stanford-red);
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .section-title { font-size: 1.875rem; }
+  .view-more { display: inline-block; }
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+@media (min-width: 768px) {
+  .cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 2rem;
+    row-gap: 3rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cards-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  cursor: pointer;
+}
+
+.card-image-box {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+  border-radius: 0.125rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.card-img {
+  width: 100%;
+  height: 14rem;
+  object-fit: cover;
+  transition: transform 0.5s ease-out;
+}
+
+.card:hover .card-img {
+  transform: scale(1.05);
+}
+
+.featured-tag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background-color: var(--stanford-red);
+  color: white;
+  font-size: 0.625rem;
+  font-weight: 700;
+  padding: 0.25rem 0.5rem;
+  text-transform: uppercase;
+}
+
+.card-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-category {
+  color: var(--stanford-red);
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.card-title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 0.75rem;
+  transition: color 0.2s, transform 0.2s;
+}
+
+.card:hover .card-title {
+  color: var(--stanford-red);
+  font-weight: 800;
+  transform: scale(1.02);
+}
+
+.card-excerpt {
+  color: var(--stanford-grey);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  flex: 1;
+}
+
+.card-date {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  font-weight: 500;
+  margin-top: auto;
+}
+
+.stats-section {
+  background-color: var(--light-grey);
+  border-top: 1px solid #e5e7eb;
+  padding: 5rem 0;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3rem;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4rem;
+  }
+}
+
+.stats-desc {
+  margin: 1.5rem 0;
+  color: var(--stanford-grey);
+  line-height: 1.6;
+}
+
+.stats-link {
+  color: var(--stanford-red);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stats-boxes {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+.stat-box {
+  background: white;
+  padding: 1.5rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  border-left-width: 4px;
+  border-left-style: solid;
+  transition: transform 0.3s;
+}
+
+.stat-box:hover {
+  transform: translateY(-0.25rem);
+}
+
+.border-stanford-red { border-left-color: var(--stanford-red); }
+.border-palo-alto { border-left-color: var(--palo-alto); }
+.border-palo-verde { border-left-color: var(--palo-verde); }
+
+.stat-number {
+  font-size: 1.875rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  color: var(--stanford-black);
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: #6b7280;
+  letter-spacing: 0.05em;
+}
+</style>

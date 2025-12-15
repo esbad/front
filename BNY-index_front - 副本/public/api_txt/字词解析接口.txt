@@ -1,0 +1,137 @@
+1.字词列表查询 (Word List)
+描述: 索引页下方的字词卡片列表，支持搜索、筛选和排序。
+接口: GET /api/library/words
+1.1请求参数（Query  Params）
+参数名	类型	必填	默认值	说明
+page	Integer	否	    1	   当前页
+size	Integer	否	    9	   每页数量
+keyword	String	否		       搜索关键字word、length
+category String	否		       字词类型
+sort    String  否     高到低   排序方式  ( freq_desc 频次高到低)
+
+1.2响应结构（Response）
+{
+    "code": 200,
+    "data": {
+        "total": 2000,
+        "list": [
+            {
+                "id": 1,
+                "word": "明月",
+                "pinyin": "míng yuè",//可选
+                "frequency": 1204,
+                "category": "自然意象",               
+            },
+            {
+                "id": 2,
+                "word": "相思",
+                "pinyin": "xiāng sī",//可选
+                "frequency": 380,
+                "category": "情感",
+            }
+        ]
+    }
+}
+
+2.字词详情页模块
+描述: 详情页上半部分“仪表盘”所需的所有数据。包含字典释义、朝代趋势（折线图）、诗人排行（榜单）。
+接口: GET library/words/{id}
+
+响应结构：
+{
+    "code": 200,
+    "data": {
+        "baseInfo": {
+            "id": 1,
+            "word": "明月",
+            "frequency": 1204， //出现频次
+            "category": "自然意象",
+            "sentiment": ["羁旅思乡", "归隐田园"], // 感情基调标签列表，前端收到后拼为羁旅思乡·归隐田园的样子显示
+            "definition": "指明亮的月亮。在古诗文中，常作为思乡、怀人、高洁志向的寄托。在浙东唐诗之路中，明月常与“剡溪”、“天姥”并举...",            
+        },
+        "charts": {
+            "dynastyTrend": {
+                // 用于渲染 ECharts 折线图
+                "dynasty": ["晋", "南北朝", "隋", "唐", "宋", "元", "明", "清"],
+                "data": [5, 12, 8, 450, 380, 50, 120, 90]
+            },
+            "topPoets": [
+                // 用于侧边栏“谁最爱用”
+                {"poet": "李白", "count": 124, "id": 5},
+                {"poet": "杜甫", "count": 98, "id": 1},
+                {"poet": "白居易", "count": 85, "id": 10}
+            ],
+            "topLocations": [
+                // 用于侧边栏“使用前三的地区”
+                {"county": "绍兴", "count": 150},
+                {"county": "杭州", "count": 120},
+                {"county": "宁波", "count": 66},
+            ]
+        }
+        "related": [{ "id": 9, "word": "剡溪" }],//现在暂时在json文件中
+    }
+}
+
+
+
+4.获取收录诗文列表
+GET /api/library/words/{id}/poems
+
+Query：page、size；可选 poetId / dynasty 过滤；
+响应：
+{
+  "code": 200,
+  "data": {
+    "total": 128,
+    "list": [
+      {
+        "id": 1001,
+        "title": "静夜思",
+        "author": "李白",
+        "dynasty": "唐代",
+        "snippetHtml": "床前<a href=\"/words/1\">明月</a>光，疑是地上霜。…"
+      }
+    ]
+  }
+}
+
+5.诗文详情页的超链接//该部分与诗文接口中的一致
+- URL：`GET /api/poems/{id}`
+- 说明：返回诗文全文及元数据；若有预处理好的词链接，返回 `content_html`。返回全部相关景点，前端在详情页窗口内滚动展示。
+- Response
+```json
+{
+  "code": 200,
+  "msg": "success",
+  "data": {
+    "id": 1,
+    "title": "静夜思",
+    "poetId": 1,
+    "author": "李白",
+    "dynasty": "唐",
+    "content": "床前明月光，疑是地上霜。\n举头望明月，低头思故乡。",
+    "contentHtml": "床前<a href=\"/words/1\">明月</a>光，疑是地上霜。<br/>举头望<a href=\"/words/1\">明月</a>，低头思故乡。", // 可选
+    "notes": "……",
+    "background": "……",
+    "specificLocation": "会稽·天姥山",//直接保持用不拆的即可
+    "adminDistrict": "浙江绍兴",//直接保持用不拆的即可
+    "locationId": 10,
+    "imageUrl": "...",
+    "viewCount": 12403,
+    "likeCount": 0,
+    "collectCount": 0,
+    "isVerified": 0,
+    "linkedWords": [
+      { "id": 1, "word": "明月", "count": 2 }
+    ],
+    "related_spots": [                 // 全量相关景点，用于前端滚动列表
+      {
+        "id": 201,                     // 景点 id，跳转 /landscapes/{id}
+        "name": "扬州·瘦西湖",
+        "description": "扬州自古繁华，是唐代诗人游历江南的重要一站...",//一部分内容
+        "coverImage": "...",
+
+      }
+    ]
+  }
+}

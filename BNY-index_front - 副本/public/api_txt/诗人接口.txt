@@ -1,0 +1,82 @@
+3) 诗人索引页
+URL：GET /api/library/poets
+说明：分页获取诗人列表（支持搜索、朝代、首字母过滤）
+Query：
+page int 默认 1
+size int 默认 9
+keyword string 搜索姓名/生平
+dynasty string 朝代
+letter string A-Z 索引
+Response
+{
+  "code": 200,
+  "msg": "success",
+  "data": {
+    "total": 42,
+    "rows": [
+      {
+        "id": 1,
+        "name": "李白",
+        "dynasty": "唐",,
+        "bio": "李白（701年－762年），字太白，号青莲居士……",  // 简版生平/摘要
+        "avatarUrl": "...",
+        "poemCount": 124,            // 收录诗文数量（后端计算）
+
+      }
+    ]
+  }
+}
+4) 诗人详情
+URL：GET /api/library/poets/{id}
+说明：返回诗人完整档案、互动数据，以及代表作品列表（便于前端直接跳转作品详情）。
+Response
+{
+  "code": 200,
+  "msg": "success",
+  "data": {
+    "rows": [
+      {
+        "id": 1,
+        "name": "李白",
+        "dynasty": "唐",
+        "zi": "太白",
+        "hao": "青莲居士",
+        "highlight": "诗仙",
+        "bio": "李白（701年－762年），字太白，号青莲居士……",    // 完整生平
+        "literaryStyle": "李白的诗歌以豪迈奔放、想象奇特…",        // 文学风格
+        "birthYear": "701",
+        "deathYear": "762",
+        "avatarUrl": "...",
+        "likeCount": 3200,
+        "collectCount": 580,
+        "viewCount": 102403,
+        "isVerified": 0,              // 0 表示未考证，或存考证者 id
+        "poemCount": 124,              // 收录诗文数量
+        "representativeWorks": [       // 建议返回，便于前端展示代表作品/跳转
+          { "id": 1001, "title": "静夜思",  "snippet": "床前明月光…" },
+          { "id": 1002, "title": "将进酒",  "snippet": "君不见黄河之水…" }
+        ]
+      }
+    ]
+  }
+}
+5) 诗人作品列表（补充接口）
+URL：GET /api/library/poets/{id}/poems
+说明：按诗人 ID 获取诗文列表（用于“查看全部作品”）
+Query：page、size
+Response
+{
+  "code": 200,
+  "msg": "success",
+  "data": {
+    "total": 124,
+    "rows": [
+      {
+        "id": 1001,
+        "title": "静夜思",
+        "dynasty": "唐",
+        "snippet": "床前明月光，疑是地上霜。"
+      }
+    ]
+  }
+}

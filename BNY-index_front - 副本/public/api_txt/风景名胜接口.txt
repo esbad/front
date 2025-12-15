@@ -1,0 +1,88 @@
+风景名胜接口（支持关联景点互链）
+
+## 1) 景点索引页
+- URL：`GET /api/library/landscapes`
+- 说明：分页获取景点列表，支持搜索/地区/等级等筛选
+- Query
+  - page int 默认 1
+  - size int 默认 10
+  - keyword string 搜索名称/描述/历史
+  - city string 市//前端发送拆分好的去与后端进行匹配
+  - county string 县//前端发送拆分好的去与后端进行匹配
+  - time string 推荐季节标签//前端发送拆分好的去与后端进行匹配
+  - isVerified int 可选（0/1）
+- Response
+```json
+{
+  "code": 200,
+  "msg": "success",
+  "data": {
+    "total": 432,
+    "rows": [
+      {
+        "id": 1,
+        "name": "兰亭",
+        "description": "兰亭位于浙江省绍兴市柯桥区……",   // 摘要
+        "address": "绍兴·柯桥",//用不拆分的即可
+        "time": "春季、秋季",//用不拆分的即可
+        "coverImage": "...",
+        "grade": "5A",
+        "highlight": "书法圣地",
+        "altitude": "20m",
+        "longitude": "120.49E",
+        "latitude": "29.36N",
+        "viewCount": 0,
+        "likeCount": 0,
+        "collectCount": 0,
+        "isVerified": 0
+      }
+    ]
+  }
+}
+```
+
+## 2) 景点详情
+- URL：`GET /api/library/landscapes/{id}`
+- 说明：返回景点完整信息；包含“相关景点”列表（用于详情页 III. 相关景点，点击跳转其他景点详情）。
+- Response
+```json
+{
+  "code": 200,
+  "msg": "success",
+  "data": {
+    "id": 1,
+    "name": "兰亭",
+    "grade": "国家AAAA级旅游景区",
+    "highlight": "王羲之《兰亭集序》诞生地",
+    "description": "兰亭位于浙江省绍兴市柯桥区……", // 完整介绍/摘要
+    "history": "兰亭始建于东晋时期……",
+    "address": "绍兴·柯桥",
+    "altitude": "20m",
+    "longitude": "120.49E",
+    "latitude": "29.36N",
+    "time": "春季、秋季",
+    "coverImage": "...",
+    "viewCount": 0,
+    "likeCount": 0,
+    "collectCount": 0,
+    "isVerified": 0,
+    "poemCount": 124,                          // 关联诗文数量（可选）
+    "relatedSpots": [                         // 相关景点（用于 III. 相关景点，支持互链）
+      {
+        "id": 201,
+        "name": "扬州·瘦西湖",
+        "description": "扬州自古繁华，是唐代诗人游历江南的重要一站...",
+        "coverImage": "...",
+      }
+      {
+        "id": 202,
+        "name": "柯桥",
+        "description": "柯桥是...",
+        "coverImage": "...",
+      }
+    ]
+  }
+}
+```
+
+> 前端展示：详情页主体 Section III 渲染 `related_spots`，可窗口内滚动，点击跳转 `/landscapes/{id}`；侧栏可继续展示精简版关联列表（可复用相同数据）。
