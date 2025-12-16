@@ -1,6 +1,6 @@
 ﻿<script setup>
 import { reactive, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import PoemBanner from '@/components/library/poem/PoemBanner.vue'
 import PoemSidebar from '@/components/library/poem/PoemSidebar.vue'
 import PoemList from '@/components/library/poem/PoemList.vue'
@@ -67,12 +67,15 @@ const handleFilterChange = (newFilters) => {
     <PoemBanner />
 
     <main class="poem-main">
+      <nav class="poem-breadcrumb">
+        <RouterLink to="/">首页</RouterLink>
+        <span>/</span>
+        <RouterLink to="/library">诗文数据库</RouterLink>
+        <span>/</span>
+        <span class="current">诗文典藏</span>
+      </nav>
       <div class="poem-grid">
         <aside class="poem-sidebar-wrap">
-          <RouterLink to="/" class="poem-back">
-            <span class="double-arrow">«</span>
-            返回首页
-          </RouterLink>
           <PoemSidebar @change="handleFilterChange" />
         </aside>
 
@@ -95,6 +98,18 @@ const handleFilterChange = (newFilters) => {
   padding: 3rem 1rem 4rem;
 }
 
+.poem-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  color: #6b7280;
+  margin-bottom: 1rem;
+}
+.poem-breadcrumb a { color: #6b7280; text-decoration: none; }
+.poem-breadcrumb a:hover { color: var(--stanford-red); }
+.poem-breadcrumb .current { color: var(--stanford-black); font-weight: 800; }
+
 .poem-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -107,34 +122,6 @@ const handleFilterChange = (newFilters) => {
 
 .poem-content {
   min-width: 0;
-}
-
-.poem-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  width: 100%;
-  box-sizing: border-box;
-  justify-content: flex-start;
-  margin-bottom: 0.9rem;
-  padding: 0.55rem 0.9rem;
-  border-radius: 8px;
-  color: #9ca3af;
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
-  font-weight: 700;
-  transition: all 0.18s ease;
-}
-
-.poem-back:hover {
-  color: var(--stanford-black);
-  border-color: #d1d5db;
-  background: #e5e7eb;
-}
-
-.double-arrow {
-  font-size: 0.9rem;
-  line-height: 1;
 }
 
 @media (min-width: 1024px) {

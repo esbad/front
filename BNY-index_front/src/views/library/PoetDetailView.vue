@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { getPoetDetail, getPoetPoems } from '@/api/poet'
+import { getPoetDetail, getPoetPoems } from '@/api/library/poet'
 import { toggleFavorite } from '@/api/user'
 import DetailPage from '@/components/library/detail/DetailPage.vue'
 import { useI18n } from '@/utils/i18n'
@@ -184,6 +184,7 @@ watch(
   <DetailPage
     :breadcrumb="[
       { label: t('common.home', '首页'), to: '/' },
+      { label: '诗文数据库', to: '/library' },
       { label: t('common.poetsArchive', '诗人索引'), to: '/poets' },
       { label: detail?.name || t('common.poetsArchive', '诗人详情') }
     ]"

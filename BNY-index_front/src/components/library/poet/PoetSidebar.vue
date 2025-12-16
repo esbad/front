@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getPoetDynasties } from '@/api/poet'
+import { getPoetDynasties } from '@/api/library/poet'
 
 const emit = defineEmits(['change'])
 

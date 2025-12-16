@@ -1,5 +1,5 @@
 3) 诗人索引页
-URL：GET /api/poets
+URL：GET /api/library/poets
 说明：分页获取诗人列表（支持搜索、朝代、首字母过滤）
 Query：
 page int 默认 1
@@ -27,7 +27,7 @@ Response
   }
 }
 4) 诗人详情
-URL：GET /api/poets/{id}
+URL：GET /api/library/poets/{id}
 说明：返回诗人完整档案、互动数据，以及代表作品列表（便于前端直接跳转作品详情）。
 Response
 {
@@ -61,7 +61,7 @@ Response
   }
 }
 5) 诗人作品列表（补充接口）
-URL：GET /api/poets/{id}/poems
+URL：GET /api/library/poets/{id}/poems
 说明：按诗人 ID 获取诗文列表（用于“查看全部作品”）
 Query：page、size
 Response

@@ -1,7 +1,7 @@
 风景名胜接口（支持关联景点互链）
 
 ## 1) 景点索引页
-- URL：`GET /api/locations
+- URL：`GET /api/library/locations
 - 说明：分页获取景点列表，支持搜索/地区/等级等筛选
 - Query
   - page int 默认 1
@@ -42,7 +42,7 @@
 ```
 
 ## 2) 景点详情
-- URL：`GET /api/locations/{id}`
+- URL：`GET /api/library/locations/{id}`
 - 说明：返回景点完整信息；包含“相关景点”列表（用于详情页 III. 相关景点，点击跳转其他景点详情）。
 - Response
 ```json

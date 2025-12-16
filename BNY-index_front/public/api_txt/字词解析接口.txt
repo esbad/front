@@ -1,6 +1,6 @@
 1.字词列表查询 (Word List)
 描述: 索引页下方的字词卡片列表，支持搜索、筛选和排序。
-接口: GET /words
+接口: GET /api/library/words
 1.1请求参数（Query  Params）
 参数名	类型	必填	默认值	说明
 page	Integer	否	    1	   当前页
@@ -35,7 +35,7 @@ sort    String  否     高到低   排序方式  ( freq_desc 频次高到低)
 
 2.字词详情页模块
 描述: 详情页上半部分“仪表盘”所需的所有数据。包含字典释义、朝代趋势（折线图）、诗人排行（榜单）。
-接口: GET /words/{id}
+接口: GET /api/library/words/{id}
 
 响应结构：
 {
@@ -75,7 +75,7 @@ sort    String  否     高到低   排序方式  ( freq_desc 频次高到低)
 
 
 4.获取收录诗文列表
-GET /api/words/{id}/poems
+GET /api/library/words/{id}/poems
 
 Query：page、size；可选 poetId / dynasty 过滤；
 响应：
@@ -96,7 +96,7 @@ Query：page、size；可选 poetId / dynasty 过滤；
 }
 
 5.诗文详情页的超链接//该部分与诗文接口中的一致
-- URL：`GET /api/poems/{id}`
+- URL：`GET /api/library/poems/{id}`
 - 说明：返回诗文全文及元数据；若有预处理好的词链接，返回 `content_html`。返回全部相关景点，前端在详情页窗口内滚动展示。
 - Response
 ```json

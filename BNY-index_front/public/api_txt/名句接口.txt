@@ -1,4 +1,4 @@
-接口地址：/api/poets
+接口地址：/api/library/quotes
 请求方式：GET
 描述：诗人索引页
 权限要求: 无需登录（Public）
@@ -27,4 +27,3 @@ season	String	否		       四季时令//前端发送拆分好的去与后端进�
         ]
     }
 }
-

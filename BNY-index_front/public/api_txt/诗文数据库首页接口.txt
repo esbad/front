@@ -22,33 +22,9 @@
 
 
 
-2. 热搜词 (Hero Search Trending)
-描述: 用于 Hero 区域搜索框下方的“热门检索”标签。
-接口地址: /api/search/hot-words
-请求方式: GET
-参数: limit (int, 默认 4)
-响应结构:
-{
-  "code": 200,
-  "data": [
-    { 
-      "keyword": "明月", 
-      "type": "word"           // 前端根据 type 跳转不同详情页 (word/poet/location)
-    },    
-    { 
-      "keyword": "天姥山", 
-      "type": "location" 
-    },
-    { 
-      "keyword": "谢灵运", 
-      "type": "poet" 
-    },
-    { 
-      "keyword": "越州", 
-      "type": "location" 
-    }
-  ]
-}
+2. 搜索//////不会写
+接口地址：/api
+请求方式：GET
 
 
 
@@ -194,10 +170,3 @@
 
 
 
-7. 基础检索跳转接口 (现有接口引用)
-说明: 页面顶部的导航栏和搜索框将链接到以下现有接口对应的列表页。
-
-- [cite_start]诗文检索: GET /api/poems     
-- [cite_start]诗人图谱: GET /api/poets       
-- [cite_start]字词列表: GET /words         
-- [cite_start]典籍索引: GET /api/classics  

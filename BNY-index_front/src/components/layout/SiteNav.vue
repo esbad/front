@@ -12,6 +12,7 @@ const navItems = computed(() => {
     return {
       section: '新闻 & 资讯',
       links: [
+        
         { label: '诗文数据库', to: '/library' },
         { label: '三维模型库', to: '/models' },
         { label: '往届项目库', to: '/projects' },
@@ -20,8 +21,9 @@ const navItems = computed(() => {
     }
   }
   return {
-    section: 'Resource Library',
+    section: 'Newsroom',
     links: [
+      { label: 'Newsroom', to: '/news' },
       { label: 'Poetry Library', to: '/library' },
       { label: '3D Models', to: '/models' },
       { label: 'Project Archive', to: '/projects' }
@@ -36,7 +38,9 @@ const navItems = computed(() => {
       <div class="nav-inner">
 
         <div class="nav-brand">
-          <span class="section-label">{{ navItems.section }}</span>
+          <RouterLink to="/news" class="section-label">
+            {{ navItems.section }}
+          </RouterLink>
         </div>
 
         <div class="desktop-menu">
@@ -109,7 +113,10 @@ const navItems = computed(() => {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-size: 1.2rem;
+  text-decoration: none;
 }
+.section-label:hover { color: var(--stanford-red); }
+
 
 .desktop-menu {
   display: none;
@@ -176,6 +183,7 @@ const navItems = computed(() => {
 
 @media (min-width: 1024px) {
   .nav-inner { height: var(--header-height-desktop); }
+  .desktop-menu { display: flex; }
   .desktop-menu { display: flex; }
   .mobile-toggle { display: none; }
   .mobile-dropdown { display: none !important; }

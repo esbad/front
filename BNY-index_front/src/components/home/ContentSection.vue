@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import { useLocaleStore } from '@/stores/locale'
 
 const { locale } = useLocaleStore()
@@ -110,7 +111,7 @@ const t = computed(() => {
       <div class="container">
         <div class="section-header">
           <h2 class="section-title">{{ t.sectionTitle }}</h2>
-          <a href="#" class="view-more">{{ t.more }}</a>
+          <RouterLink to="/news" class="view-more">{{ t.more }}</RouterLink>
         </div>
 
         <div class="cards-grid">

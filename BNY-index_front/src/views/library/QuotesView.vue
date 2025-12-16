@@ -67,12 +67,15 @@ const handleFilterChange = (filters) => {
     <QuotesBanner />
 
     <main class="quotes-main">
+      <nav class="quotes-breadcrumb">
+        <RouterLink to="/">首页</RouterLink>
+        <span>/</span>
+        <RouterLink to="/library">诗文数据库</RouterLink>
+        <span>/</span>
+        <span class="current">名句典藏</span>
+      </nav>
       <div class="quotes-grid">
         <aside class="quotes-sidebar-wrap">
-          <RouterLink to="/" class="quotes-back">
-            <span class="double-arrow">«</span>
-            返回首页
-          </RouterLink>
           <QuotesSidebar @change="handleFilterChange" />
         </aside>
 
@@ -93,6 +96,18 @@ const handleFilterChange = (filters) => {
   padding: 3rem 1rem 4rem;
 }
 
+.quotes-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  color: #6b7280;
+  margin-bottom: 1rem;
+}
+.quotes-breadcrumb a { color: #6b7280; text-decoration: none; }
+.quotes-breadcrumb a:hover { color: var(--stanford-red); }
+.quotes-breadcrumb .current { color: var(--stanford-black); font-weight: 800; }
+
 .quotes-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -101,34 +116,6 @@ const handleFilterChange = (filters) => {
 
 .quotes-sidebar-wrap { position: relative; }
 .quotes-content { min-width: 0; }
-
-.quotes-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  width: 100%;
-  box-sizing: border-box;
-  justify-content: flex-start;
-  margin-bottom: 0.9rem;
-  padding: 0.55rem 0.9rem;
-  border-radius: 8px;
-  color: #9ca3af;
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
-  font-weight: 700;
-  transition: all 0.18s ease;
-}
-
-.quotes-back:hover {
-  color: var(--stanford-black);
-  border-color: #d1d5db;
-  background: #e5e7eb;
-}
-
-.double-arrow {
-  font-size: 0.9rem;
-  line-height: 1;
-}
 
 @media (min-width: 1024px) {
   .quotes-main { padding: 3.5rem 1rem 5rem; }

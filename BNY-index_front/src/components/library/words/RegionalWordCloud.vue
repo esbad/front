@@ -5,7 +5,7 @@ import { TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import 'echarts-wordcloud'
 import cloudData from '@/assets/words/city_wordclouds.json'
-import { getWordMap } from '@/api/words'
+import { getWordMap } from '@/api/library/words'
 import { useRouter } from 'vue-router'
 
 echarts.use([TooltipComponent, CanvasRenderer])

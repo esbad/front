@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getCategories } from '@/api/poem'
+import { getCategories } from '@/api/library/poem'
 
 const emit = defineEmits(['change'])
 

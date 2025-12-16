@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { getPoetList } from '@/api/poet'
+import { getPoetList } from '@/api/library/poet'
 import PoetCard from './PoetCard.vue'
 import PoemPagination from '../poem/PoemPagination.vue'
 

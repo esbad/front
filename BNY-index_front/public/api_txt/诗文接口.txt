@@ -1,7 +1,7 @@
 诗文接口（含相关景点）
 
 ## 1) 诗文索引页
-- URL：`GET /api/poems`
+- URL：`GET /api/library/poems`
 - 说明：分页获取诗文列表（可搜索、筛选）
 - Query：page、size、keyword、dynasty、poetId、sort
   - page int 默认 1
@@ -36,7 +36,7 @@
 ```
 
 ## 2) 诗文详情
-- URL：`GET /api/poems/{id}`
+- URL：`GET /api/library/poems/{id}`
 - 说明：返回诗文全文及元数据；若有预处理好的词链接，返回 `content_html`。返回全部相关景点，前端在详情页窗口内滚动展示。
 - Response
 ```json
@@ -76,5 +76,4 @@
   }
 }
 ```
-
 

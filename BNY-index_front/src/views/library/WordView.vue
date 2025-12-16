@@ -1,8 +1,9 @@
 <script setup>
 import { computed, reactive, ref, watch, onMounted } from 'vue'
+import { RouterLink } from 'vue-router'
 import PoemPagination from '@/components/library/poem/PoemPagination.vue'
 import RegionalWordCloud from '@/components/library/words/RegionalWordCloud.vue'
-import { getWordList } from '@/api/words'
+import { getWordList } from '@/api/library/words'
 
 const tabs = ['全库高频词', '绍兴·意象分布', '唐代·情感色谱']
 const activeTab = ref(tabs[0])
@@ -130,10 +131,13 @@ onMounted(() => {
     </section>
 
     <main class="word-main">
-      <RouterLink to="/" class="word-back">
-        <span class="double-arrow">«</span>
-        返回首页
-      </RouterLink>
+      <nav class="word-breadcrumb">
+        <RouterLink to="/">首页</RouterLink>
+        <span>/</span>
+        <RouterLink to="/library">诗文数据库</RouterLink>
+        <span>/</span>
+        <span class="current">字词典藏</span>
+      </nav>
 
       <div class="hero-tabs hero-tabs--inline">
         <button
@@ -266,27 +270,23 @@ onMounted(() => {
   gap: 1.5rem;
 }
 
-.word-back {
-  display: inline-flex;
+.word-breadcrumb {
+  display: flex;
   align-items: center;
-  gap: 0.4rem;
-  width: 100%;
-  box-sizing: border-box;
-  justify-content: flex-start;
-  margin-bottom: 0.3rem;
-  padding: 0.55rem 0.9rem;
-  border-radius: 8px;
-  color: #9ca3af;
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
-  font-weight: 700;
-  transition: all 0.18s ease;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  color: #6b7280;
 }
-
-.word-back:hover {
+.word-breadcrumb a {
+  color: #6b7280;
+  text-decoration: none;
+}
+.word-breadcrumb a:hover {
+  color: var(--stanford-red);
+}
+.word-breadcrumb .current {
   color: var(--stanford-black);
-  border-color: #d1d5db;
-  background: #e5e7eb;
+  font-weight: 800;
 }
 
 .hero-tabs {

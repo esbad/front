@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { getLandscapeDetail } from '@/api/landscape'
+import { getLandscapeDetail } from '@/api/library/landscape'
 import { toggleFavorite } from '@/api/user'
 import { useAdaptiveSticky } from '@/utils/useAdaptiveSticky'
 
@@ -169,6 +169,8 @@ watch(
     <main class="landscape-main">
       <nav class="breadcrumb">
         <RouterLink to="/">首页</RouterLink>
+        <span>/</span>
+        <RouterLink to="/library">诗文数据库</RouterLink>
         <span>/</span>
         <RouterLink to="/landscapes">浙东胜景</RouterLink>
         <span>/</span>

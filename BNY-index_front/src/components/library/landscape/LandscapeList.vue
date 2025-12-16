@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { getLandscapeList } from '@/api/landscape'
+import { getLandscapeList } from '@/api/library/landscape'
 import LandscapeCard from './LandscapeCard.vue'
 import PoemPagination from '../poem/PoemPagination.vue'
 

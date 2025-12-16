@@ -66,12 +66,15 @@ const handleFilterChange = (filters) => {
     <LandscapeBanner />
 
     <main class="landscape-main">
+      <nav class="landscape-breadcrumb">
+        <RouterLink to="/">首页</RouterLink>
+        <span>/</span>
+        <RouterLink to="/library">诗文数据库</RouterLink>
+        <span>/</span>
+        <span class="current">浙东胜景</span>
+      </nav>
       <div class="landscape-grid">
         <aside class="landscape-sidebar-wrap">
-          <RouterLink to="/" class="landscape-back">
-            <span class="double-arrow">«</span>
-             返回首页
-          </RouterLink>
           <LandscapeSidebar @change="handleFilterChange" />
         </aside>
 
@@ -94,6 +97,18 @@ const handleFilterChange = (filters) => {
   padding: 3rem 1rem 4rem;
 }
 
+.landscape-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  color: #6b7280;
+  margin-bottom: 1rem;
+}
+.landscape-breadcrumb a { color: #6b7280; text-decoration: none; }
+.landscape-breadcrumb a:hover { color: var(--stanford-red); }
+.landscape-breadcrumb .current { color: var(--stanford-black); font-weight: 800; }
+
 .landscape-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -106,34 +121,6 @@ const handleFilterChange = (filters) => {
 
 .landscape-content {
   min-width: 0;
-}
-
-.landscape-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  width: 100%;
-  box-sizing: border-box;
-  justify-content: flex-start;
-  margin-bottom: 0.9rem;
-  padding: 0.55rem 0.9rem;
-  border-radius: 8px;
-  color: #9ca3af;
-  background: #f3f4f6;
-  border: 1px solid #e5e7eb;
-  font-weight: 700;
-  transition: all 0.18s ease;
-}
-
-.landscape-back:hover {
-  color: var(--stanford-black);
-  border-color: #d1d5db;
-  background: #e5e7eb;
-}
-
-.double-arrow {
-  font-size: 0.9rem;
-  line-height: 1;
 }
 
 @media (min-width: 1024px) {

@@ -1,4 +1,4 @@
-接口地址：/api/classics
+接口地址：/api/library/classics
 请求方式：GET
 描述：典籍索引页
 1.1请求参数（Query  Params）
@@ -28,7 +28,7 @@ type 	String	否		       馆藏分类
 }
 
 2.典籍详情查询
-接口地址：/api/classics/{id}
+接口地址：/api/library/classics/{id}
 请求方式：GET
 
 2.1响应结构（Response）

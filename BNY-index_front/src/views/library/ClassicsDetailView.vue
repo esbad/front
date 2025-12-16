@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { getClassicsDetail } from '@/api/classics'
+import { getClassicsDetail } from '@/api/library/classics'
 import DetailPage from '@/components/detail/DetailPage.vue'
 import { useI18n } from '@/utils/i18n'
 
@@ -137,6 +137,7 @@ watch(
   <DetailPage
     :breadcrumb="[
       { label: t('common.home', '首页'), to: '/' },
+      { label: '诗文数据库', to: '/library' },
       { label: t('common.classicsArchive', '古今典籍'), to: '/classics' },
       { label: detail?.title || '典籍详情' }
     ]"

@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { getClassicsList } from '@/api/classics'
+import { getClassicsList } from '@/api/library/classics'
 import ClassicsCard from './ClassicsCard.vue'
 import PoemPagination from '../poem/PoemPagination.vue'
 
