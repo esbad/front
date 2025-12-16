@@ -16,7 +16,7 @@ const addressOptions = ref([
 ])
 
 const seasonOptions = ref([
-  { label: '四季皆宜', value: '四季皆宜' },
+  { label: '全部', value: '全部' },
   { label: '春', value: '春' },
   { label: '夏', value: '夏' },
   { label: '秋', value: '秋' },

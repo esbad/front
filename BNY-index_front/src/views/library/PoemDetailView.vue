@@ -75,10 +75,17 @@ const highlightLine = (line) => {
   return line.replaceAll(target, `<mark class="quote-highlight">${target}</mark>`)
 }
 
+function addWordLinkClass(html = '') {
+  if (!html) return ''
+  let output = html.replace(/<a(?![^>]*class=)/gi, '<a class="word-link" ')
+  output = output.replace(/<a([^>]*class=["'])([^"']*)(["'])/gi, '<a$1$2 word-link$3')
+  return output
+}
+
 function normalizePoemDetail(data = {}, useFallbackDefaults = false) {
   const base = data || {}
 
-  const contentHtml = base.content_html || base.contentHtml || ''
+  const contentHtml = addWordLinkClass(base.content_html || base.contentHtml || '')
   const rawContentLines = Array.isArray(base.content)
     ? base.content.map((line) => (typeof line === 'string' ? line.trimEnd() : line))
     : typeof base.content === 'string'
@@ -107,6 +114,10 @@ function normalizePoemDetail(data = {}, useFallbackDefaults = false) {
     return lines
   })()
 
+  const processedContentLines = contentLines.map((line) =>
+    addWordLinkClass(typeof line === 'string' ? line : String(line ?? ''))
+  )
+
   const notesList = Array.isArray(base.notes)
     ? base.notes.filter(Boolean)
     : typeof base.notes === 'string'
@@ -124,7 +135,7 @@ function normalizePoemDetail(data = {}, useFallbackDefaults = false) {
     title: base.title ?? (useFallbackDefaults ? fallback.title : ''),
     dynasty: base.dynasty ?? (useFallbackDefaults ? fallback.dynasty : ''),
     contentHtml,
-    contentLines: contentLines.length ? contentLines : useFallbackDefaults ? defaultContentLines : [],
+    contentLines: processedContentLines.length ? processedContentLines : useFallbackDefaults ? defaultContentLines : [],
     notesList: notesList.length ? notesList : useFallbackDefaults ? defaultNotesList : [],
     background: base.background || (useFallbackDefaults ? fallback.background : ''),
     specificLocation: base.specificLocation || '',

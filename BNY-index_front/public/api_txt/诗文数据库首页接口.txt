@@ -1,0 +1,203 @@
+诗文数据库门户页 API 接口文档 (Library Portal)
+描述: 用于支持 poetry_portal_v2.html 页面各板块的数据展示
+基础路径: /api
+
+
+
+1. 门户数据概览 (Footer & Hero Stats)
+描述: 用于页面底部数据统计栏，以及 Hero 区域文字描述中的数字展示。
+接口地址: /api/portal/stats
+请求方式: GET
+响应结构:
+{
+  "code": 200,
+  "msg": "success",
+  "data": {
+    "poemCount": 48932,        // 收录诗文总数
+    "poetCount": 2540,         // 关联诗人总数
+    "locationCount": 182,      // 风景名胜/地理坐标数
+    "wordCount": 12000         // 解析词条数
+  }
+}
+
+
+
+2. 热搜词 (Hero Search Trending)
+描述: 用于 Hero 区域搜索框下方的“热门检索”标签。
+接口地址: /api/search/hot-words
+请求方式: GET
+参数: limit (int, 默认 4)
+响应结构:
+{
+  "code": 200,
+  "data": [
+    { 
+      "keyword": "明月", 
+      "type": "word"           // 前端根据 type 跳转不同详情页 (word/poet/location)
+    },    
+    { 
+      "keyword": "天姥山", 
+      "type": "location" 
+    },
+    { 
+      "keyword": "谢灵运", 
+      "type": "poet" 
+    },
+    { 
+      "keyword": "越州", 
+      "type": "location" 
+    }
+  ]
+}
+
+
+
+3. 每日推荐聚合 (Daily Picks)
+描述: 用于页面中部的“每日诗文推荐”和“诗人聚焦”两个板块。
+建议: 后端可设置定时任务，每天 0 点更新一次缓存。
+接口地址: /api/portal/daily
+请求方式: GET
+响应结构:
+{
+  "code": 200,
+  "msg": "success",
+  "data": {
+    // 3.1 每日诗文 (左侧大卡片)
+    "poem": {
+      "id": 1001,
+      "title": "梦游天姥吟留别",
+      "author": "李白",
+      "dynasty": "唐",
+      "category": "七言古诗",
+      // 摘录前4句，用于竖排展示
+      "contentSnippet": [
+        "海客谈瀛洲，烟涛微茫信难求。",
+        "越人语天姥，云霞明灭或可睹。",
+        "天姥连天向天横，势拔五岳掩赤城。",
+        "......"
+      ],
+      "intro": "此诗作于李白出翰林之后，通过梦游天姥山的奇幻描写，寄托了诗人对自由生活的向往..." // 简介/背景摘要
+    },
+    
+    // 3.2 诗人聚焦 (右侧卡片)
+    "poet": {
+      "id": 5,
+      "name": "孟浩然",
+      "dates": "689–740",     // 生卒年
+      "avatarUrl": "...",       // 诗人画像/背景图
+      "description": "盛唐山水田园诗派代表，一生多次往来于浙东...",
+      "stats": {
+        [cite_start]"poemCount": 268,       // 收录诗文数 [cite: 19]
+        "footprintCount": 12    // 足迹点/轨迹数
+      }
+    }
+  }
+}
+
+
+
+4. 行迹·风景名胜推荐 (Scenic Spots)
+描述: 获取 3 个推荐的风景名胜卡片（如天姥山、剡溪、兰亭）。
+接口地址: /api/locations/recommend
+请求方式: GET
+参数: size (int, 默认 3)
+响应结构:
+{
+  "code": 200,
+  "data": [
+    {
+      "id": 1,
+      "name": "天姥山",
+      [cite_start]"address": "绍兴·新昌",   // 对应页面图片上的标签 [cite: 6]
+      "coverImage": "...",
+      "highlight": "李白《梦游天姥吟留别》所吟咏之地，唐诗之路的精华所在。" // 对应页面悬停显示的文字
+    },
+    {
+      "id": 2,
+      "name": "剡溪",
+      "address": "绍兴·嵊州",
+      "coverImage": "...",
+      "highlight": "晋唐名士隐逸之地，山水清绝，诗韵流长。"
+    },
+    {
+      "id": 3,
+      "name": "兰亭",
+      "address": "绍兴·兰亭",
+      "coverImage": "...",
+      "highlight": "书法圣地，王羲之曲水流觞处，文人雅集之所。"
+    }
+  ]
+}
+
+
+
+5. 文辞推荐 (Word of the Day)
+描述: 获取“文辞推荐”卡片数据。
+接口地址: /api/words/recommend
+请求方式: GET
+参数: size (int, 默认 1)
+响应结构:
+{
+  "code": 200,
+  "data": [
+    {
+      "id": 1,
+      "word": "明月",
+      "pinyin": "míng yuè",
+      [cite_start]"category": "自然意象",   
+      [cite_start]"frequency": 1204,      // 全库频次 
+      [cite_start]"mainSentiment": "思乡 · 孤寂 · 高洁", // 主要情感 (前端展示用)
+      [cite_start]"definition": "指明亮的月亮。在古诗文中，常作为思乡、怀人、高洁志向的寄托。在浙东唐诗之路中，明月常与“剡溪”、“天姥”并举..." // [cite: 27]
+    }
+  ]
+}
+
+
+
+6. 名句摘录推荐 (Featured Quotes)
+描述: 获取“名句摘录”列表数据。
+接口地址: /api/quotes/recommend
+请求方式: GET
+参数: size (int, 默认 3)
+响应结构:
+{
+  "code": 200,
+  "data": {
+    "rows": [
+      {
+        "id": 101,
+        "quote": "湖月照我影，送我至剡溪。",
+        [cite_start]"sourceTitle": "梦游天姥吟留别", 
+        "author": "李白",
+        "dynasty": "唐",
+        [cite_start]"poemId": 1            // 用于跳转到诗文详情 
+      },
+      {
+        "id": 102,
+        "quote": "野旷天低树，江清月近人。",
+        "sourceTitle": "宿建德江",
+        "author": "孟浩然",
+        "dynasty": "唐",
+        "poemId": 12
+      },
+      {
+        "id": 103,
+        "quote": "此行不为鲈鱼鲙，自爱名山入剡中。",
+        "sourceTitle": "秋下荆门",
+        "author": "李白",
+        "dynasty": "唐",
+        "poemId": 15
+      }
+    ]
+  }
+}
+
+
+
+7. 基础检索跳转接口 (现有接口引用)
+说明: 页面顶部的导航栏和搜索框将链接到以下现有接口对应的列表页。
+
+- [cite_start]诗文检索: GET /api/poems     
+- [cite_start]诗人图谱: GET /api/poets       
+- [cite_start]字词列表: GET /words         
+- [cite_start]典籍索引: GET /api/classics  

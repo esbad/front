@@ -10,11 +10,12 @@ const toggleMenu = () => { isMobileMenuOpen.value = !isMobileMenuOpen.value }
 const navItems = computed(() => {
   if (locale.value === 'zh') {
     return {
-      section: '数字资源',
+      section: '新闻 & 资讯',
       links: [
         { label: '诗文数据库', to: '/library' },
         { label: '三维模型库', to: '/models' },
-        { label: '往届项目库', to: '/projects' }
+        { label: '往届项目库', to: '/projects' },
+        { label: '关于', to: '/about' }
       ]
     }
   }

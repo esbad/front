@@ -57,6 +57,29 @@ function splitLines(value) {
   return []
 }
 
+function mapPoemToWork(item = {}) {
+  const contentText = Array.isArray(item.content)
+    ? item.content.join('')
+    : typeof item.content === 'string'
+      ? item.content
+      : ''
+  const rawSnippet =
+    item.snippet ||
+    item.preview ||
+    item.excerpt ||
+    item.contentPreview ||
+    item.firstLine ||
+    contentText
+
+  return {
+    id: item.id || item.poemId || null,
+    title: item.title || item.name || '',
+    dynasty: item.dynasty || item.dynastyName || '',
+    category: item.category || item.genre || item.form || '',
+    snippet: rawSnippet ? String(rawSnippet).slice(0, 120) : ''
+  }
+}
+
 function normalizePoetDetail(data = {}, useFallbackDefaults = false) {
   const base = data || {}
   const fallbackDetail = useFallbackDefaults ? fallback : {}
@@ -68,12 +91,7 @@ function normalizePoetDetail(data = {}, useFallbackDefaults = false) {
   const lifespanFromYears = [base.birthYear, base.deathYear].filter(Boolean).join(' - ')
   const resolvedWorkCount = base.poemCount ?? base.workCount ?? worksSource.length
 
-  const mappedWorks = worksSource.map((w) => ({
-    id: w.id ?? w.poemId ?? null,
-    title: w.title || w.name,
-    category: w.category || w.genre || '',
-    snippet: w.snippet || w.contentPreview || w.firstLine || ''
-  }))
+  const mappedWorks = worksSource.map(mapPoemToWork).filter((w) => w.title)
 
   return {
     id: base.id ?? fallbackDetail.id ?? null,
@@ -127,43 +145,22 @@ const fetchDetail = async (id) => {
   }
 }
 
-const mapPoemToWork = (item) => ({
-  id: item.id || item.poemId || null,
-  title: item.title || item.name,
-  category: item.category || item.genre || '',
-  snippet: item.preview || item.excerpt || item.firstLine || ''
-})
-
 const maybeFetchWorks = async (payload) => {
   const poetId = payload?.id
   if (!poetId) return
 
   worksLoading.value = true
   try {
-    const res = await getPoemList({ authorId: poetId, page: 1, size: 3 })
+    const res = await getPoetPoems(poetId, { page: 1, size: 4 })
     const data = res?.data?.data || res?.data || {}
     const rows = Array.isArray(data?.rows) ? data.rows : data?.list || []
-    const mapped = rows
-      .filter((item) => !item.authorId || String(item.authorId) === String(poetId))
-      .slice(0, 3)
-      .map((item) => ({
-        id: item.id || item.poemId || null,
-        title: item.title || item.name,
-        category: item.category || item.genre || '',
-        snippet:
-          item.preview ||
-          item.excerpt ||
-          item.firstLine ||
-          (typeof item.content === 'string' ? item.content.slice(0, 60) : Array.isArray(item.content) ? item.content[0] : '') ||
-          ''
-      }))
-      .filter((w) => w.title)
+    const mapped = rows.map(mapPoemToWork).filter((w) => w.title)
 
     if (mapped.length) {
       detail.value = {
         ...payload,
         works: mapped,
-        workCount: data.total || payload.workCount || mapped.length
+        workCount: data.total ?? payload.workCount ?? mapped.length
       }
     }
   } catch (error) {
@@ -234,25 +231,38 @@ watch(
 
         <div class="section" v-if="detail?.works?.length || worksLoading">
           <h3><span class="marker">III.</span> {{ t('poet.works', '代表作品') }}</h3>
-          <div class="works-grid" v-if="detail?.works?.length">
-            <RouterLink
-              v-for="work in detail.works"
-              :key="work.id || work.title"
-              :to="work.id ? `/poems/${work.id}` : '#'"
-              class="work-card"
-            >
-              <div class="work-head">
-                <h4>{{ work.title }}</h4>
-                <span class="muted">{{ work.category }}</span>
-              </div>
-              <p class="snippet">{{ work.snippet }}</p>
-            </RouterLink>
+          <div class="works-window no-scrollbar" v-if="detail?.works?.length">
+            <div class="works-list">
+              <RouterLink
+                v-for="work in detail.works"
+                :key="work.id || work.title"
+                :to="work.id ? `/poems/${work.id}` : '#'"
+                class="work-card"
+              >
+                <div class="work-text">
+                  <div class="work-meta" v-if="work.dynasty || work.category">
+                    <span v-if="work.category" class="pill ghost">{{ work.category }}</span>
+                    <span v-if="work.dynasty" class="pill pill-right">{{ work.dynasty }}</span>
+                  </div>
+                  <h4>{{ work.title }}</h4>
+                  <p class="snippet" v-if="work.snippet">{{ work.snippet }}</p>
+                  <div class="muted small" v-else>{{ t('common.noData', '暂无节选') }}</div>
+                </div>
+                <div class="work-arrow"></div>
+              </RouterLink>
+            </div>
           </div>
-          <div v-else-if="worksLoading" class="muted small">{{ t('common.loading', '正在加载代表作...') }}</div>
+          <div v-else-if="worksLoading" class="muted small">{{ t('common.loading', '正在加载代表作') }}</div>
           <div v-else class="muted small">{{ t('common.noData', '暂未收录代表作') }}</div>
           <div class="text-center more-link" v-if="detail?.workCount || detail?.works?.length">
             <RouterLink :to="`/poems?authorId=${detail.id}`">
-              {{ t('poet.viewAllWorks', '查看收录的全部 {count} 首作品').replace('{count}', detail.workCount) }} →
+              {{
+                t('poet.viewAllWorks', '查看收录的全部 {count} 首作品').replace(
+                  '{count}',
+                  detail.workCount || detail.works?.length || 0
+                )
+              }}
+              >>
             </RouterLink>
           </div>
         </div>
@@ -463,34 +473,57 @@ watch(
   border-color: var(--stanford-red);
 }
 
-.works-grid {
+.works-window {
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+.works-list {
   display: grid;
   grid-template-columns: 1fr;
   gap: 0.75rem;
   margin-top: 0.75rem;
 }
 .work-card {
-  display: block;
-  padding: 0.9rem 1rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem;
   border: 1px solid #f1f5f9;
   border-radius: 6px;
   background: #fff;
   transition: all 0.2s ease;
+  text-decoration: none;
+  color: inherit;
 }
 .work-card:hover {
   border-color: rgba(140, 21, 21, 0.3);
   background: #fff5f5;
 }
-.work-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 0.5rem;
-  margin-bottom: 0.4rem;
-}
-.work-head h4 {
+.work-text h4 {
+  margin: 0 0 0.35rem;
   font-weight: 800;
   color: var(--stanford-black);
+}
+.work-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.25rem;
+}
+.work-meta .pill {
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  color: #4b5563;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+}
+.work-meta .pill.ghost {
+  background: #fff;
+}
+.work-meta .pill-right {
+  margin-left: auto;
 }
 .muted {
   color: #9ca3af;
@@ -502,6 +535,7 @@ watch(
   color: #6b7280;
   font-size: 0.9rem;
   font-family: var(--font-serif);
+  line-height: 1.5;
 }
 .more-link {
   margin-top: 0.7rem;
@@ -513,6 +547,12 @@ watch(
 .more-link a:hover {
   color: var(--stanford-red);
   border-color: var(--stanford-red);
+}
+.work-arrow {
+  color: var(--stanford-red);
+  font-weight: 800;
+  font-size: 1.25rem;
+  padding-left: 0.35rem;
 }
 
 .tags-row {
