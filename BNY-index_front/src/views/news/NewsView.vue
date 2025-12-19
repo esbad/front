@@ -1,7 +1,8 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import NewsList from '@/components/news/NewsList.vue'
+import { getNewsList } from '@/api/news'
 import { newsStories } from '@/data/news'
 
 const categories = [
@@ -15,19 +16,39 @@ const categories = [
 
 const activeCategory = ref('all')
 const searchKeyword = ref('')
+const newsList = ref([])
 
-const filteredStories = computed(() => {
-  const byCategory =
-    activeCategory.value === 'all'
-      ? newsStories
-      : newsStories.filter((item) => item.type === activeCategory.value)
-  const keyword = searchKeyword.value.trim().toLowerCase()
-  if (!keyword) return byCategory
-  return byCategory.filter((item) => {
-    const text = `${item.title || ''} ${item.description || ''} ${(item.tags || []).join(' ')}`.toLowerCase()
-    return text.includes(keyword)
-  })
+const mapItem = (item = {}) => ({
+  id: item.id,
+  title: item.title,
+  type: item.type,
+  badge: item.badge || item.kicker,
+  description: item.summary || item.description,
+  image: item.cover_image || item.hero_image || item.image,
+  date: item.publish_date || item.date,
+  cta: item.cta_text || item.cta,
+  link: item.cta_link || `/news/${encodeURIComponent(item.id)}`,
+  tags: item.tags || []
 })
+
+const getFallbackList = () => newsStories.map(mapItem)
+
+const fetchNews = async () => {
+  const params = { page: 1, page_size: 50 }
+  if (activeCategory.value !== 'all') params.type = activeCategory.value
+  if (searchKeyword.value.trim()) params.keyword = searchKeyword.value.trim()
+  try {
+    const res = await getNewsList(params)
+    const items = res?.data?.items || res?.data?.data || res?.data?.rows || []
+    const mapped = items.map(mapItem)
+    newsList.value = mapped.length ? mapped : getFallbackList()
+  } catch (error) {
+    console.error('获取新闻列表失败', error)
+    newsList.value = getFallbackList()
+  }
+}
+
+watch([activeCategory, searchKeyword], fetchNews, { immediate: true })
 
 const setCategory = (key) => {
   activeCategory.value = key
@@ -74,7 +95,7 @@ const setCategory = (key) => {
             />
           </div>
         </div>
-        <NewsList :news-list="filteredStories" />
+        <NewsList :news-list="newsList" />
       </div>
     </section>
   </main>

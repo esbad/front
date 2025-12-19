@@ -1,72 +1,38 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useLocaleStore } from '@/stores/locale'
+import { getHomeLatestNews } from '@/api/news'
 
 const { locale } = useLocaleStore()
+const articles = ref([])
 
-const articlesZh = [
+const fallbackArticles = [
   {
-    id: 1,
+    id: 'poetry-road',
     image: '/img/研究1.jpg',
     category: '唐诗之路',
     title: '重走浙东唐诗之路：数字化地图发布',
     desc: '通过 GeoAI 复原 400 余位唐代诗人游历浙东的路线图，再现千年前的山水诗情。',
     date: '2025 年 11 月 20 日',
-    isFeatured: true,
     link: '/news/poetry-road'
   },
   {
-    id: 2,
+    id: 1,
     image: '/img/主页2.jpg',
     category: '文化保留',
     title: '石佛寺实地考察与文献整理',
     desc: '深入绍兴石佛寺，对石宕进行影像归档与园林结构数字化。',
     date: '2025 年 10 月 15 日',
-    isFeatured: false,
     link: '/news/1'
   },
   {
-    id: 3,
+    id: 2,
     image: '/img/研究3.avif',
     category: '地方诗文',
     title: '浙东千年：诗文的博物馆',
     desc: '建立开放声音数据库，收录流失在民间的珍贵越剧唱段录音。',
     date: '2025 年 11 月 08 日',
-    isFeatured: false,
-    link: '/news/2'
-  }
-]
-
-const articlesEn = [
-  {
-    id: 1,
-    image: '/img/研究1.jpg',
-    category: 'Tang Poetry Route',
-    title: 'Tracing the Eastern Zhejiang Poetry Road: Digital Map Released',
-    desc: 'GeoAI recreates routes of 400+ Tang poets across Eastern Zhejiang, reviving the landscape lyricism.',
-    date: 'Nov 20, 2025',
-    isFeatured: true,
-    link: '/news/poetry-road'
-  },
-  {
-    id: 2,
-    image: '/img/主页2.jpg',
-    category: 'Cultural Preservation',
-    title: 'Field Study & Archive of Shifo Temple',
-    desc: 'Documenting Shaoxing stone quarries with imagery and digital garden structure.',
-    date: 'Oct 15, 2025',
-    isFeatured: false,
-    link: '/news/1'
-  },
-  {
-    id: 3,
-    image: '/img/研究3.avif',
-    category: 'Local Poetry',
-    title: 'A Millennium of Verse in Eastern Zhejiang',
-    desc: 'Building an open audio archive to preserve rare Yue Opera recordings from the community.',
-    date: 'Nov 08, 2025',
-    isFeatured: false,
     link: '/news/2'
   }
 ]
@@ -85,11 +51,41 @@ const statsEn = [
   { id: 4, number: '2016', label: 'Founded', colorClass: 'border-stanford-red' }
 ]
 
+const formatDate = (value) => {
+  if (!value) return ''
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return value
+  return `${d.getFullYear()} 年 ${String(d.getMonth() + 1).padStart(2, '0')} 月 ${String(d.getDate()).padStart(2, '0')} 日`
+}
+
+const mapArticle = (item = {}) => ({
+  id: item.id,
+  image: item.cover_image || item.hero_image || item.image,
+  category: item.badge || item.kicker || item.type,
+  title: item.title,
+  desc: item.summary || item.description,
+  date: formatDate(item.publish_date || item.date),
+  link: item.cta_link || `/news/${encodeURIComponent(item.id)}`
+})
+
+const fetchHomeNews = async () => {
+  try {
+    const res = await getHomeLatestNews()
+    const list = res?.data?.items || res?.data?.data || res?.data?.rows
+    articles.value = Array.isArray(list) && list.length ? list.map(mapArticle) : fallbackArticles
+  } catch (error) {
+    console.error('获取首页新闻失败', error)
+    articles.value = fallbackArticles
+  }
+}
+
+onMounted(fetchHomeNews)
+
 const t = computed(() => {
   const zh = locale.value === 'zh'
   return zh
     ? {
-        articles: articlesZh,
+        articles: articles.value,
         stats: statsZh,
         sectionTitle: '最新研究 & 动态',
         more: '查看更多项目 →',
@@ -99,7 +95,7 @@ const t = computed(() => {
         statsCta: '探索我们的愿景 →'
       }
     : {
-        articles: articlesEn,
+        articles: articles.value,
         stats: statsEn,
         sectionTitle: 'Latest Research & News',
         more: 'View more projects →',
@@ -125,7 +121,7 @@ const t = computed(() => {
             v-for="item in t.articles"
             :key="item.id"
             class="card"
-            :to="item.link || `/news/${encodeURIComponent(item.id)}`"
+            :to="item.link"
           >
             <div class="card-image-box">
               <img :src="item.image" :alt="item.title" class="card-img" />

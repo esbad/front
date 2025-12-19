@@ -1,15 +1,99 @@
 <script setup>
-import { computed } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { getNewsById, getNewsDetail, getNextNews } from '@/data/news'
+import { getNewsDetail, getNewsList } from '@/api/news'
+import { newsStories } from '@/data/news'
 
 const route = useRoute()
 
-const detail = computed(() => getNewsDetail(route.params.id))
-const nextNews = computed(() => {
-  if (detail.value?.nextId) return getNewsById(detail.value.nextId)
-  return getNextNews(detail.value?.id)
+const detail = ref({
+  id: '',
+  title: '',
+  kicker: '',
+  badge: '',
+  categoryLabel: '',
+  hero: '',
+  caption: '',
+  lead: '',
+  date: '',
+  author: '',
+  location: '',
+  body: [],
+  attachments: []
 })
+
+const nextNews = ref(null)
+
+const formatDate = (value) => {
+  if (!value) return ''
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return value
+  return `${d.getFullYear()} 年 ${String(d.getMonth() + 1).padStart(2, '0')} 月 ${String(d.getDate()).padStart(2, '0')} 日`
+}
+
+const mapDetail = (data = {}) => ({
+  id: data.id,
+  title: data.title,
+  kicker: data.kicker,
+  badge: data.badge,
+  categoryLabel: data.type,
+  hero: data.hero_image || data.cover_image,
+  caption: data.caption || '',
+  lead: data.summary || data.description,
+  date: formatDate(data.publish_date || data.date),
+  author: data.author || '',
+  location: data.location || '',
+  body: data.content ? [{ html: data.content }] : [],
+  attachments: Array.isArray(data.attachments) ? data.attachments : []
+})
+
+const mapFallbackDetail = (id) => {
+  const found = newsStories.find((item) => String(item.id) === String(id)) || newsStories[0] || {}
+  return mapDetail({
+    ...found,
+    summary: found.summary || found.description,
+    publish_date: found.publish_date || found.date,
+    cover_image: found.cover_image || found.image,
+    hero_image: found.hero_image || found.image,
+    author: found.author,
+    location: found.location,
+    attachments: found.attachments || []
+  })
+}
+
+const fetchDetail = async (id) => {
+  if (!id) return
+  try {
+    const res = await getNewsDetail(id)
+    const data = res?.data?.data || res?.data || {}
+    detail.value = mapDetail(data)
+  } catch (error) {
+    console.error('获取新闻详情失败', error)
+    detail.value = mapFallbackDetail(id)
+  }
+}
+
+const fetchNext = async () => {
+  try {
+    const res = await getNewsList({ page: 1, page_size: 2 })
+    const items = res?.data?.items || res?.data?.data || res?.data?.rows || []
+    nextNews.value = items.find((item) => item.id !== detail.value.id) || null
+  } catch (error) {
+    console.error('获取下一篇失败', error)
+    nextNews.value = null
+  }
+}
+
+onMounted(() => {
+  fetchDetail(route.params.id).then(fetchNext)
+})
+
+watch(
+  () => route.params.id,
+  (val) => {
+    fetchDetail(val).then(fetchNext)
+  }
+)
 </script>
 
 <template>
@@ -50,6 +134,7 @@ const nextNews = computed(() => {
         <template v-for="(block, idx) in detail.body" :key="idx">
           <h2 v-if="block.type === 'h2'">{{ block.text }}</h2>
           <blockquote v-else-if="block.type === 'blockquote'">{{ block.text }}</blockquote>
+          <div v-else-if="block.html" v-html="block.html"></div>
           <p v-else>{{ block.text }}</p>
         </template>
 
@@ -58,9 +143,9 @@ const nextNews = computed(() => {
           <div class="file-list">
             <a
               v-for="file in detail.attachments"
-              :key="file.label"
+              :key="file.label || file.url"
               class="file-card"
-              :href="file.href || '#'"
+              :href="file.url || file.href || '#'"
               download
             >
               <div class="file-badge" :class="file.variant?.toLowerCase()">
@@ -135,6 +220,10 @@ const nextNews = computed(() => {
 .breadcrumb .divider {
   margin: 0 10px;
   color: #ddd;
+}
+
+.breadcrumb .current {
+  font-weight: 700;
 }
 
 .article-header {
