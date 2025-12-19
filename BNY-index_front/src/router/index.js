@@ -19,6 +19,7 @@ import WordDetailView from '@/views/library/WordDetailView.vue'
 import ModelLibraryView from '@/views/models/ModelLibraryView.vue'
 import ProjectArchiveView from '@/views/projects/ProjectArchiveView.vue'
 import NewsView from '@/views/news/NewsView.vue'
+import NewsDetailView from '@/views/news/NewsDetailView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -92,6 +93,11 @@ const router = createRouter({
       path: '/models',
       name: 'models',
       component: ModelLibraryView
+    },
+    {
+      path: '/news/:id',
+      name: 'news-detail',
+      component: NewsDetailView
     },
     {
       path: '/news',

@@ -13,7 +13,8 @@ const articlesZh = [
     title: '重走浙东唐诗之路：数字化地图发布',
     desc: '通过 GeoAI 复原 400 余位唐代诗人游历浙东的路线图，再现千年前的山水诗情。',
     date: '2025 年 11 月 20 日',
-    isFeatured: true
+    isFeatured: true,
+    link: '/news/poetry-road'
   },
   {
     id: 2,
@@ -22,7 +23,8 @@ const articlesZh = [
     title: '石佛寺实地考察与文献整理',
     desc: '深入绍兴石佛寺，对石宕进行影像归档与园林结构数字化。',
     date: '2025 年 10 月 15 日',
-    isFeatured: false
+    isFeatured: false,
+    link: '/news/1'
   },
   {
     id: 3,
@@ -31,7 +33,8 @@ const articlesZh = [
     title: '浙东千年：诗文的博物馆',
     desc: '建立开放声音数据库，收录流失在民间的珍贵越剧唱段录音。',
     date: '2025 年 11 月 08 日',
-    isFeatured: false
+    isFeatured: false,
+    link: '/news/2'
   }
 ]
 
@@ -43,7 +46,8 @@ const articlesEn = [
     title: 'Tracing the Eastern Zhejiang Poetry Road: Digital Map Released',
     desc: 'GeoAI recreates routes of 400+ Tang poets across Eastern Zhejiang, reviving the landscape lyricism.',
     date: 'Nov 20, 2025',
-    isFeatured: true
+    isFeatured: true,
+    link: '/news/poetry-road'
   },
   {
     id: 2,
@@ -52,7 +56,8 @@ const articlesEn = [
     title: 'Field Study & Archive of Shifo Temple',
     desc: 'Documenting Shaoxing stone quarries with imagery and digital garden structure.',
     date: 'Oct 15, 2025',
-    isFeatured: false
+    isFeatured: false,
+    link: '/news/1'
   },
   {
     id: 3,
@@ -61,21 +66,22 @@ const articlesEn = [
     title: 'A Millennium of Verse in Eastern Zhejiang',
     desc: 'Building an open audio archive to preserve rare Yue Opera recordings from the community.',
     date: 'Nov 08, 2025',
-    isFeatured: false
+    isFeatured: false,
+    link: '/news/2'
   }
 ]
 
 const statsZh = [
-  { id: 1, number: '4K+', label: '诗文数字化', colorClass: 'border-stanford-red' },
+  { id: 1, number: '2K+', label: '诗文数字化', colorClass: 'border-stanford-red' },
   { id: 2, number: '12', label: '在研项目', colorClass: 'border-palo-alto' },
-  { id: 3, number: '20+', label: '历届学员', colorClass: 'border-palo-verde' },
+  { id: 3, number: '20+', label: '合作学者', colorClass: 'border-palo-verde' },
   { id: 4, number: '2016', label: '工作室成立', colorClass: 'border-stanford-red' }
 ]
 
 const statsEn = [
-  { id: 1, number: '4K+', label: 'Digitized Poems', colorClass: 'border-stanford-red' },
+  { id: 1, number: '2K+', label: 'Digitized Poems', colorClass: 'border-stanford-red' },
   { id: 2, number: '12', label: 'Active Projects', colorClass: 'border-palo-alto' },
-  { id: 3, number: '20+', label: 'Alumni', colorClass: 'border-palo-verde' },
+  { id: 3, number: '20+', label: 'Collaborators', colorClass: 'border-palo-verde' },
   { id: 4, number: '2016', label: 'Founded', colorClass: 'border-stanford-red' }
 ]
 
@@ -115,14 +121,14 @@ const t = computed(() => {
         </div>
 
         <div class="cards-grid">
-          <article
+          <RouterLink
             v-for="item in t.articles"
             :key="item.id"
-            class="card group"
+            class="card"
+            :to="item.link || `/news/${encodeURIComponent(item.id)}`"
           >
             <div class="card-image-box">
               <img :src="item.image" :alt="item.title" class="card-img" />
-              <div v-if="item.isFeatured" class="featured-tag">Featured</div>
             </div>
 
             <div class="card-content">
@@ -131,7 +137,7 @@ const t = computed(() => {
               <p class="card-excerpt">{{ item.desc }}</p>
               <span class="card-date">{{ item.date }}</span>
             </div>
-          </article>
+          </RouterLink>
         </div>
       </div>
     </section>
@@ -224,6 +230,9 @@ const t = computed(() => {
   flex-direction: column;
   height: 100%;
   cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease, box-shadow 0.25s ease;
 }
 
 .card-image-box {
@@ -241,20 +250,13 @@ const t = computed(() => {
   transition: transform 0.5s ease-out;
 }
 
-.card:hover .card-img {
-  transform: scale(1.05);
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px -20px rgba(0, 0, 0, 0.25);
 }
 
-.featured-tag {
-  position: absolute;
-  top: 0;
-  right: 0;
-  background-color: var(--stanford-red);
-  color: white;
-  font-size: 0.625rem;
-  font-weight: 700;
-  padding: 0.25rem 0.5rem;
-  text-transform: uppercase;
+.card:hover .card-img {
+  transform: scale(1.04);
 }
 
 .card-content {
@@ -277,13 +279,12 @@ const t = computed(() => {
   font-weight: 700;
   line-height: 1.3;
   margin-bottom: 0.75rem;
-  transition: color 0.2s, transform 0.2s;
+  transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .card:hover .card-title {
   color: var(--stanford-red);
-  font-weight: 800;
-  transform: scale(1.02);
+  transform: translateY(-1px);
 }
 
 .card-excerpt {
@@ -302,9 +303,9 @@ const t = computed(() => {
 }
 
 .stats-section {
-  background-color: var(--light-grey);
+  background-color: #f5f7fa;
   border-top: 1px solid #e5e7eb;
-  padding: 5rem 0;
+  padding: 4rem 0 4.5rem;
 }
 
 .stats-grid {
@@ -314,17 +315,22 @@ const t = computed(() => {
   align-items: center;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 4rem;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 3.5rem;
   }
 }
 
+.stats-text .section-title {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+
 .stats-desc {
-  margin: 1.5rem 0;
+  margin: 1.2rem 0;
   color: var(--stanford-grey);
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 .stats-link {
@@ -333,7 +339,10 @@ const t = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  text-decoration: none;
 }
+
+.stats-link:hover { text-decoration: underline; }
 
 .stats-boxes {
   display: grid;
@@ -342,33 +351,40 @@ const t = computed(() => {
 }
 
 .stat-box {
-  background: white;
-  padding: 1.5rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  border-left-width: 4px;
-  border-left-style: solid;
-  transition: transform 0.3s;
+  background: #fff;
+  padding: 1.6rem 1.8rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  position: relative;
 }
 
-.stat-box:hover {
-  transform: translateY(-0.25rem);
+.stat-box::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 6px 0 0 6px;
+  background: currentColor;
+  opacity: 0.9;
 }
 
-.border-stanford-red { border-left-color: var(--stanford-red); }
-.border-palo-alto { border-left-color: var(--palo-alto); }
-.border-palo-verde { border-left-color: var(--palo-verde); }
+.border-stanford-red { color: var(--stanford-red); }
+.border-palo-alto { color: var(--palo-alto); }
+.border-palo-verde { color: var(--palo-verde); }
 
 .stat-number {
-  font-size: 1.875rem;
-  font-weight: 700;
-  margin-bottom: 0.25rem;
+  font-size: 1.8rem;
+  font-weight: 800;
   color: var(--stanford-black);
 }
 
 .stat-label {
-  font-size: 0.75rem;
-  text-transform: uppercase;
+  font-size: 0.95rem;
   color: #6b7280;
-  letter-spacing: 0.05em;
 }
 </style>

@@ -1,9 +1,23 @@
 <template>
   <div class="news-list">
-    <article
-      v-for="(item, idx) in newsList"
+    <div class="list-toolbar">
+      <div class="search-box">
+        <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z" />
+        </svg>
+        <input
+          v-model="keyword"
+          type="text"
+          placeholder="搜索标题、标签或描述..."
+        />
+      </div>
+    </div>
+
+    <RouterLink
+      v-for="(item, idx) in pageItems"
       :key="item.id || idx"
       class="news-row"
+      :to="item.link || `/news/${encodeURIComponent(item.id)}`"
     >
       <div class="media">
         <img :src="item.image" :alt="item.title" loading="lazy" />
@@ -22,22 +36,85 @@
           <div class="tags" v-if="item.tags?.length">
             <span v-for="tag in item.tags" :key="tag" class="tag">{{ tag }}</span>
           </div>
-          <a class="cta" :href="item.link || '#'" :aria-label="item.cta || '查看详情'">
+          <span class="cta">
             {{ item.cta || '查看详情 →' }}
-          </a>
+          </span>
         </div>
       </div>
-    </article>
+    </RouterLink>
+
+    <div class="pager">
+      <button
+        type="button"
+        class="pager-btn"
+        :disabled="page === 1"
+        @click="page = Math.max(1, page - 1)"
+      >
+        上一页
+      </button>
+      <div class="pager-pages">
+        <button
+          v-for="p in pageCount"
+          :key="p"
+          type="button"
+          class="pager-num"
+          :class="{ active: p === page }"
+          @click="page = p"
+        >
+          {{ p }}
+        </button>
+      </div>
+      <button
+        type="button"
+        class="pager-btn"
+        :disabled="page === pageCount"
+        @click="page = Math.min(pageCount, page + 1)"
+      >
+        下一页
+      </button>
+    </div>
   </div>
 </template>
 
 <script setup>
-defineProps({
+import { computed, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
+
+const props = defineProps({
   newsList: {
     type: Array,
     default: () => []
   }
 })
+
+const pageSize = 10
+const page = ref(1)
+const keyword = ref('')
+
+const filtered = computed(() => {
+  const q = keyword.value.trim().toLowerCase()
+  if (!q) return props.newsList
+  return props.newsList.filter((item) => {
+    const text = `${item.title || ''} ${item.description || ''} ${(item.tags || []).join(' ')}`.toLowerCase()
+    return text.includes(q)
+  })
+})
+
+const pageCount = computed(() => Math.max(1, Math.ceil(filtered.value.length / pageSize)))
+
+const pageItems = computed(() => {
+  if (page.value > pageCount.value) page.value = pageCount.value
+  const start = (page.value - 1) * pageSize
+  return filtered.value.slice(start, start + pageSize)
+})
+
+watch(
+  filtered,
+  () => {
+    page.value = 1
+  },
+  { flush: 'sync' }
+)
 </script>
 
 <style scoped>
@@ -47,13 +124,62 @@ defineProps({
   gap: 0.75rem;
 }
 
+.list-toolbar {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 0.25rem;
+}
+
+.search-box {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 0.65rem 1rem 0.65rem 2.5rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-box input:focus {
+  outline: none;
+  border-color: #8c1515;
+  box-shadow: 0 0 0 3px rgba(140, 21, 21, 0.12);
+}
+
+.search-box .icon {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca3af;
+}
+
+.news-row {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
 .news-row {
   display: grid;
   grid-template-columns: 0.8fr 1.2fr;
   gap: 0.9rem;
-  padding: 0.75rem 0;
+  padding: 0.55rem 0;
   border-bottom: 1px solid #e5e7eb;
-  min-height: 160px;
+  min-height: 150px;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.news-row:hover {
+  transform: translateY(-2px);
+  background: #fdfdfb;
 }
 
 .media {
@@ -62,8 +188,8 @@ defineProps({
   overflow: hidden;
   background: #f8fafc;
   aspect-ratio: 16 / 9;
-  min-height: 160px;
-  max-height: 220px;
+  min-height: 150px;
+  max-height: 200px;
 }
 
 .media img {
@@ -153,6 +279,61 @@ defineProps({
   justify-content: space-between;
   gap: 0.75rem;
   margin-top: auto;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0 0.25rem;
+}
+
+.pager-btn {
+  border: 1px solid #d1d5db;
+  background: #fff;
+  padding: 0.35rem 0.9rem;
+  border-radius: 4px;
+  font-weight: 700;
+  color: #2e2d29;
+  transition: all 0.2s ease;
+}
+
+.pager-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pager-btn:not(:disabled):hover {
+  border-color: #8c1515;
+  color: #8c1515;
+}
+
+.pager-pages {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.pager-num {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  font-weight: 700;
+  color: #4d4f53;
+  transition: all 0.2s ease;
+}
+
+.pager-num.active {
+  background: #8c1515;
+  color: #fff;
+  border-color: #8c1515;
+}
+
+.pager-num:hover:not(.active) {
+  border-color: #8c1515;
+  color: #8c1515;
 }
 
 .cta {

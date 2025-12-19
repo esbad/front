@@ -1,9 +1,10 @@
 <template>
   <div class="news-grid">
-    <article
+    <RouterLink
       v-for="(item, index) in newsList"
       :key="item.id || index"
       class="news-card"
+      :to="item.link || `/news/${encodeURIComponent(item.id)}`"
     >
       <div class="card-image">
         <img :src="item.image" :alt="item.title" loading="lazy" />
@@ -14,11 +15,13 @@
         </div>
       </div>
       <div class="card-date">{{ item.date }}</div>
-    </article>
+    </RouterLink>
   </div>
 </template>
 
 <script setup>
+import { RouterLink } from 'vue-router'
+
 defineProps({
   newsList: {
     type: Array,
