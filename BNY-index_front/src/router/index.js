@@ -18,7 +18,9 @@ import WordView from '@/views/library/WordView.vue'
 import WordDetailView from '@/views/library/WordDetailView.vue'
 import ModelLibraryView from '@/views/models/ModelLibraryView.vue'
 import ProjectArchiveView from '@/views/projects/ProjectArchiveView.vue'
+import ProjectCreateView from '@/views/projects/ProjectCreateView.vue'
 import NewsView from '@/views/news/NewsView.vue'
+import NewsEditor from '@/views/news/NewsEditor.vue'
 import NewsDetailView from '@/views/news/NewsDetailView.vue'
 
 const router = createRouter({
@@ -95,6 +97,11 @@ const router = createRouter({
       component: ModelLibraryView
     },
     {
+      path: '/news/editor',
+      name: 'news-editor',
+      component: NewsEditor
+    },
+    {
       path: '/news/:id',
       name: 'news-detail',
       component: NewsDetailView
@@ -103,6 +110,11 @@ const router = createRouter({
       path: '/news',
       name: 'news',
       component: NewsView
+    },
+    {
+      path: '/projects/create',
+      name: 'projects-create',
+      component: ProjectCreateView
     },
     {
       path: '/projects',

@@ -1,131 +1,206 @@
 <script setup>
-import { RouterLink } from 'vue-router'
+import { ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import ProjectsHeader from '@/components/projects/ProjectsHeader.vue'
+import ProjectsStats from '@/components/projects/ProjectsStats.vue'
+import ProjectsTable from '@/components/projects/ProjectsTable.vue'
+import { getProjectsList, importProjectsExcel } from '@/api/projects'
+
+const router = useRouter()
+
+const stats = [
+  {
+    id: 'paper',
+    label: '发表论文',
+    value: '42',
+    trend: '↑ 5 篇',
+    desc: '较去年增长',
+    icon: 'paper'
+  },
+  {
+    id: 'award',
+    label: '学科竞赛',
+    value: '18',
+    desc: '国家级 8 项 / 省部级 10 项',
+    icon: 'trophy'
+  },
+  {
+    id: 'exchange',
+    label: '学术交流',
+    value: '25',
+    desc: '累计参与人次',
+    icon: 'globe'
+  },
+  {
+    id: 'project',
+    label: '项目实践',
+    value: '12',
+    desc: '在研 3 项 / 结题 9 项',
+    icon: 'layers'
+  }
+]
+
+const tabs = [
+  { id: 'paper', label: '发表论文' },
+  { id: 'award', label: '学科竞赛获奖' },
+  { id: 'exchange', label: '学术交流' },
+  { id: 'project', label: '项目实践' }
+]
+
+const fallbackRecords = [
+  {
+    id: 1,
+    title: '基于 NLP 的浙东唐诗之路时空情感分析',
+    journal: '中国园林 · 2025年第3期',
+    badge: '北大核心',
+    badgeClass: 'badge--blue',
+    date: '2025-01-15',
+    author: '张三 (23级)',
+    authorInitial: '张'
+  },
+  {
+    id: 2,
+    title: '数字化技术在古建修缮中的应用研究',
+    journal: 'Landscape and Urban Planning',
+    badge: 'SCI 一区',
+    badgeClass: 'badge--red',
+    date: '2024-11-20',
+    author: '李四 (22级)',
+    authorInitial: '李'
+  },
+  {
+    id: 3,
+    title: '江南园林理水手法的参数化解析',
+    journal: '风景园林 · 2024年第9期',
+    badge: 'CSCD',
+    badgeClass: 'badge--blue',
+    date: '2024-09-05',
+    author: '王五 (23级)',
+    authorInitial: '王'
+  }
+]
+
+const activeTab = ref(tabs[0]?.id || 'paper')
+const searchKeyword = ref('')
+const records = ref([...fallbackRecords])
+const importInput = ref(null)
+const isImporting = ref(false)
+
+const badgeClassMap = {
+  paper: 'badge--blue',
+  award: 'badge--red',
+  exchange: 'badge--gray',
+  project: 'badge--gray'
+}
+
+const mapRecord = (item = {}) => {
+  const category = item.category || item.type || ''
+  const authorName = item.student_name || item.studentName || item.author || ''
+  const authorGrade = item.student_grade || item.studentGrade
+  const author = authorName ? `${authorName}${authorGrade ? ` (${authorGrade})` : ''}` : '未署名'
+  const badge = item.level_tag || item.rank_info || item.project_status || item.exchange_type || item.badge || '--'
+
+  return {
+    id: item.id || item._id || `${item.title}-${item.publish_date || item.date || ''}`,
+    title: item.title || '',
+    journal: item.subtitle || item.issue_number || item.journal || item.source || '',
+    badge,
+    badgeClass: badgeClassMap[category] || 'badge--gray',
+    date: item.publish_date || item.date || '',
+    author,
+    authorInitial: authorName ? authorName.slice(0, 1) : '—'
+  }
+}
+
+const pickList = (res) => {
+  const payload = res?.data?.data ?? res?.data ?? {}
+  if (Array.isArray(payload)) return payload
+  return payload.items || payload.rows || payload.list || payload.data || []
+}
+
+const fetchProjects = async () => {
+  const params = { page: 1, page_size: 50 }
+  if (activeTab.value) params.category = activeTab.value
+  if (searchKeyword.value.trim()) params.keyword = searchKeyword.value.trim()
+  try {
+    const res = await getProjectsList(params)
+    const list = pickList(res)
+    const mapped = Array.isArray(list) ? list.map(mapRecord) : []
+    records.value = mapped.length ? mapped : [...fallbackRecords]
+  } catch (error) {
+    console.error('获取成果项目列表失败', error)
+    records.value = [...fallbackRecords]
+  }
+}
+
+const triggerImport = () => {
+  if (isImporting.value) return
+  importInput.value?.click()
+}
+
+const handleImport = async (event) => {
+  const file = event.target.files?.[0]
+  if (!file) return
+  isImporting.value = true
+  try {
+    const res = await importProjectsExcel(file)
+    const data = res?.data?.data || res?.data || {}
+    const success = data.success ?? data.data?.success ?? 0
+    const failed = data.failed ?? data.data?.failed ?? 0
+    alert(`导入完成：成功 ${success} 条，失败 ${failed} 条`)
+    await fetchProjects()
+  } catch (error) {
+    console.error('导入 Excel 失败', error)
+    alert('导入失败，请检查文件格式')
+  } finally {
+    isImporting.value = false
+    event.target.value = ''
+  }
+}
+
+const handleCreate = () => {
+  router.push('/projects/create')
+}
+
+watch([activeTab, searchKeyword], fetchProjects, { immediate: true })
 </script>
 
 <template>
-  <main class="module-page">
-    <section class="module-hero">
-      <div class="container">
-        <p class="eyebrow">Archive</p>
-        <h1>往届项目库</h1>
-        <p class="lead">
-          汇总历届课题、展览与共创项目，沉淀方法论、数据资产与优秀成果，便于检索与复用。
-        </p>
-        <div class="cta-row">
-          <button class="btn-primary" type="button">整理中</button>
-          <RouterLink to="/" class="link-ghost">返回首页</RouterLink>
-        </div>
-      </div>
-    </section>
-
-    <section class="module-body">
-      <div class="container panel">
-        <h2>即将开放的栏目</h2>
-        <ul class="list">
-          <li>年度项目总览（摘要、时间线、参与人员、成果链接）</li>
-          <li>数据与素材下载（图片、音视频、矢量、模型）</li>
-          <li>方法与工具沉淀（流程、模板、脚本、数据规范）</li>
-        </ul>
-        <p class="note">如需历史资料，请联系管理员或前往管理后台。</p>
-      </div>
-    </section>
+  <main class="projects-page">
+    <ProjectsHeader @import="triggerImport" @create="handleCreate" />
+    <input
+      ref="importInput"
+      type="file"
+      accept=".xlsx,.xls"
+      style="display: none"
+      @change="handleImport"
+    />
+    <ProjectsStats :stats="stats" />
+    <ProjectsTable
+      :tabs="tabs"
+      :records="records"
+      :active-tab="activeTab"
+      :search-keyword="searchKeyword"
+      @update:activeTab="activeTab = $event"
+      @update:searchKeyword="searchKeyword = $event"
+    />
   </main>
 </template>
 
 <style scoped>
-.module-page {
-  background: #f8fafc;
-  color: #1f2937;
-  min-height: 60vh;
-}
+.projects-page {
+  --projects-primary: #781010;
+  --projects-primary-hover: #5a0c0c;
+  --projects-bg-body: #f9fafb;
+  --projects-bg-surface: #ffffff;
+  --projects-border: #eaecf0;
+  --projects-text-main: #101828;
+  --projects-text-secondary: #475467;
+  --projects-text-tertiary: #98a2b3;
 
-.container {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 0 1.25rem;
-}
-
-.module-hero {
-  background: linear-gradient(135deg, #8c1515, #b4232a);
-  color: #fff;
-  padding: 4rem 0 3rem;
-}
-
-.eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: #fed7d7;
-  font-weight: 700;
-  margin-bottom: 0.75rem;
-}
-
-.module-hero h1 {
-  font-size: clamp(32px, 5vw, 46px);
-  margin: 0 0 0.75rem;
-}
-
-.lead {
-  color: #ffe4e6;
-  max-width: 640px;
-  line-height: 1.7;
-  margin-bottom: 1.2rem;
-}
-
-.cta-row {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-}
-
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.85rem 1.25rem;
-  border-radius: 8px;
-  border: none;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  font-weight: 700;
-  cursor: not-allowed;
-}
-
-.link-ghost {
-  color: #ffe4e6;
-  font-weight: 700;
-}
-
-.module-body {
-  padding: 2.5rem 0 3.5rem;
-}
-
-.panel {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 1.75rem;
-  box-shadow: 0 10px 25px -20px rgba(0, 0, 0, 0.35);
-}
-
-.panel h2 {
-  margin-top: 0;
-  margin-bottom: 0.75rem;
-  font-size: 1.35rem;
-}
-
-.list {
-  margin: 0.5rem 0 1rem;
-  padding-left: 1.1rem;
-  color: #374151;
-  line-height: 1.6;
-  list-style: disc;
-}
-
-.note {
-  margin: 0;
-  color: #4b5563;
-}
-
-@media (max-width: 768px) {
-  .cta-row { flex-direction: column; align-items: flex-start; }
+  background-color: var(--projects-bg-body);
+  color: var(--projects-text-main);
+  min-height: 100vh;
+  padding-bottom: 3.5rem;
 }
 </style>

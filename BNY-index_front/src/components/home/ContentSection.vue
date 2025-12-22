@@ -92,7 +92,7 @@ const t = computed(() => {
         statsTitle: '为传统文化注入数字生命',
         statsDesc:
           '北宫南苑致力于通过现代技术手段，保护、整理并传播浙东地区丰富的文化遗产。从诗词到戏曲，从山水到建筑，我们用数字语言讲述东方故事。',
-        statsCta: '探索我们的愿景 →'
+        statsCta: '成果项目库 →'
       }
     : {
         articles: articles.value,
@@ -102,7 +102,7 @@ const t = computed(() => {
         statsTitle: 'Breathing Digital Life into Tradition',
         statsDesc:
           'We safeguard and share Eastern Zhejiang heritage with modern technology—from poetry to opera, landscapes to architecture—telling Eastern stories in a digital voice.',
-        statsCta: 'Explore our vision →'
+        statsCta: 'Project Archive →'
       }
 })
 </script>
@@ -146,9 +146,9 @@ const t = computed(() => {
             <p class="stats-desc">
               {{ t.statsDesc }}
             </p>
-            <a href="#" class="stats-link">
+            <RouterLink to="/projects" class="stats-link">
               {{ t.statsCta }}
-            </a>
+            </RouterLink>
           </div>
 
           <div class="stats-boxes">

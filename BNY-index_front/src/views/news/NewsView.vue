@@ -83,6 +83,7 @@ const setCategory = (key) => {
             <span>/</span>
             <span class="current">新闻资讯集</span>
           </nav>
+          <RouterLink to="/news/editor" class="create-btn">上传新闻</RouterLink>
           <div class="search-inline">
             <svg class="icon" viewBox="0 0 24 24" stroke="currentColor" fill="none">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z" />
@@ -235,6 +236,26 @@ const setCategory = (key) => {
   gap: 1rem;
   flex-wrap: wrap;
   margin-bottom: 0.75rem;
+}
+
+.create-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid #8c1515;
+  color: #8c1515;
+  font-weight: 700;
+  background: #fff;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.create-btn:hover {
+  background: #fff1f2;
+  border-color: #8c1515;
+  color: #8c1515;
 }
 
 .search-inline {
