@@ -168,6 +168,15 @@ watch([activeTab, searchKeyword], fetchProjects, { immediate: true })
 <template>
   <main class="projects-page">
     <ProjectsHeader @import="triggerImport" @create="handleCreate" />
+    <div class="projects-breadcrumb-wrap">
+      <div class="container projects-container">
+        <nav class="projects-breadcrumb">
+          <RouterLink to="/">首页</RouterLink>
+          <span>/</span>
+          <span class="current">成果项目库</span>
+        </nav>
+      </div>
+    </div>
     <input
       ref="importInput"
       type="file"
@@ -202,5 +211,35 @@ watch([activeTab, searchKeyword], fetchProjects, { immediate: true })
   color: var(--projects-text-main);
   min-height: 100vh;
   padding-bottom: 3.5rem;
+}
+
+.projects-container {
+  max-width: 1280px;
+}
+
+.projects-breadcrumb-wrap {
+  padding: 0.5rem 0 1.5rem;
+}
+
+.projects-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.95rem;
+  color: #6b7280;
+}
+
+.projects-breadcrumb a {
+  color: #6b7280;
+  text-decoration: none;
+}
+
+.projects-breadcrumb a:hover {
+  color: var(--projects-primary);
+}
+
+.projects-breadcrumb .current {
+  color: var(--projects-text-main);
+  font-weight: 800;
 }
 </style>
