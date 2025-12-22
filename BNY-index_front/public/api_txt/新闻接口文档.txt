@@ -1,0 +1,87 @@
+1) 首页“最新研究”接口
+
+GET /api/news/home-latest
+作用：取 3 条（或配置数量）最新且已发布的文章，用于首页卡片。
+规则：
+status = 1
+排序：publish_date DESC
+可选：优先置顶 is_featured = true 再按时间。
+响应示例：
+{
+  "items": [
+    {
+      "id": "poetry-road",
+      "title": "重走浙东唐诗之路：数字化地图发布",
+      "type": "research",
+      "badge": "文化保留",
+      "kicker": "AI & GIS",
+      "summary": "通过 GeoAI 复原 400 余位唐代诗人游历浙东路线。",
+      "cover_image": "https://.../cover.jpg",
+      "hero_image": "https://.../hero.jpg",
+      "publish_date": "2025-11-20",
+      "cta_text": "阅读详情",
+      "cta_link": "/news/poetry-road",
+      "is_featured": true
+    }
+  ]
+}
+2) 新闻列表页接口
+
+GET /api/news
+查询参数：
+page (默认 1)，page_size (默认 10)
+type 可选：research|field|academic|service|competition
+keyword 可选：对 title/summary/kicker/badge 模糊匹配
+status 可选，默认仅 1
+is_featured 可选：true/false
+排序：默认 publish_date DESC；可选 sort=latest|featured（featured 先置顶再按时间）。
+响应示例：
+{
+  "items": [
+    {
+      "id": 1,
+      "title": "石佛寺实地考察与文献整理",
+      "type": "field",
+      "kicker": "文化保留",
+      "badge": "文化保留",
+      "summary": "对石宕影像归档与园林结构数字化。",
+      "cover_image": "https://.../cover.jpg",
+      "publish_date": "2025-10-15",
+      "cta_text": "查看详情",
+      "cta_link": "/news/1",
+      "is_featured": false
+    }
+  ],
+  "pagination": { "page": 1, "page_size": 10, "total": 36 }
+}
+3) 新闻详情页接口
+
+GET /api/news/:id
+规则：只返回 status = 1 的记录，未找到返回 404。
+响应示例：
+{
+  "id": "poetry-road",
+  "title": "重走浙东唐诗之路：数字化地图发布",
+  "type": "research",
+  "kicker": "AI & GIS",
+  "badge": "文化保留",
+  "summary": "通过 GeoAI 复原 400 余位唐代诗人游历浙东路线。",
+  "cover_image": "https://.../cover.jpg",
+  "hero_image": "https://.../hero.jpg",
+  "publish_date": "2025-11-20",
+  "author": "北宫南苑 GIS 组",
+  "location": "浙江·杭州",
+  "content": "<p>正文 HTML ...</p>",
+  "attachments": [
+    { "label": "完整技术研究报告.pdf", "type": "PDF", "variant": "pdf", "size": "12.5 MB", "url": "https://.../report.pdf" }
+  ],
+  "cta_text": "阅读详情",
+  "cta_link": "/news/poetry-road",
+  "is_featured": true
+}
+字段与前端映射
+
+列表卡片：title, badge, kicker, summary, cover_image, publish_date, cta_text, cta_link
+详情页头部：hero_image（缺省用 cover_image），kicker, title, publish_date, author, location
+正文：content（HTML/Markdown 渲染），attachments
+状态控制：仅 status=1 输出到前端；is_featured 可用于首页/列表的置顶展示。
