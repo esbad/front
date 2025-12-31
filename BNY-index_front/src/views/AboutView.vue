@@ -507,3 +507,4 @@ const hasCohorts = (section) => Array.isArray(section.cohorts)
   border-bottom: none;
 }
 </style>
+
