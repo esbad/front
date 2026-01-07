@@ -97,17 +97,35 @@ const formatNumber = (value) => {
   return new Intl.NumberFormat('zh-CN').format(num)
 }
 
-const mergeDashboard = (payload = {}) => ({
-  stats: { ...fallbackData.stats, ...(payload.stats || {}) },
-  dailyRecommend: {
-    poem: { ...fallbackData.dailyRecommend.poem, ...(payload.dailyRecommend?.poem || {}) },
-    poet: { ...fallbackData.dailyRecommend.poet, ...(payload.dailyRecommend?.poet || {}) }
-  },
-  hotSearches: payload.hotSearches?.length ? payload.hotSearches : fallbackData.hotSearches,
-  scenicSpots: payload.scenicSpots?.length ? payload.scenicSpots : fallbackData.scenicSpots,
-  dailyWord: { ...fallbackData.dailyWord, ...(payload.dailyWord || {}) },
-  featuredQuotes: payload.featuredQuotes?.length ? payload.featuredQuotes : fallbackData.featuredQuotes
-})
+const mergeDashboard = (payload = {}) => {
+  // 提取后端返回的 dailyWord，如果没有则为空对象
+  const incomingWord = payload.dailyWord || {}
+
+  return {
+    stats: { ...fallbackData.stats, ...(payload.stats || {}) },
+    dailyRecommend: {
+      poem: { ...fallbackData.dailyRecommend.poem, ...(payload.dailyRecommend?.poem || {}) },
+      poet: { ...fallbackData.dailyRecommend.poet, ...(payload.dailyRecommend?.poet || {}) }
+    },
+    hotSearches: payload.hotSearches?.length ? payload.hotSearches : fallbackData.hotSearches,
+    scenicSpots: payload.scenicSpots?.length ? payload.scenicSpots : fallbackData.scenicSpots,
+    
+    // ✅ 修复重点在这里
+    dailyWord: {
+      ...fallbackData.dailyWord, // 1. 先铺底数据
+      ...incomingWord,           // 2. 覆盖同名字段 (如 id, category, pinyin)
+      
+      // 3. 手动映射不同名的字段
+      // 如果后端有 word，就用 word 作为 name；否则保持原有的 name
+      name: incomingWord.word || fallbackData.dailyWord.name,
+      
+      // 如果后端有 definition，就用 definition 作为 summary
+      summary: incomingWord.definition || fallbackData.dailyWord.summary
+    },
+    
+    featuredQuotes: payload.featuredQuotes?.length ? payload.featuredQuotes : fallbackData.featuredQuotes
+  }
+}
 
 const stats = computed(() => dashboard.value.stats || {})
 const dailyPoem = computed(() => dashboard.value.dailyRecommend?.poem || {})

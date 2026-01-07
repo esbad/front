@@ -13,9 +13,10 @@ export default defineConfig({
     exclude: ['@wangeditor/editor-for-vue']
   },
   server: {
+    port: 8081, 
     proxy: {
       '/api': {
-        target: 'http://192.168.19.121:8080',
+        target: 'http://localhost:8080',
         changeOrigin: true
         // rewrite: (path) => path.replace(/^\\/api/, '')
       }

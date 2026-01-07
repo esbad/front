@@ -19,6 +19,7 @@ coverage
 
 # Editor directories and files
 .vscode/*
+vue.md
 !.vscode/extensions.json
 .idea
 *.suo
